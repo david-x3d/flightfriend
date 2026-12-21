@@ -26,7 +26,7 @@ struct PlanScreen: View {
                 VStack(spacing: 0) {
                     ForEach(SampleFlight.airfields.prefix(6)) { f in
                         result(f)
-                        if f.id != "XHOH" && f.id != SampleFlight.airfields[5].id { Divider().overlay(Ink.line) }
+                        if f.id != SampleFlight.airfields[5].id { Divider().overlay(Ink.line) }
                     }
                 }
             }

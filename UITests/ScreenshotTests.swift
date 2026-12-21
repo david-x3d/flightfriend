@@ -25,11 +25,16 @@ final class ScreenshotTests: XCTestCase {
         Shot(name: "15-vision-invalid-en", screen: "vision", phase: "airborne", state: "invalid", language: "en"),
     ]
 
-    func testScreenshots() throws {
+    // Split by flight phase so CI can set a matching status bar clock before each run.
+    func testBeforeDeparture() throws { try render { $0.phase == "unplanned" || $0.phase == "planned" } }
+    func testInFlight() throws { try render { $0.phase == "airborne" } }
+    func testAfterLanding() throws { try render { $0.phase == "landed" } }
+
+    private func render(_ include: (Shot) -> Bool) throws {
         let path = try XCTUnwrap(ProcessInfo.processInfo.environment["SHOT_DIR"])
         let folder = URL(fileURLWithPath: path)
         XCUIDevice.shared.orientation = .landscapeLeft
-        for shot in shots {
+        for shot in shots where include(shot) {
             let app = XCUIApplication()
             app.launchArguments = [
                 "-AppleLanguages", "(\(shot.language))",

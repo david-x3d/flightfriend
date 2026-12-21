@@ -40,9 +40,9 @@ struct MapCanvas: View {
 
     private static let airspaces = [
         Airspace(name: "CTR XNOR", upper: "2500", lower: "GND", color: Ink.airspace,
-                 shape: circle(0, 0, 6), label: (-1, 9.5)),
+                 shape: circle(0, 0, 6), label: (-10.5, 2)),
         Airspace(name: "CTR XSEE", upper: "2700", lower: "GND", color: Ink.airspace,
-                 shape: circle(58, -44, 5.5), label: (66.5, -40)),
+                 shape: circle(58, -44, 5.5), label: (67.5, -36.5)),
         Airspace(name: "TMA XSEE", upper: "FL 100", lower: "4500", color: Ink.airspace,
                  shape: [(41, -31), (62, -29), (76, -42), (70, -60), (46, -58), (36, -45)], label: (45, -40)),
         Airspace(name: "R-X1", upper: "FL 80", lower: "GND", color: Ink.warning,

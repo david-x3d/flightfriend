@@ -1758,13 +1758,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Höhe über Geländeprofil"
+            "value": "GPS-Höhe und Gelände"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Altitude above terrain profile"
+            "value": "GPS altitude and terrain"
           }
         }
       }

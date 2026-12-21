@@ -3,7 +3,7 @@ import SwiftUI
 
 struct LogScreen: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var minute = 24.5
+    @State private var minute = 29.0
     @State private var playing = false
     @State private var speed = 10.0
     private let clock = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
@@ -27,7 +27,7 @@ struct LogScreen: View {
             charts
             controls
         }
-        .padding(12)
+        .padding(12).padding(.bottom, 10)
         .onReceive(clock) { _ in
             guard playing else { return }
             minute = min(SampleFlight.totalMinutes, minute + speed * 0.1 / 60)
@@ -36,8 +36,8 @@ struct LogScreen: View {
     }
 
     private var map: some View {
-        MapCanvas(projection: MapProjection(scale: sizeClass == .regular ? 6.1 : 4.4, rotation: 0,
-                                            anchor: CGPoint(x: 0.5, y: 0.5), center: CGPoint(x: 29, y: -22)),
+        MapCanvas(projection: MapProjection(scale: sizeClass == .regular ? 5.0 : 4.0, rotation: 0,
+                                            anchor: CGPoint(x: 0.5, y: 0.5), center: CGPoint(x: 29, y: -21)),
                   ship: ship, showsAirspaces: false, activeLeg: nil, track: SampleFlight.log)
             .clipShape(RoundedRectangle(cornerRadius: 14))
     }
@@ -59,6 +59,7 @@ struct LogScreen: View {
         VStack(alignment: .leading, spacing: 6) {
             header("log_altitude", Fmt.number(now.altitude), "unit_ft")
             altitudeChart.frame(height: 130)
+            Spacer().frame(height: 6)
             header("ab_gs", Fmt.number(now.groundSpeed), "unit_kt")
             speedChart.frame(height: 82)
         }

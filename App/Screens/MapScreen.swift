@@ -17,10 +17,10 @@ struct MapScreen: View {
     private var projection: MapProjection {
         if grounded {
             return MapProjection(scale: (wide ? 11.2 : 5) * zoom, rotation: 0, pan: pan,
-                                 anchor: CGPoint(x: wide ? 0.55 : 0.5, y: 0.52), center: CGPoint(x: 29, y: -21))
+                                 anchor: CGPoint(x: wide ? 0.53 : 0.5, y: 0.5), center: CGPoint(x: 29, y: -21))
         }
-        return MapProjection(scale: (wide ? 14 : 8.2) * zoom, rotation: trackUp ? ship.trueTrack : 0, pan: pan,
-                             anchor: trackUp ? CGPoint(x: 0.5, y: 0.66) : CGPoint(x: 0.46, y: 0.44),
+        return MapProjection(scale: (wide ? (trackUp ? 17 : 13) : 8.2) * zoom, rotation: trackUp ? ship.trueTrack : 0, pan: pan,
+                             anchor: trackUp ? CGPoint(x: 0.5, y: 0.66) : CGPoint(x: 0.46, y: 0.42),
                              center: CGPoint(x: ship.x, y: ship.y))
     }
 

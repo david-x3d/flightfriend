@@ -48,6 +48,7 @@ struct RootView: View {
                         FlightLineHeader()
                         content
                     }
+                    .ignoresSafeArea(edges: .bottom)
                 }
             } else {
                 VStack(spacing: 0) {

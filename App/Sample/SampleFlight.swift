@@ -34,10 +34,10 @@ enum SampleFlight {
     static let airfields = [
         Airfield(ident: "XNOR", name: "Nordau", x: 0, y: 0, runway: 80, controlled: true),
         Airfield(ident: "XSEE", name: "Seeheim", x: 58, y: -44, runway: 130, controlled: true),
-        Airfield(ident: "XGRU", name: "Grundlach", x: 33.4, y: -22.9, runway: 150, controlled: false),
+        Airfield(ident: "XGRU", name: "Grundlach", x: 33.1, y: -23.3, runway: 150, controlled: false),
         Airfield(ident: "XBIR", name: "Birkau", x: 14, y: -37, runway: 60, controlled: false),
         Airfield(ident: "XHOH", name: "Hohenfels", x: 45, y: 0, runway: 20, controlled: false),
-        Airfield(ident: "XTAL", name: "Talheim", x: 66, y: -13, runway: 100, controlled: false),
+        Airfield(ident: "XTAL", name: "Talheim", x: 61, y: -9, runway: 100, controlled: false),
         Airfield(ident: "XMOO", name: "Moorbach", x: 21, y: 4, runway: 170, controlled: false),
         Airfield(ident: "XWES", name: "Westrup", x: -14, y: -17, runway: 90, controlled: false),
     ]

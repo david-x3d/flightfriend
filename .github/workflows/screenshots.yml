@@ -38,15 +38,37 @@ jobs:
           echo "UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid"
-          xcrun simctl status_bar "$udid" override --time 11:23 --batteryState charged --batteryLevel 100 --wifiBars 3
+          # German system language for the status bar, applied by a restart.
+          xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array de
+          xcrun simctl spawn "$udid" defaults write -g AppleLocale de_DE
+          xcrun simctl shutdown "$udid"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid"
       - name: Render
         run: |
           mkdir -p shots
           set -o pipefail
-          TEST_RUNNER_SHOT_DIR="$PWD/shots" xcodebuild test \
-            -project Flightfriend.xcodeproj -scheme Flightfriend \
-            -destination "id=$UDID" -derivedDataPath build BUNDLE_ID="$BUNDLE_ID" \
-            2>&1 | tee build.log | grep -E "error:|warning: .*App/|Test Case|\*\*|failed" 
+          export TEST_RUNNER_SHOT_DIR="$PWD/shots"
+          build() {
+            xcodebuild "$@" -project Flightfriend.xcodeproj -scheme Flightfriend \
+              -destination "id=$UDID" -derivedDataPath build BUNDLE_ID="$BUNDLE_ID" \
+              2>&1 | tee -a build.log | grep -E "error:|warning: .*App/|Test Case|\*\*|failed"
+          }
+          build build-for-testing
+          while read -r clock test; do
+            xcrun simctl status_bar "$UDID" override --time "$clock" --batteryState charged --batteryLevel 100 --wifiBars 3
+            build test-without-building -only-testing:"FlightfriendUITests/ScreenshotTests/$test" < /dev/null
+          done <<'RUNS'
+          10:45 testBeforeDeparture
+          11:23 testInFlight
+          11:50 testAfterLanding
+          RUNS
+          # Simulator captures keep the portrait framebuffer; turn them upright.
+          for f in shots/*.png; do
+            if [ "$(sips -g pixelHeight "$f" | awk '/pixelHeight/{print $2}')" -gt "$(sips -g pixelWidth "$f" | awk '/pixelWidth/{print $2}')" ]; then
+              sips -r 270 "$f" > /dev/null
+            fi
+          done
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

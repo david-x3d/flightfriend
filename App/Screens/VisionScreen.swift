@@ -32,7 +32,7 @@ struct VisionScreen: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, 16).padding(.vertical, 8)
+        .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 16)
         .background(Ink.panel)
     }
 
@@ -88,14 +88,16 @@ private struct VisionScene: View {
                 Image(decorative: image, scale: 1).resizable()
                     .frame(width: frame.width, height: frame.height)
                     .rotationEffect(.degrees(roll))
+                    // Keep the oversized image from stretching the stack.
+                    .frame(width: size.width, height: size.height)
             }
             Canvas { ctx, s in
                 let c = CGPoint(x: s.width / 2, y: s.height / 2)
                 var world = ctx
                 world.translateBy(x: c.x, y: c.y)
                 world.rotate(by: .degrees(roll))
-                drawObjects(world)
                 drawLadder(world)
+                drawObjects(world)
                 drawRollScale(ctx, c)
                 drawAircraft(ctx, c)
             }
