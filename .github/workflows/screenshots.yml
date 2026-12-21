@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # publishes renders to the screenshots branch
 
 concurrency:
   group: screenshots-${{ github.ref }}
@@ -54,3 +54,16 @@ jobs:
           name: screenshots
           path: shots
           if-no-files-found: error
+      # A single-commit branch keeps binaries out of the main history.
+      - name: Publish to the screenshots branch
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd shots
+          git init -q -b screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "Render screenshots for $GITHUB_SHA"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" screenshots
