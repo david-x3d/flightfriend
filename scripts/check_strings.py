@@ -10,7 +10,7 @@ used, errors = set(), []
 for file in pathlib.Path("App").rglob("*.swift"):
     source = file.read_text()
     used |= set(re.findall(rf'"((?:{prefixes})_[a-z0-9_]+)', source))
-    for text in re.findall(r'(?:Text|Label|Button)\("([^"]*)"', source):
+    for text in re.findall(r'\b(?:Text|Label|Button)\("([^"]*)"', source):
         if not re.match(rf"(?:{prefixes})_", text):
             errors.append(f"{file}: hardcoded text {text!r}")
 keys = {key.split(" ")[0] for key in catalog}
