@@ -1,0 +1,3 @@
+// Override on the command line (xcodebuild ... BUNDLE_ID=com.you.app)
+// or through the BUNDLE_ID repository variable in GitHub Actions.
+BUNDLE_ID = com.example.flightfriend

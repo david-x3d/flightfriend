@@ -1,0 +1,56 @@
+name: Screenshots
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.example.flightfriend' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check translations
+        run: python3 scripts/check_strings.py
+      - name: Generate project
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+      - name: Boot iPad simulator
+        run: |
+          xcrun simctl list devices available
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          pads = [d for _, group in sorted(json.load(sys.stdin)["devices"].items()) for d in group
+                  if re.match(r"iPad (Air|Pro) 11", d["name"])]
+          print(pads[-1]["udid"])')
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid"
+          xcrun simctl status_bar "$udid" override --time 11:23 --batteryState charged --batteryLevel 100 --wifiBars 3
+      - name: Render
+        run: |
+          mkdir -p shots
+          set -o pipefail
+          TEST_RUNNER_SHOT_DIR="$PWD/shots" xcodebuild test \
+            -project Flightfriend.xcodeproj -scheme Flightfriend \
+            -destination "id=$UDID" -derivedDataPath build BUNDLE_ID="$BUNDLE_ID" \
+            2>&1 | tee build.log | grep -E "error:|warning: .*App/|Test Case|\*\*|failed" 
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots
+          if-no-files-found: error
