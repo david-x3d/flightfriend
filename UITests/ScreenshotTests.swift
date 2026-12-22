@@ -17,6 +17,12 @@ final class ScreenshotTests: XCTestCase {
         Thread.sleep(forTimeInterval: wait)
     }
 
+    /// Elevation tiles come from the network, so wait until the notice is gone.
+    private func waitForTerrain() {
+        _ = app.descendants(matching: .any)["Geländedaten fehlen, keine Warnung"].firstMatch.waitForNonExistence(timeout: 90)
+        Thread.sleep(forTimeInterval: 6)
+    }
+
     private func shot(_ name: String) {
         XCTAssertEqual(app.state, .runningForeground, name)
         guard let folder = ProcessInfo.processInfo.environment["SHOT_DIR"] else { return }
@@ -26,11 +32,13 @@ final class ScreenshotTests: XCTestCase {
 
     func testFlight() {
         launch(["tab": "map", "minute": "24"], wait: 25)
+        waitForTerrain()
         shot("01-map")
         app.descendants(matching: .any)["field-groundSpeed"].firstMatch.tap()
         Thread.sleep(forTimeInterval: 2)
         shot("02-field-picker")
         launch(["tab": "vision", "minute": "52"], wait: 25)
+        waitForTerrain()
         shot("03-3d")
         launch(["tab": "vision", "minute": "0"], wait: 5)
         shot("04-3d-invalid")
@@ -41,6 +49,9 @@ final class ScreenshotTests: XCTestCase {
         let field = app.descendants(matching: .any)["route-text"].firstMatch
         field.tap()
         field.typeText("edds, kpt qqqqq lowi")
+        // Slow simulators still process keys after typeText returns.
+        let typed = expectation(for: NSPredicate(format: "value ENDSWITH[c] 'lowi'"), evaluatedWith: field)
+        wait(for: [typed], timeout: 20)
         app.buttons["route-apply"].tap()
         Thread.sleep(forTimeInterval: 2)
         shot("05-route")

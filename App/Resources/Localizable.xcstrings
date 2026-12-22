@@ -1395,6 +1395,23 @@
         }
       }
     },
+    "alert_terrain_missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geländedaten fehlen, keine Warnung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terrain data missing, no warnings"
+          }
+        }
+      }
+    },
     "alert_terrain_warning": {
       "extractionState": "manual",
       "localizations": {

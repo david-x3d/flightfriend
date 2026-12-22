@@ -20,7 +20,7 @@ struct MoreScreen: View {
                 }
             }
             .readableWidth()
-            .navigationTitle("tab_more")
+            .navigationTitle("tab_more").navigationBarTitleDisplayMode(UIDevice.current.userInterfaceIdiom == .pad ? .inline : .large)
             .navigationDestination(for: Destination.self) { d in
                 switch d {
                 case .aircraft: AircraftList()

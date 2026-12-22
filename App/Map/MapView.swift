@@ -201,8 +201,9 @@ struct MapView: UIViewRepresentable {
             var insets = parent.insets
             if model.options.trackUp { insets.top += (map.bounds.height - insets.top - insets.bottom) * 0.4 }
             if map.contentInset != insets { map.setContentInset(insets, animated: false, completionHandler: nil) }
+            // The first step jumps: the next position would cut an animated zoom short.
             let zoom = wasFollowing ? map.zoomLevel : max(map.zoomLevel, 8.5)
-            map.setCenter(fix.coordinate.cl, zoomLevel: zoom, direction: direction, animated: true)
+            map.setCenter(fix.coordinate.cl, zoomLevel: zoom, direction: direction, animated: wasFollowing)
         }
 
         func show(_ box: BoundingBox) {

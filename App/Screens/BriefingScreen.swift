@@ -26,7 +26,7 @@ struct BriefingScreen: View {
                 }
             }
             .readableWidth()
-            .navigationTitle("tab_briefing")
+            .navigationTitle("tab_briefing").navigationBarTitleDisplayMode(UIDevice.current.userInterfaceIdiom == .pad ? .inline : .large)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) { Button("map_search", systemImage: "magnifyingglass") { isSearching = true } }
                 ToolbarItem(placement: .primaryAction) {
@@ -105,7 +105,7 @@ extension Metar {
         let list = clouds.map { c in c.cover + (c.baseFt.map { " " + Fmt.number($0) + " ft" } ?? "") }
         return list.isEmpty ? nil : list.joined(separator: ", ")
     }
-    var qnhText: String? { qnhHpa.map { "Q " + String(Int($0)) } }
+    var qnhText: String? { qnhHpa.map { "Q\u{00A0}" + String(Int($0)) } }
     var summary: String { [windText, isCavok ? nil : visibilityText, cloudText, weather.isEmpty ? nil : weather.joined(separator: " "), qnhText].compactMap { $0 }.joined(separator: " · ") }
 }
 

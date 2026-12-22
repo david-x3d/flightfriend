@@ -43,6 +43,8 @@ final class AppModel {
     private(set) var takeoff: Date?
     private(set) var recording: TrackLog?
     private(set) var terrainAlert = TerrainAlert.none
+    /// No elevation below or ahead: terrain warnings cannot work.
+    private(set) var isTerrainMissing = false
     private(set) var isAttitudePlausible = true
     private(set) var world = WorldData()
     private(set) var index = NavIndex()
@@ -209,7 +211,7 @@ final class AppModel {
             simulationTick = now
             if let f = simulator.fix(at: simulatedMinute, start: simulationStart) { process(f) }
         }
-        if positionState == .stale { terrainAlert = .none; verticalSpeed = nil }
+        if positionState == .stale { terrainAlert = .none; isTerrainMissing = false; verticalSpeed = nil }
     }
 
     private func receive(_ f: Fix) {
@@ -238,7 +240,7 @@ final class AppModel {
     }
 
     private func updateTerrainAlert(_ f: Fix) {
-        guard isPositionUsable else { terrainAlert = .none; return }
+        guard isPositionUsable else { terrainAlert = .none; isTerrainMissing = false; return }
         if alertCenter.map({ Geo.distance($0, f.coordinate) > 5 }) ?? true {
             alertCenter = f.coordinate
             let box = BoundingBox(around: f.coordinate, radiusNM: 12)
@@ -249,6 +251,9 @@ final class AppModel {
         let new = TerrainAlert.evaluate(fix: f, verticalSpeed: verticalSpeed ?? 0, airports: alertAirports) { terrain.elevationFt($0) }
         if new > terrainAlert { UINotificationFeedbackGenerator().notificationOccurred(new == .warning ? .error : .warning) }
         terrainAlert = new
+        let ahead = [0, 1, 2.5].map { Geo.destination(f.coordinate, bearing: f.track ?? 0, distance: $0) }
+        let missing = ahead.contains { terrain.elevationFt($0) == nil }
+        if missing != isTerrainMissing { isTerrainMissing = missing }
     }
 
     // MARK: Flight and log
@@ -319,6 +324,7 @@ final class AppModel {
         fix = location.fix
         verticalSpeed = nil
         terrainAlert = .none
+        isTerrainMissing = false
         navigator.reset()
     }
 

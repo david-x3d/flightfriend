@@ -17,7 +17,7 @@ struct VisionScreen: View {
                 }
                 .allowsHitTesting(false).accessibilityElement().accessibilityLabel(Text("tab_vision"))
                 VStack {
-                    MapAlerts().padding(.top, 84)
+                    MapAlerts(isVision: true).padding(.top, 84)
                     Spacer()
                     HStack(alignment: .bottom) {
                         Legend()

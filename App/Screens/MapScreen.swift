@@ -61,6 +61,8 @@ struct MapScreen: View {
 
 /// Position, terrain and fuel state shared by the map and the 3D view.
 struct MapAlerts: View {
+    /// The 3D view needs terrain at any speed, the map only in flight.
+    var isVision = false
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
 
@@ -70,6 +72,9 @@ struct MapAlerts: View {
             case .warning: AlertBanner(text: "alert_terrain_warning", symbol: "mountain.2.fill", color: Ink.warning)
             case .caution: AlertBanner(text: "alert_terrain_caution", symbol: "mountain.2.fill", color: Ink.caution)
             case .none: EmptyView()
+            }
+            if model.isTerrainMissing, isVision || (model.fix?.groundSpeed ?? 0) > 40 {
+                AlertBanner(text: "alert_terrain_missing", symbol: "mountain.2", color: Ink.caution)
             }
             if model.isFuelLow { AlertBanner(text: "alert_fuel", symbol: "fuelpump.fill", color: Ink.warning) }
             switch model.positionState {
