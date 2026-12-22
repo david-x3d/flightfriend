@@ -189,8 +189,8 @@ struct MapView: UIViewRepresentable {
 
         private func follow(_ map: MLNMapView) {
             guard parent.recordedTrack == nil else { return }
-            defer { wasFollowing = parent.isFollowing }
             guard parent.isFollowing, let fix = model.fix else {
+                wasFollowing = false
                 if !model.options.trackUp, map.direction != 0 { map.setDirection(0, animated: true) }
                 return
             }
@@ -204,6 +204,7 @@ struct MapView: UIViewRepresentable {
             // The first step jumps: the next position would cut an animated zoom short.
             let zoom = wasFollowing ? map.zoomLevel : max(map.zoomLevel, 8.5)
             map.setCenter(fix.coordinate.cl, zoomLevel: zoom, direction: direction, animated: wasFollowing)
+            wasFollowing = true
         }
 
         func show(_ box: BoundingBox) {

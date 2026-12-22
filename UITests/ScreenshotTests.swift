@@ -37,8 +37,10 @@ final class ScreenshotTests: XCTestCase {
         app.descendants(matching: .any)["field-groundSpeed"].firstMatch.tap()
         Thread.sleep(forTimeInterval: 2)
         shot("02-field-picker")
-        launch(["tab": "vision", "minute": "52"], wait: 25)
+        launch(["tab": "vision", "minute": "51"], wait: 25)
         waitForTerrain()
+        // The tiles are cached now; start again at the intended position.
+        launch(["tab": "vision", "minute": "52"], wait: 20)
         shot("03-3d")
         launch(["tab": "vision", "minute": "0"], wait: 5)
         shot("04-3d-invalid")
