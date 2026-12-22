@@ -59,6 +59,12 @@ public enum Geo {
         return (cross * earthRadiusNM, along * earthRadiusNM)
     }
 
+    /// The point of the leg that is closest to `p`.
+    static func nearest(to p: Coordinate, from a: Coordinate, to b: Coordinate) -> Coordinate {
+        let along = trackOffset(p, from: a, to: b).along
+        return along <= 0 ? a : along >= distance(a, b) ? b : destination(a, bearing: bearing(a, b), distance: along)
+    }
+
     /// Points along a great circle, close enough together to draw as straight segments.
     public static func path(_ a: Coordinate, _ b: Coordinate, stepNM: Double = 20) -> [Coordinate] {
         let total = distance(a, b), steps = max(1, Int((total / stepNM).rounded(.up)))

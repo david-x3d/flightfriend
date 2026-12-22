@@ -33,7 +33,7 @@ public struct RunningFlight: Codable, Sendable {
         p.waypoints = route.waypoints
         p.name = route.name
         plan = p
-        navigator.direct(to: route.target, from: position)
+        navigator.direct(to: route.target, from: position, isChosen: route.target != route.suggested)
         func text(_ w: [Waypoint]) -> String { w.map(\.ident).joined(separator: " ") }
         log.routeChanges = (log.routeChanges ?? []) + [RouteChange(time: time, from: text(before), to: text(p.waypoints), next: route.waypoints[route.target].ident, position: position)]
         // The entry keeps the airport where the flight began, also when the new route starts elsewhere.
@@ -61,6 +61,8 @@ public struct NewRoute: Hashable, Sendable {
     public var waypoints: [Waypoint]
     /// Index of the waypoint to fly to first. The pilot can change it.
     public var target: Int
+    /// The waypoint the app proposed.
+    public let suggested: Int
 
     /// A destination alone becomes a direct route from the present position.
     public init?(name: String = "", waypoints: [Waypoint], fix: Fix?) {
@@ -69,7 +71,8 @@ public struct NewRoute: Hashable, Sendable {
         guard points.count > 1 else { return nil }
         self.name = name
         self.waypoints = points
-        target = fix.map { Self.next(from: $0.coordinate, track: $0.track, waypoints: points) } ?? 1
+        suggested = fix.map { Self.next(from: $0.coordinate, track: $0.track, waypoints: points) } ?? 1
+        target = suggested
     }
 
     /// The first waypoint that is still ahead: the end of the nearest leg, or a later one if that
@@ -78,12 +81,12 @@ public struct NewRoute: Hashable, Sendable {
         var best = 1, bestScore = Double.infinity
         for i in w.indices.dropFirst() {
             let a = w[i - 1].coordinate, b = w[i].coordinate
-            let along = Geo.trackOffset(position, from: a, to: b).along, length = Geo.distance(a, b)
-            let nearest = along <= 0 ? a : along >= length ? b : Geo.destination(a, bearing: Geo.bearing(a, b), distance: along)
-            var score = Geo.distance(position, nearest)
+            let along = Geo.trackOffset(position, from: a, to: b).along
+            var score = Geo.distance(position, Geo.nearest(to: position, from: a, to: b))
             // On a way out and back over the same points, the leg in flight direction is meant.
             if let track, abs(Geo.difference(Geo.bearing(a, b), track)) > 90 { score += 10 }
-            if score <= bestScore + 0.01 {
+            // Equally near: at a corner the leg after it counts, else the earlier one. A round trip ends where it began.
+            if score < bestScore - 0.01 || (score <= bestScore + 0.01 && along <= 0) {
                 bestScore = min(score, bestScore)
                 // Still well before the start of the whole route.
                 best = i == 1 && along <= 0 && score > 5 ? 0 : i

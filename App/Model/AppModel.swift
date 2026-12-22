@@ -410,14 +410,16 @@ final class AppModel {
             } else if dt != 0 { verticalSpeed = nil }
         }
         fix = f
-        navigator.update(position: f.coordinate, waypoints: plan.waypoints)
+        navigator.update(f, waypoints: plan.waypoints)
         if simulator == nil {
             location.updateLevel(f, verticalSpeed: verticalSpeed)
             smoother.update(fix: f, verticalSpeed: verticalSpeed, at: Date())
         }
         if let bank = simulator == nil ? attitude?.bank : nil { isAttitudePlausible = monitor.isPlausible(fix: f, bank: bank) }
         switch detector.update(f) {
-        case .takeoff: beginFlight(f)
+        case .takeoff:
+            navigator.depart(from: f.coordinate, waypoints: plan.waypoints)
+            beginFlight(f)
         case .landing: endFlight()
         case nil: break
         }
@@ -478,6 +480,7 @@ final class AppModel {
             takeoff = flight.takeoff
             fuel = flight.fuel
             navigator = flight.navigator
+            if let end = flight.log.end, Date().timeIntervalSince(end) > 600 { navigator.rejoin() }
             detector = flight.detector
             location.setBackground(true)
         } else {

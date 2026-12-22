@@ -25,14 +25,30 @@ public struct Navigator: Codable, Hashable, Sendable {
     public private(set) var target = 1
     /// Start of the active leg after a Direct-To; nil follows the planned leg.
     public private(set) var directFrom: Coordinate?
+    /// The pilot chose this waypoint. It stays until it is reached. Optional, because older files do not have it.
+    private var isChosen: Bool?
+    /// The first position in flight was compared with the whole route.
+    private var hasJoined: Bool?
 
     public init() {}
 
-    public mutating func reset() { target = 1; directFrom = nil }
+    public mutating func reset() { self = Navigator() }
 
-    public mutating func direct(to index: Int, from position: Coordinate?) {
+    public mutating func direct(to index: Int, from position: Coordinate?, isChosen: Bool = true) {
         target = index
         directFrom = position
+        self.isChosen = isChosen
+        hasJoined = true
+    }
+
+    /// Compares the next position with the whole route again, after the app was closed for a while.
+    public mutating func rejoin() { if isChosen != true { hasJoined = nil } }
+
+    /// Takeoff at the start of the route: begins with the first leg, whatever a drive to the airport has skipped.
+    public mutating func depart(from position: Coordinate, waypoints: [Waypoint]) {
+        guard isChosen != true, target > 1, let first = waypoints.first, Geo.distance(position, first.coordinate) < Self.width,
+              distanceToLeg(position, waypoints).map({ $0 >= Self.width }) ?? true else { return }
+        reset()
     }
 
     public func legStart(_ waypoints: [Waypoint]) -> Coordinate? {
@@ -45,10 +61,45 @@ public struct Navigator: Codable, Hashable, Sendable {
         while target < waypoints.count - 1, target >= 0, let start = legStart(waypoints) {
             let end = waypoints[target].coordinate, length = Geo.distance(start, end)
             let offset = Geo.trackOffset(position, from: start, to: end)
-            guard Geo.distance(position, end) < 0.3 || (offset.along >= length && abs(offset.cross) < 5) else { return }
+            guard Geo.distance(position, end) < 0.3 || (offset.along >= length && abs(offset.cross) < Self.width) else { return }
             target += 1
             directFrom = nil
+            isChosen = nil
         }
+    }
+
+    /// Also finds the right waypoint after a shortcut far from the planned leg, and when the app is opened in flight.
+    public mutating func update(_ fix: Fix, waypoints: [Waypoint]) {
+        update(position: fix.coordinate, waypoints: waypoints)
+        guard isChosen != true, (fix.groundSpeed ?? 0) > 40, let track = fix.track, target > 0, target < waypoints.count - 1,
+              let start = legStart(waypoints), let off = distanceToLeg(fix.coordinate, waypoints) else { return }
+        let here = fix.coordinate, end = waypoints[target].coordinate, isJoining = hasJoined != true
+        hasJoined = true
+        func isBehind(_ bearing: Double) -> Bool { abs(Geo.difference(bearing, track)) > 90 }
+        if isJoining {
+            // On the way back over the same points the leg is near, but flown in the other direction.
+            guard off >= Self.width || (isBehind(Geo.bearing(start, end)) && Geo.distance(here, waypoints[0].coordinate) >= Self.width) else { return }
+        } else {
+            guard off >= Self.width, isBehind(Geo.bearing(here, end)) else { return }
+        }
+        // Once on the route, only the part up to the next reversal counts. A round trip must not jump to its end.
+        let first = isJoining ? 0 : target - 1
+        var last = isJoining ? waypoints.count - 1 : target + 1
+        let course = Geo.bearing(end, waypoints[target + 1].coordinate)
+        while last < waypoints.count - 1, abs(Geo.difference(Geo.bearing(waypoints[last].coordinate, waypoints[last + 1].coordinate), course)) < 90 { last += 1 }
+        let next = first + NewRoute.next(from: here, track: track, waypoints: Array(waypoints[first...last]))
+        guard next > target, !isBehind(Geo.bearing(here, waypoints[next].coordinate)) else { return }
+        target = next
+        directFrom = nil
+        isChosen = nil
+    }
+
+    /// Nautical miles beside a leg within which it counts as flown.
+    private static let width = 5.0
+
+    private func distanceToLeg(_ position: Coordinate, _ waypoints: [Waypoint]) -> Double? {
+        guard waypoints.indices.contains(target), let start = legStart(waypoints) else { return nil }
+        return Geo.distance(position, Geo.nearest(to: position, from: start, to: waypoints[target].coordinate))
     }
 }
 
