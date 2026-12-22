@@ -159,17 +159,25 @@ public struct AircraftImportError: Error, Equatable {
 }
 
 public enum AircraftFile {
-    public static func export(_ aircraft: Aircraft) throws -> Data {
+    public static func export(_ aircraft: Aircraft, language: AircraftLanguage = .german) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        return try encoder.encode(aircraft)
+        return Data(language.translate(String(decoding: try encoder.encode(aircraft), as: UTF8.self)).utf8)
     }
 
-    /// Reads a file and reports every problem at once instead of stopping at the first.
+    /// Reads a file with German or English field names and reports every problem at once instead of
+    /// stopping at the first. Problems are named in the language of the file.
     public static func parse(_ data: Data) throws -> Aircraft {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        guard let file = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let root = AircraftLanguage.normalized(file) as? [String: Any] else {
             throw AircraftImportError(issues: [ImportIssue(path: "", kind: .unreadable)])
         }
+        do { return try parse(root) } catch let error as AircraftImportError {
+            let language = AircraftLanguage.detect(file)
+            throw AircraftImportError(issues: error.issues.map { ImportIssue(path: language.path($0.path), kind: $0.kind) })
+        }
+    }
+
+    private static func parse(_ root: [String: Any]) throws -> Aircraft {
         var r = Reader()
         switch root["schema_version"] {
         case nil: r.add("schema_version", .missing)

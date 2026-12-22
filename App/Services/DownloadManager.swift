@@ -129,6 +129,12 @@ final class DownloadManager {
         let id = country.id
         jobs[id] = Job(step: .terrain, fraction: 0)
         let tiles = await Task.detached { country.tiles }.value
+        try await Self.loadTerrain(tiles) { self.jobs[id]?.fraction = $0 }
+        return tiles.count
+    }
+
+    /// Tiles that are already on the device are skipped.
+    static func loadTerrain(_ tiles: [TileID], progress: (Double) -> Void = { _ in }) async throws {
         Storage.excludeFromBackup(TerrainStore.folder)
         var done = 0
         try await withThrowingTaskGroup(of: Void.self) { group in
@@ -146,11 +152,10 @@ final class DownloadManager {
             for _ in 0..<8 { add() }
             while try await group.next() != nil {
                 done += 1
-                jobs[id]?.fraction = Double(done) / Double(max(1, tiles.count))
+                progress(Double(done) / Double(max(1, tiles.count)))
                 add()
             }
         }
-        return tiles.count
     }
 
     private static func pack(_ id: String) -> MLNOfflinePack? {

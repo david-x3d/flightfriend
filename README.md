@@ -33,10 +33,11 @@ GitHub Actions renders these images from the real app on a simulated flight, mar
 - **Your own map charts:** MBTiles files with chart images lie on the moving map and work offline.
 - **Briefing:** METAR and TAF with their age, NOTAMs sorted by importance, and airport notices such as closed runways, PPR, no fuel listed, or your fuel grade not listed. Headwind, tailwind and crosswind for every runway.
 - **Airports:** tap one on the map for its runways with length, width, surface, lights and wind components, plus weather, frequencies, charts and NOTAMs. Runways of most airports worldwide are built in, openAIP adds ILS, PAPI and declared distances.
-- **Offline preparation:** one button loads map data, weather, NOTAMs and airport charts for the planned flight and shows what is on the device.
+- **Ready for the flight:** one card in the briefing shows whether map, airspaces, terrain along the route, weather, NOTAMs and charts are on the device, how accurate GPS is and how full the battery is. One button loads what is missing.
 - **Downloads:** a coarse world map with about 19,000 airports and 11,000 navaids is built in. Detailed data, terrain and maps are downloaded per country and work offline.
-- **Track logs:** recording starts at takeoff. Replay with altitude and speed charts, export as GPX.
-- **Aircraft profiles:** create, edit, and import or export as JSON through the Files app. Import errors name the exact field. The question mark button explains the format and copies it with an example.
+- **Track logs:** recording starts at takeoff and goes on with the screen locked. It is saved every 30 seconds, and the app picks the flight up again after a restart. Replay with altitude and speed charts, export as GPX.
+- **Aircraft profiles:** create, edit, and import or export as JSON through the Files app, with English or German field names. Import errors name the exact field. The question mark button explains the format and copies it with an example.
+- **Battery:** the 3D view draws 60 frames per second while the aircraft turns and 30 when it flies straight. Power saving starts by itself in Low Power Mode, below 20 % battery and when the device gets hot. The screen stays on in flight.
 - **Design:** Liquid Glass on iOS 26, a similar material look on iOS 18.
 - **Route simulation:** fly any plan on the ground at up to 60 times normal speed.
 
@@ -107,7 +108,82 @@ The bundle ID for this build is set in `xtool.yml`. String catalogs, Info.plist 
 
 ## Aircraft JSON
 
-Fuel values use the unit in `einheit`, either `L` or `USG`. `flugzeug.kennung`, `leistung` and `fuel` are required. The other groups are optional. In `masse_schwerpunkt`, `einheit_masse` is `KG` or `LB`, `einheit_hebel` is `M`, `CM`, `MM` or `IN`, `max_landemasse` and the `max` of a station can be left out, and `grenzen` lists the corners of the permitted range in order.
+Field names can be English or German. The app recognizes the language on import, reports errors with the names used in the file, and lets you choose the language on export. The question mark button in the aircraft list shows every field in both languages.
+
+- `registration`, `performance` and `fuel` are required, the other groups are optional.
+- Fuel values use the unit in `fuel.unit`, either `L` or `USG`.
+- In `weight_balance`, `mass_unit` is `KG` or `LB` and `arm_unit` is `M`, `CM`, `MM` or `IN`. `max_landing_mass` and the `max` of a station can be left out. `envelope` lists the corners of the permitted range in order.
+
+### English
+
+```json
+{
+  "schema_version": 1,
+  "aircraft": {
+    "registration": "D-XMPL",
+    "icao_type": "C172",
+    "manufacturer_model": "Example 172",
+    "color_markings": "White, blue stripe",
+    "wake_category": "L",
+    "home_base": "EDDS",
+    "owner": "Example Flying Club",
+    "mode_s_hex": "3C0000"
+  },
+  "equipment": {
+    "com_nav_icao_10a": "SDFG",
+    "transponder_icao_10b": "S",
+    "pbn": "",
+    "remarks_item_18": ""
+  },
+  "performance": {
+    "tas_cruise_kt": 115,
+    "service_ceiling_ft": 14000,
+    "climb": { "ias_kt": 78, "rate_fpm": 600, "fuel_flow_h": 48 },
+    "cruise": { "fuel_flow_h": 34 },
+    "descent": { "rate_fpm": 500, "fuel_flow_h": 24 }
+  },
+  "fuel": {
+    "grade": "AVGAS 100LL",
+    "unit": "L",
+    "usable": 201,
+    "taxi": 4,
+    "reserve_min": 45
+  },
+  "safety_item_19": {
+    "emergency_radio": { "uhf_243": false, "vhf_121_5": true, "elt": true },
+    "survival": { "polar": false, "desert": false, "maritime": false, "jungle": false },
+    "life_jackets": { "carried": true, "light": true, "fluorescein": false, "uhf": false, "vhf": false },
+    "dinghies": { "count": 0, "seats": 0, "covered": false, "color": "" },
+    "other": { "fire_extinguisher": true, "first_aid": true, "oxygen": false, "parachute": false }
+  },
+  "weight_balance": {
+    "mass_unit": "KG",
+    "arm_unit": "M",
+    "empty_mass": 760,
+    "empty_mass_arm": 1.0,
+    "max_takeoff_mass": 1110,
+    "max_landing_mass": 1110,
+    "fuel_arm": 1.2,
+    "fuel_density_kg_l": 0.72,
+    "stations": [
+      { "name": "Front seats", "arm": 0.95 },
+      { "name": "Baggage", "arm": 2.4, "max": 54 }
+    ],
+    "envelope": [
+      { "arm": 0.89, "mass": 700 },
+      { "arm": 0.89, "mass": 890 },
+      { "arm": 1.0, "mass": 1110 },
+      { "arm": 1.2, "mass": 1110 },
+      { "arm": 1.2, "mass": 700 }
+    ]
+  }
+}
+```
+
+### German
+
+<details>
+<summary>The same aircraft with German field names</summary>
 
 ```json
 {
@@ -172,6 +248,8 @@ Fuel values use the unit in `einheit`, either `L` or `USG`. `flugzeug.kennung`, 
   }
 }
 ```
+
+</details>
 
 ## Data sources
 

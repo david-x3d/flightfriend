@@ -1,4 +1,4 @@
-/// Describes the aircraft file for people who write one by hand. Tests keep it in step with `AircraftFile.parse`.
+/// Describes the aircraft file for people who write one by hand. Names are German here, `AircraftLanguage` translates them. Tests keep it in step with `AircraftFile.parse`.
 public enum AircraftFormat {
     public enum Need: Sendable { case always, withBlock, optional }
 
@@ -115,7 +115,9 @@ public enum AircraftFormat {
     ]
 
     /// The same example as in the README.
-    public static let example = """
+    public static func example(_ language: AircraftLanguage) -> String { language.translate(german) }
+
+    private static let german = """
     {
       "schema_version": 1,
       "flugzeug": {

@@ -25,6 +25,9 @@ struct RootView: View {
             Tab("tab_briefing", systemImage: "cloud.sun", value: AppTab.briefing) { BriefingScreen() }
             Tab("tab_more", systemImage: "ellipsis.circle", value: AppTab.more) { MoreScreen() }
         }
-        .onChange(of: phase) { if phase == .active { model.receiver.restart() } }
+        .onChange(of: phase) {
+            model.location.setActive(phase != .background)
+            if phase == .active { model.receiver.restart(); model.power.noteUse() }
+        }
     }
 }

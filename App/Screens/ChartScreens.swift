@@ -119,10 +119,15 @@ struct OfflineCard: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 16, alignment: .topLeading)], alignment: .leading, spacing: 12) {
                 item("offline_map", s.isLoadingCountries ? L("offline_loading") : s.missingCountries.isEmpty ? L("offline_ready") : s.missingCountries.map(\.name).joined(separator: ", "),
                      isReady: s.missingCountries.isEmpty && !s.isLoadingCountries)
+                item("offline_nav", s.hasNavData ? L("offline_ready") : L(Keychain.read(.openAIP).isEmpty ? "offline_no_key" : "offline_missing"), isReady: s.hasNavData)
+                item("dl_step_terrain", model.missingTerrain.map { L($0.isEmpty ? "offline_ready" : "offline_missing") } ?? "–", isReady: model.missingTerrain?.isEmpty == true)
                 item("offline_weather", s.weather.map { Fmt.age($0, now: model.now) } ?? L("offline_missing"), isReady: s.weather != nil)
                 if model.notams.hasLogin || !model.notams.isSetupHidden { item("offline_notam", model.notams.hasLogin ? s.notams.map { Fmt.age($0, now: model.now) } ?? L("offline_missing") : L("offline_no_login"), isReady: s.notams != nil) }
                 item("charts_title", model.notams.hasLogin ? L(s.charts ? "offline_ready" : "offline_missing") : L("offline_no_login"), isReady: s.charts)
+                item("offline_gps", gps, isReady: model.positionState == .good)
+                item("offline_battery", battery, isReady: model.power.isCharging || (model.power.level ?? 0) >= 0.5)
             }
+            .task(id: model.plan.waypoints.map(\.coordinate)) { await model.checkTerrain() }
             Button {
                 isLoading = true
                 Task { await model.prepareOffline(); isLoading = false }
@@ -130,6 +135,18 @@ struct OfflineCard: View {
                 Group { if isLoading { ProgressView() } else { Text("offline_load") } }.frame(maxWidth: .infinity, minHeight: 32)
             }.glassButton().controlSize(.large).disabled(isLoading)
         }
+    }
+
+    private var gps: String {
+        if model.simulator != nil { return "SIM" }
+        if model.location.isReduced { return L("alert_gps_reduced") }
+        guard model.positionState == .good, let fix = model.fix else { return L("offline_gps_wait") }
+        return "± " + Fmt.number(fix.horizontalAccuracyM) + " m"
+    }
+
+    private var battery: String {
+        guard let level = model.power.level else { return "–" }
+        return level.formatted(.percent.precision(.fractionLength(0))) + (model.power.isCharging ? " · " + L("offline_charging") : "")
     }
 
     private func item(_ title: LocalizedStringKey, _ detail: String, isReady: Bool) -> some View {

@@ -79,6 +79,39 @@ final class AttitudeTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(run(&late, from: 60, seconds: 20, speed: 110, turn: 0, bank: 2)).bank, 0, accuracy: 3)
     }
 
+    func testOpenedInAClimb() throws {
+        // Nose 6 degrees up with the mount tilted by 20 degrees, 90 kt and 950 fpm.
+        var l = AutoLevel()
+        let a = try XCTUnwrap(run(&l, from: 0, seconds: 20, speed: 90, turn: 0, bank: 0, tilt: 26, climb: 950))
+        XCTAssertEqual(a.pitch, 5.9, accuracy: 0.3); XCTAssertEqual(a.bank, 0, accuracy: 0.1)
+        // Level off: the mount angle was right.
+        XCTAssertEqual(try XCTUnwrap(run(&l, from: 20, seconds: 5, speed: 90, turn: 0, bank: 0, tilt: 20)).pitch, 0, accuracy: 0.6)
+    }
+
+    /// Two minutes of standard rate turn while the sensors slowly creep back to level.
+    func testBankStaysRightInALongTurn() {
+        var f = BankFusion(), worst = 0.0, plain = 0.0, m = AttitudeMonitor(), ok = true
+        for i in 0..<240 * 10 {
+            let t = Double(i) / 10, date = Date(timeIntervalSince1970: t), isTurning = t >= 20 && t < 140
+            if i % 10 == 0 {
+                let fix = Fix(time: date, coordinate: Coordinate(48, 9), altitudeFt: 3000, groundSpeed: 110, track: Geo.normalize(3 * max(0, min(120, t - 20))),
+                              horizontalAccuracyM: 5, verticalAccuracyM: 5)
+                f.update(fix: fix)
+                ok = m.isPlausible(fix: fix, bank: plain) && ok
+            }
+            let real = isTurning ? 16.5 : 0
+            let sensor = isTurning ? real * exp(-(t - 20) / 30) : t >= 140 ? -16.5 * (1 - exp(-120.0 / 30)) * exp(-(t - 140) / 30) : 0
+            plain = f.bank(sensor: sensor, at: date)
+            worst = max(worst, abs(plain - real))
+        }
+        XCTAssertLessThan(worst, 8); XCTAssertEqual(plain, 0, accuracy: 1); XCTAssertTrue(ok)
+    }
+
+    func testBankWithoutGPSIsTheSensor() {
+        var f = BankFusion()
+        for i in 0..<50 { XCTAssertEqual(f.bank(sensor: 12, at: Date(timeIntervalSince1970: Double(i) / 10)), 12) }
+    }
+
     func testStraightFlightRemovesDriftAndMovedMount() throws {
         var l = AutoLevel()
         _ = run(&l, from: 0, seconds: 3, speed: 0, turn: 0, bank: 0)

@@ -98,6 +98,8 @@ final class VisionRenderer: NSObject, MTKViewDelegate {
     private let gpu: VisionPipeline
     private let model: AppModel
     private var mesh: Mesh?
+    /// Shown at once when the view opens again nearby.
+    @MainActor private static var latest: Mesh?
     private var isBuilding = false
     private var lastBuild = Date.distantPast
 
@@ -112,6 +114,7 @@ final class VisionRenderer: NSObject, MTKViewDelegate {
         view.sampleCount = 4
         view.clearColor = MTLClearColor(red: 0.30, green: 0.52, blue: 0.74, alpha: 1)
         super.init()
+        if let old = Self.latest, let fix = model.fix, Geo.distance(old.frame.origin, fix.coordinate) < 10 { mesh = old }
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
@@ -169,7 +172,7 @@ final class VisionRenderer: NSObject, MTKViewDelegate {
             let new = await Task.detached(priority: .userInitiated) {
                 Self.build(center: center, terrain: terrain, version: version, airports: a, obstacles: o, device: device)
             }.value
-            if let new { mesh = new }
+            if let new { mesh = new; Self.latest = new }
             lastBuild = Date()
             isBuilding = false
         }
@@ -263,6 +266,8 @@ struct TerrainView: UIViewRepresentable {
     @Environment(AppModel.self) private var model
     var isPaused = false
     var framesPerSecond = 60
+    /// Fewer pixels save power.
+    var isSharp = true
     final class Holder { var renderer: VisionRenderer? }
     func makeCoordinator() -> Holder { Holder() }
     func makeUIView(context: Context) -> MTKView {
@@ -275,6 +280,8 @@ struct TerrainView: UIViewRepresentable {
     func updateUIView(_ view: MTKView, context: Context) {
         if view.isPaused != isPaused { view.isPaused = isPaused }
         if view.preferredFramesPerSecond != framesPerSecond { view.preferredFramesPerSecond = framesPerSecond }
+        let scale = min(isSharp ? 3 : 1.4, max(1, context.environment.displayScale))
+        if view.contentScaleFactor != scale { view.contentScaleFactor = scale }
     }
     static func dismantleUIView(_ view: MTKView, coordinator: Holder) { view.isPaused = true; view.delegate = nil }
 }

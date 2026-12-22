@@ -16,21 +16,17 @@ struct MapScreen: View {
     private var isSplit: Bool { isSplitOn && canSplit }
 
     var body: some View {
-        // Side by side in landscape, one above the other in portrait. The map keeps its identity when the layout changes.
-        let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
-        layout {
-            map.frame(maxWidth: .infinity, maxHeight: .infinity)
-            if isSplit {
-                Rectangle().fill(.white.opacity(0.35)).frame(width: isWide ? 2 : nil, height: isWide ? nil : 2).ignoresSafeArea().accessibilityHidden(true)
-                VisionScreen(isSplit: true).frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-        }
+        // Side by side in landscape, one above the other in portrait.
+        SplitStage(isSplit: isSplit, isWide: isWide) { _ in
+            MapView(isFollowing: $isFollowing, onSelect: { selection = $0 }, insets: UIEdgeInsets(top: isSplit && isWide ? 190 : 130, left: 0, bottom: 60, right: 0))
+                .ignoresSafeArea()
+        } controls: { overlay } vision: { VisionScreen(isSplit: true) }
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isWide = $0 }
     }
 
-    private var map: some View {
-        MapView(isFollowing: $isFollowing, onSelect: { selection = $0 }, insets: UIEdgeInsets(top: isSplit && isWide ? 190 : 130, left: 0, bottom: 60, right: 0))
-            .ignoresSafeArea()
+    private var overlay: some View {
+        // Empty space lets touches through to the map.
+        Color.clear.allowsHitTesting(false)
             .overlay(alignment: .top) {
                 VStack(spacing: 10) {
                     DataFieldBar(count: 8, twoRows: isSplit && isWide)
@@ -118,6 +114,10 @@ struct MapAlerts: View {
             case .denied:
                 Button { openURL(URL(string: UIApplication.openSettingsURLString)!) } label: {
                     AlertBanner(text: "alert_gps_denied", symbol: "location.slash.fill", color: Ink.caution)
+                }
+            case .stale where model.location.isReduced, .poor where model.location.isReduced:
+                Button { openURL(URL(string: UIApplication.openSettingsURLString)!) } label: {
+                    AlertBanner(text: "alert_gps_reduced", symbol: "location.slash.fill", color: Ink.warning)
                 }
             case .stale where model.hasOnlyRoughPosition: AlertBanner(text: "alert_no_gps", symbol: "location.slash", color: Ink.caution)
             case .stale: AlertBanner(text: "alert_gps_lost", symbol: "location.slash.fill", color: Ink.warning)

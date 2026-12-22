@@ -97,6 +97,9 @@ struct SettingsScreen: View {
                 }
                 Toggle("set_offline_only", isOn: $model.options.offlineOnly).disabled(model.downloads.pinnedTiles == nil)
             }
+            Section {
+                Toggle("set_saver", isOn: Bindable(model.power).alwaysSaves)
+            } header: { Text("offline_battery") } footer: { Text("set_saver_help") }
             Section { ValueRow(title: "set_version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") }
         }.glassRows() }
         .readableWidth()

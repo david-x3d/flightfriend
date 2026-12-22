@@ -20,6 +20,13 @@ public struct AttitudeReference: Codable, Hashable, Sendable {
 
     /// `gravity` is in device axes while the aircraft is level. `screenUp` points to the top
     /// edge of the interface and is only needed when the device lies flat.
+    /// `pitch` is the present pitch of the aircraft in degrees, zero in level flight.
+    public init?(gravity: SIMD3<Double>, screenUp: SIMD3<Double> = SIMD3(0, 1, 0), pitch: Double) {
+        guard let now = AttitudeReference(gravity: gravity, screenUp: screenUp) else { return nil }
+        let p = pitch * .pi / 180
+        self.init(gravity: now.down * cos(p) + now.forward * sin(p), screenUp: screenUp)
+    }
+
     public init?(gravity: SIMD3<Double>, screenUp: SIMD3<Double> = SIMD3(0, 1, 0)) {
         guard let down = Self.unit(gravity) else { return nil }
         let look = SIMD3<Double>(0, 0, -1)

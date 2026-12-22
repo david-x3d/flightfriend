@@ -63,3 +63,14 @@ final class UnitTests: XCTestCase {
         XCTAssertEqual(AltitudeLimit(value: 100, unit: .flightLevel, datum: .standard).label(in: .meters), "FL 100")
     }
 }
+
+final class RouteTerrainTests: XCTestCase {
+    func testTilesCoverTheWholeRoute() {
+        let a = Coordinate(48.69, 9.22), b = Coordinate(47.26, 11.34), tiles = Set(Terrain.tiles(along: [a, b], radiusNM: 10))
+        for c in Geo.path(a, b, stepNM: 1) {
+            for bearing in [0.0, 90, 180, 270] { XCTAssertTrue(tiles.contains(Terrain.tile(at: Geo.destination(c, bearing: bearing, distance: 9.9)))) }
+        }
+        XCTAssertLessThan(tiles.count, 60)
+        XCTAssertFalse(Terrain.tiles(along: [a], radiusNM: 10).isEmpty); XCTAssertTrue(Terrain.tiles(along: [], radiusNM: 10).isEmpty)
+    }
+}

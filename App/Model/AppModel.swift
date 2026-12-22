@@ -61,6 +61,7 @@ final class AppModel {
     @ObservationIgnored private var simulationTick = Date()
 
     let location = LocationService()
+    let power = PowerMonitor()
     let weather = WeatherStore()
     let notams = NotamStore()
     let downloads = DownloadManager()
@@ -80,6 +81,7 @@ final class AppModel {
     @ObservationIgnored private var smoother = ViewSmoother()
     @ObservationIgnored private var variationSample: (coordinate: Coordinate, value: Double)?
     @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var flightSaved = Date.distantPast
     @ObservationIgnored private var alertAirports: [Coordinate] = []
     @ObservationIgnored private var alertCenter: Coordinate?
 
@@ -106,13 +108,18 @@ final class AppModel {
     func start() async {
         guard timer == nil else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.tick() }
+            MainActor.assumeIsolated {
+                // GPS comes once per second. Only the simulation moves more often.
+                guard let self, self.simulator != nil || Date().timeIntervalSince(self.now) > 0.8 else { return }
+                self.tick()
+            }
         }
-        UIApplication.shared.isIdleTimerDisabled = true
+        timer?.tolerance = 0.1
         if !Demo.isOn { location.start() }
         Task.detached(priority: .utility) { _ = VisionPipeline.shared }
         world = await Task.detached { WorldData.load() }.value
         logs = await Task.detached { Self.loadLogs() }.value
+        if !Demo.isOn { resumeFlight() }
         await downloads.loadCountries()
         await buildIndex()
         if Demo.isOn { Demo.apply(to: self) }
@@ -225,6 +232,9 @@ final class AppModel {
 
     private func tick() {
         now = Date()
+        if (fix?.groundSpeed ?? 0) > 3 { power.noteUse() }
+        power.update()
+        power.keepScreenOn(isFlying: takeoff != nil || simulator != nil)
         if let simulator {
             simulatedMinute = min(simulator.duration, simulatedMinute + now.timeIntervalSince(simulationTick) / 60 * simulationSpeed)
             simulationTick = now
@@ -291,6 +301,7 @@ final class AppModel {
         }
         if let a = currentAircraft { fuel?.update(f, performance: a.performance) }
         if recording != nil, recording?.points.last.map({ f.time.timeIntervalSince($0.time) >= 2 }) ?? true { recording?.points.append(f) }
+        saveFlight(f)
         updateTerrainAlert(f)
     }
 
@@ -320,8 +331,45 @@ final class AppModel {
         if simulator == nil { location.setBackground(true) }
     }
 
+    /// Everything needed to go on after the app was closed in flight.
+    private struct RunningFlight: Codable {
+        var log: TrackLog
+        var takeoff: Date
+        var fuel: FuelEstimator?
+        var navigator: Navigator
+        var detector: FlightDetector
+    }
+    private nonisolated static let runningFile = "flight.json"
+
+    /// An empty battery or a crash must not cost more than half a minute of the record.
+    private func saveFlight(_ f: Fix) {
+        guard simulator == nil, !Demo.isOn, let recording, let takeoff, f.time.timeIntervalSince(flightSaved) > 30 else { return }
+        flightSaved = f.time
+        let flight = RunningFlight(log: recording, takeoff: takeoff, fuel: fuel, navigator: navigator, detector: detector)
+        Task.detached(priority: .utility) { Storage.save(flight, Self.runningFile) }
+    }
+
+    /// Goes on with a flight that was interrupted a short time ago. An older one moves to the log.
+    private func resumeFlight() {
+        guard recording == nil, let flight = Storage.load(RunningFlight.self, Self.runningFile) else { return }
+        if let end = flight.log.end, Date().timeIntervalSince(end) < 20 * 60 {
+            recording = flight.log
+            takeoff = flight.takeoff
+            fuel = flight.fuel
+            navigator = flight.navigator
+            detector = flight.detector
+            location.setBackground(true)
+        } else {
+            Storage.delete(Self.runningFile)
+            guard flight.log.duration > 60 else { return }
+            logs.insert(flight.log, at: 0)
+            Storage.save(flight.log, "logs/\(flight.log.id.uuidString).json")
+        }
+    }
+
     /// Simulated flights are never saved to the log.
     private func endFlight() {
+        if simulator == nil, !Demo.isOn { Storage.delete(Self.runningFile) }
         if simulator == nil, let log = recording, log.duration > 60 {
             logs.insert(log, at: 0)
             Task.detached { Storage.save(log, "logs/\(log.id.uuidString).json") }
@@ -454,12 +502,14 @@ final class AppModel {
 
     func country(at c: Coordinate) -> WorldData.Country? { world.countries.first { $0.contains(c) } }
 
-    /// Countries along the route without detailed data.
-    var missingCountries: [WorldData.Country] {
+    /// Countries along the route without a downloaded map.
+    var missingCountries: [WorldData.Country] { routeCountries.filter { downloads.records[$0.id]?.hasMap != true } }
+
+    private var routeCountries: [WorldData.Country] {
         var out: [WorldData.Country] = []
         for (a, b) in zip(plan.waypoints, plan.waypoints.dropFirst()) {
             for c in Geo.path(a.coordinate, b.coordinate, stepNM: 40) {
-                if let country = country(at: c), downloads.records[country.id] == nil, !out.contains(where: { $0.id == country.id }) { out.append(country) }
+                if let country = country(at: c), !out.contains(where: { $0.id == country.id }) { out.append(country) }
             }
         }
         return out
@@ -482,6 +532,8 @@ final class AppModel {
     struct OfflineState {
         var missingCountries: [WorldData.Country] = []
         var isLoadingCountries = false
+        /// Airspaces, frequencies and navaids of every country on the route.
+        var hasNavData = false
         /// Oldest weather and NOTAM lookup over all airports, nil when one was never loaded.
         var weather: Date?, notams: Date?
         var charts = false
@@ -491,13 +543,27 @@ final class AppModel {
         let airports = briefingAirports.map(\.ident)
         func oldest(_ dates: [Date?]) -> Date? { dates.contains { $0 == nil } ? nil : dates.compactMap { $0 }.min() }
         return OfflineState(missingCountries: missingCountries, isLoadingCountries: !downloads.jobs.isEmpty,
+                            hasNavData: routeCountries.allSatisfy { downloads.records[$0.id]?.hasNavData == true },
                             weather: airports.allSatisfy { weather.report(for: $0) != nil } ? weather.updated : nil,
                             notams: oldest(airports.map { notams.entries[$0]?.updated }), charts: airports.allSatisfy(charts.isComplete))
+    }
+
+    /// Elevation tiles within 15 NM of the route that are not on the device, nil before the first check.
+    private(set) var missingTerrain: [TileID]?
+
+    func checkTerrain() async {
+        let route = plan.waypoints.map(\.coordinate)
+        missingTerrain = await Task.detached {
+            Terrain.tiles(along: route, radiusNM: 15).filter { !FileManager.default.fileExists(atPath: TerrainStore.file($0, in: TerrainStore.folder).path) }
+        }.value
     }
 
     /// Loads everything this flight needs, so the briefing works in the air.
     func prepareOffline() async {
         for c in missingCountries where downloads.jobs[c.id] == nil { downloads.start(c) }
+        await checkTerrain()
+        try? await DownloadManager.loadTerrain(missingTerrain ?? [])
+        await checkTerrain()
         await refreshBriefing()
         guard notams.hasLogin else { return }
         for a in briefingAirports { await charts.downloadAll(a.ident, login: notams) }
@@ -517,6 +583,9 @@ enum Demo {
     static let isOn = Storage.isDemo
     /// Sheet to open right away, because a screenshot taken over USB cannot tap.
     static var sheet: String? { isOn ? UserDefaults.standard.string(forKey: "sheet") : nil }
+
+    /// Stops the split screen animation half way for a picture.
+    static var splitProgress: Double? { isOn && UserDefaults.standard.object(forKey: "splitAt") != nil ? UserDefaults.standard.double(forKey: "splitAt") : nil }
 
     static func apply(to model: AppModel) {
         var a = Aircraft()

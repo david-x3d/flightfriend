@@ -37,6 +37,13 @@ public enum Terrain {
         return (a.y...b.y).flatMap { y in (a.x...b.x).map { TileID(z: zoom, x: $0, y: y) } }
     }
 
+    /// Tiles within a distance of a route.
+    public static func tiles(along route: [Coordinate], radiusNM: Double) -> [TileID] {
+        var seen = Set<TileID>()
+        let points = route.count < 2 ? route : zip(route, route.dropFirst()).flatMap { Geo.path($0, $1, stepNM: 5) }
+        return points.flatMap { tiles(in: BoundingBox(around: $0, radiusNM: radiusNM)) }.filter { seen.insert($0).inserted }
+    }
+
     /// Tiles that touch a country outline. Rings are outer boundaries.
     public static func tiles(covering rings: [[Coordinate]], zoom: Int = zoom) -> [TileID] {
         var out = Set<TileID>()

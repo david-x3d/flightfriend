@@ -48,6 +48,8 @@ struct MapView: UIViewRepresentable {
         context.coordinator.parent = self
         // Reading these here makes SwiftUI call this method when they change.
         _ = (model.fix, model.plan, model.navigator, model.options, model.mapDataVersion, model.positionState, model.traffic, model.overlays.overlays, Units.now)
+        let speed: MLNMapViewPreferredFramesPerSecond = model.power.isSaving ? .lowPower : .default
+        if map.preferredFramesPerSecond != speed { map.preferredFramesPerSecond = speed }
         context.coordinator.update()
     }
 
@@ -65,6 +67,8 @@ struct MapView: UIViewRepresentable {
         private var drawnTraffic: [Traffic]?
         private var drawnOverlays: [OverlayStore.Overlay] = []
         private var wasFollowing = false
+        private var drawnOwnship: Fix??
+        private var followed: [AnyHashable] = []
         private var model: AppModel { parent.model }
 
         init(_ parent: MapView) { self.parent = parent }
@@ -97,6 +101,7 @@ struct MapView: UIViewRepresentable {
             drawnTrack = -1
             drawnTraffic = nil
             drawnOverlays = []
+            drawnOwnship = nil
             update()
         }
 
@@ -138,6 +143,8 @@ struct MapView: UIViewRepresentable {
 
         private func drawOwnship() {
             let fix = parent.recordedTrack == nil ? (model.positionState == .stale ? nil : model.fix) : parent.recordedPosition
+            guard drawnOwnship != .some(fix) else { return }
+            drawnOwnship = .some(fix)
             set("ownship", GeoJSON.collection(fix.map { [GeoJSON.point($0.coordinate, ["track": $0.track ?? 0])] } ?? []))
         }
 
@@ -215,7 +222,13 @@ struct MapView: UIViewRepresentable {
             let count = model.recording?.points.count ?? 0
             guard count != drawnTrack else { return }
             drawnTrack = count
-            set("track", GeoJSON.collection(count > 1 ? [GeoJSON.line(model.recording!.points.map(\.coordinate))] : []))
+            set("track", GeoJSON.collection(count > 1 ? [GeoJSON.line(Self.thinned(model.recording!.points))] : []))
+        }
+
+        /// The recent part in full, older parts with fewer points. Drawn every two seconds, also after hours.
+        private static func thinned(_ points: [Fix]) -> [Coordinate] {
+            let old = max(0, points.count - 300), step = max(1, old / 700)
+            return stride(from: 0, to: old, by: step).map { points[$0].coordinate } + points[old...].map(\.coordinate)
         }
 
         private func applyOptions() {
@@ -235,8 +248,12 @@ struct MapView: UIViewRepresentable {
                 if !model.options.trackUp, map.direction != 0 { map.setDirection(0, animated: true) }
                 return
             }
+            // The same position again would only keep the map drawing.
+            let key: [AnyHashable] = [fix, model.options.trackUp, parent.insets.top, map.bounds.width, map.bounds.height]
+            guard !wasFollowing || key != followed else { return }
             // Moving the camera now would cancel a pinch that is in progress.
             if map.gestureRecognizers?.contains(where: { $0.state == .began || $0.state == .changed }) == true { return }
+            followed = key
             let direction = model.options.trackUp ? fix.track ?? map.direction : 0
             // Track-up shows more of what lies ahead.
             var insets = parent.insets

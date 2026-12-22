@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 struct AircraftDocument: FileDocument {
     static let readableContentTypes = [UTType.json]
     var data: Data
-    init(_ a: Aircraft) { data = (try? AircraftFile.export(a)) ?? Data() }
+    init(_ a: Aircraft, _ language: AircraftLanguage) { data = (try? AircraftFile.export(a, language: language)) ?? Data() }
     init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
@@ -29,6 +29,7 @@ struct AircraftList: View {
     @State private var editing: Aircraft?
     @State private var isImporting = false
     @State private var exporting: Aircraft?
+    @State private var language = AircraftLanguage.app
     @State private var issues: [ImportIssue] = []
     @State private var isShowingFormat = false
 
@@ -60,7 +61,7 @@ struct AircraftList: View {
         .sheet(item: $editing) { AircraftEditor(aircraft: $0).glassSheet() }
         .sheet(isPresented: Binding(get: { !issues.isEmpty }, set: { if !$0 { issues = [] } })) { ImportIssues(issues: issues).glassSheet() }
         .fileImporter(isPresented: $isImporting, allowedContentTypes: [.json]) { load($0) }
-        .fileExporter(isPresented: Binding(get: { exporting != nil }, set: { if !$0 { exporting = nil } }), document: exporting.map(AircraftDocument.init), contentType: .json,
+        .fileExporter(isPresented: Binding(get: { exporting != nil }, set: { if !$0 { exporting = nil } }), document: exporting.map { AircraftDocument($0, language) }, contentType: .json,
                       defaultFilename: exporting?.identity.registration) { _ in exporting = nil }
     }
 
@@ -88,7 +89,9 @@ struct AircraftList: View {
                 }
                 Button { editing = a } label: { Text("ac_edit").lineLimit(1).frame(maxWidth: .infinity, minHeight: 32) }.glassButton().accessibilityIdentifier("aircraft-edit")
                 Menu {
-                    Button("ac_export", systemImage: "square.and.arrow.up") { exporting = a }
+                    ForEach(AircraftLanguage.allCases, id: \.self) { l in
+                        Button { language = l; exporting = a } label: { Label(L("ac_export_\(l.rawValue)"), systemImage: "square.and.arrow.up") }
+                    }
                     Button("common_delete", systemImage: "trash", role: .destructive) { model.aircraft.removeAll { $0.id == a.id } }
                 } label: { Image(systemName: "ellipsis").font(.title3.weight(.semibold)).frame(width: 34, height: 32) }
                     .glassButton().accessibilityLabel(Text("ac_more"))

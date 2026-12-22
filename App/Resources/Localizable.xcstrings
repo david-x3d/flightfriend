@@ -392,19 +392,36 @@
         }
       }
     },
-    "ac_export": {
+    "ac_export_de": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "JSON exportieren"
+            "value": "Exportieren mit deutschen Feldnamen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export JSON"
+            "value": "Export with German field names"
+          }
+        }
+      }
+    },
+    "ac_export_en": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportieren mit englischen Feldnamen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export with English field names"
           }
         }
       }
@@ -1476,6 +1493,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "GPS accuracy low"
+          }
+        }
+      }
+    },
+    "alert_gps_reduced": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Genauer Standort“ ist aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Precise Location” is off"
           }
         }
       }
@@ -4189,13 +4223,64 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "So muss die Datei für den Import aussehen. Kopieren und Teilen nehmen Regeln, Felder und Beispiel zusammen mit."
+            "value": "So muss die Datei für den Import aussehen, mit deutschen oder englischen Feldnamen. Kopieren und Teilen nehmen Regeln, Felder und Beispiel zusammen mit."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is what a file for import must look like. Copy and Share include the rules, all fields and the example."
+            "value": "This is what a file for import must look like, with German or English field names. Copy and Share include the rules, all fields and the example."
+          }
+        }
+      }
+    },
+    "json_language": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feldnamen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field names"
+          }
+        }
+      }
+    },
+    "json_language_de": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deutsch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "German"
+          }
+        }
+      }
+    },
+    "json_language_en": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Englisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English"
           }
         }
       }
@@ -4257,13 +4342,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "grenzen braucht mindestens drei Eckpunkte, der Reihe nach rundherum."
+            "value": "%@ braucht mindestens drei Eckpunkte, der Reihe nach rundherum."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "grenzen needs at least three corners, in order around the range."
+            "value": "%@ needs at least three corners, in order around the range."
           }
         }
       }
@@ -4308,13 +4393,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unbekannte optionale Felder weglassen. Der Block masse_schwerpunkt darf ganz fehlen."
+            "value": "Unbekannte optionale Felder weglassen. Der Block %@ darf ganz fehlen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leave out optional fields that are unknown. The block masse_schwerpunkt may be missing entirely."
+            "value": "Leave out optional fields that are unknown. The block %@ may be missing entirely."
           }
         }
       }
@@ -4325,13 +4410,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mengen und Verbräuche in der Einheit aus fuel.einheit, Massen und Hebelarme in den Einheiten aus masse_schwerpunkt."
+            "value": "Mengen und Verbräuche in der Einheit aus %1$@, Massen und Hebelarme in den Einheiten aus %2$@."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fuel amounts and flows use the unit in fuel.einheit, masses and arms the units in masse_schwerpunkt."
+            "value": "Fuel amounts and flows use the unit in %1$@, masses and arms the units in %2$@."
           }
         }
       }
@@ -5492,6 +5577,74 @@
         }
       }
     },
+    "offline_battery": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akku"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery"
+          }
+        }
+      }
+    },
+    "offline_charging": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lädt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "charging"
+          }
+        }
+      }
+    },
+    "offline_gps": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS"
+          }
+        }
+      }
+    },
+    "offline_gps_wait": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch ungenau, im Freien prüfen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not accurate yet, check outside"
+          }
+        }
+      }
+    },
     "offline_load": {
       "extractionState": "manual",
       "localizations": {
@@ -5560,6 +5713,40 @@
         }
       }
     },
+    "offline_nav": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lufträume und Frequenzen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Airspaces and frequencies"
+          }
+        }
+      }
+    },
+    "offline_no_key": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "openAIP-Schlüssel fehlt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No openAIP key"
+          }
+        }
+      }
+    },
     "offline_no_login": {
       "extractionState": "manual",
       "localizations": {
@@ -5617,13 +5804,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Offline vorbereiten"
+            "value": "Bereit für den Flug"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prepare for offline use"
+            "value": "Ready for the flight"
           }
         }
       }
@@ -6933,6 +7120,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "For Stratux and other receivers with GDL 90 on port 4000. Join the receiver's Wi-Fi first. It provides traffic, GPS and attitude."
+          }
+        }
+      }
+    },
+    "set_saver": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strom sparen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save power"
+          }
+        }
+      }
+    },
+    "set_saver_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die 3D-Sicht läuft dann mit weniger Bildern und Pixeln. Geht von selbst an im Stromsparmodus, unter 20 % Akku und wenn das Gerät heiß wird."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The 3D view then uses fewer frames and pixels. Turns on by itself in Low Power Mode, below 20 % battery and when the device gets hot."
           }
         }
       }

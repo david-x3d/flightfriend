@@ -338,15 +338,40 @@ final class ReadmeTests: XCTestCase {
     func testReadmeExampleImports() throws {
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../README.md")
         let text = try String(contentsOf: file, encoding: .utf8)
-        let start = try XCTUnwrap(text.range(of: "```json\n")), end = try XCTUnwrap(text.range(of: "```", range: start.upperBound..<text.endIndex))
-        let example = String(text[start.upperBound..<end.lowerBound])
-        XCTAssertEqual(try AircraftFile.parse(Data(example.utf8)).identity.registration, "D-XMPL")
-        XCTAssertEqual(example.trimmingCharacters(in: .newlines), AircraftFormat.example)
+        let examples = text.components(separatedBy: "```json\n").dropFirst().map { $0.components(separatedBy: "```")[0].trimmingCharacters(in: .newlines) }
+        XCTAssertEqual(examples, [AircraftFormat.example(.english), AircraftFormat.example(.german)])
+        for example in examples { XCTAssertEqual(try AircraftFile.parse(Data(example.utf8)).identity.registration, "D-XMPL") }
     }
 }
 
 final class AircraftFormatTests: XCTestCase {
     private typealias Object = [String: Any]
+
+    func testBothLanguagesHoldTheSameAircraft() throws {
+        var german = try AircraftFile.parse(Data(AircraftFormat.example(.german).utf8)), english = try AircraftFile.parse(Data(AircraftFormat.example(.english).utf8))
+        german.id = english.id
+        XCTAssertEqual(german, english)
+        // Values stay as they are, even when they look like a field name.
+        english.identity.owner = "kennung"; english.identity.model = "say \"kennung\" : x"; german = english
+        for language in AircraftLanguage.allCases {
+            let data = try AircraftFile.export(english, language: language), text = String(decoding: data, as: UTF8.self)
+            XCTAssertTrue(text.contains(language == .english ? "\"registration\"" : "\"kennung\""))
+            var back = try AircraftFile.parse(data)
+            back.id = german.id
+            XCTAssertEqual(back, german)
+        }
+        let words = AircraftLanguage.names.flatMap { [$0.key, $0.value] }
+        XCTAssertEqual(Set(words).count, words.count)
+    }
+
+    func testProblemsUseTheLanguageOfTheFile() throws {
+        func paths(_ s: String) -> [String] { do { _ = try AircraftFile.parse(Data(s.utf8)); return [] } catch { return (error as! AircraftImportError).issues.map(\.path) } }
+        let english = AircraftFormat.example(.english).replacingOccurrences(of: "\"usable\": 201", with: "\"usable\": \"x\"").replacingOccurrences(of: "\"arm\": 2.4", with: "\"arm\": \"x\"")
+        XCTAssertEqual(paths(english), ["fuel.usable", "weight_balance.stations[2].arm"])
+        XCTAssertEqual(paths(AircraftFormat.example(.german).replacingOccurrences(of: "\"nutzbar\": 201", with: "\"nutzbar\": 0")), ["fuel.nutzbar"])
+        // Mixed files are read as well.
+        XCTAssertEqual(paths(AircraftFormat.example(.german).replacingOccurrences(of: "\"kennung\"", with: "\"registration\"")), [])
+    }
 
     /// Returns the object with the value at the path replaced, or removed for nil. "[]" means the first entry.
     private func changed(_ o: Object, _ path: [String], to value: Any?) -> Object {
@@ -374,9 +399,13 @@ final class AircraftFormatTests: XCTestCase {
 
     /// Every rule in the help must be the rule of the importer.
     func testHelpMatchesImporter() throws {
-        let example = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(AircraftFormat.example.utf8)) as? Object)
+        try AircraftLanguage.allCases.forEach(checkHelp)
+    }
+
+    private func checkHelp(_ language: AircraftLanguage) throws {
+        let example = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(AircraftFormat.example(language).utf8)) as? Object)
         XCTAssertEqual(try issues(example), [])
-        let all = AircraftFormat.blocks.flatMap { b in b.fields.map { (b.path + "." + $0.key, $0) } }
+        let all = AircraftFormat.blocks.flatMap { b in b.fields.map { (language.path(b.path + "." + $0.key), $0) } }
         XCTAssertEqual(Set(all.map(\.0)).union(["schema_version"]), keys(example))
         for (path, f) in all {
             let parts = path.split(separator: ".").map(String.init)

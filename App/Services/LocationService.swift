@@ -14,6 +14,10 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     /// Changes with every sensor sample, so views must not observe it. They observe `hasAttitude`.
     @ObservationIgnored private(set) var attitude: Attitude?
     private(set) var hasAttitude = false
+    /// The aircraft turns, or somebody moves the device. The 3D view saves power while this is false.
+    private(set) var isMoving = false
+    /// "Precise Location" is off in the system settings. GPS is useless then.
+    private(set) var isReduced = false
     /// Magnetic direction in which the device looks. Follows a turn at once.
     var look: Double? { hold.heading }
 
@@ -21,6 +25,9 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     @ObservationIgnored private let manager = CLLocationManager()
     @ObservationIgnored private let motion = CMMotionManager()
     @ObservationIgnored private var leveling = AutoLevel()
+    @ObservationIgnored private var fusion = BankFusion()
+    @ObservationIgnored private var rotation = SIMD3<Double>.zero
+    @ObservationIgnored private var lastMove = 0.0
     @ObservationIgnored private var motionUsers = 0
     @ObservationIgnored private var isWanted = false
     @ObservationIgnored private var headingAccuracy = -2.0
@@ -34,6 +41,7 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
         manager.activityType = .airborne
         manager.pausesLocationUpdatesAutomatically = false
         authorization = manager.authorizationStatus
+        isReduced = manager.accuracyAuthorization == .reducedAccuracy
     }
 
     func start() {
@@ -52,6 +60,15 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     /// The 3D view can be on two pages. Motion stops when the last one is gone.
     func startMotion() {
         motionUsers += 1
+        runMotion()
+    }
+
+    /// Nobody sees the 3D view in the background, also when the track is still recorded.
+    func setActive(_ on: Bool) {
+        if on { if motionUsers > 0 { runMotion() } } else { motion.stopDeviceMotionUpdates(); lastMotion = nil }
+    }
+
+    private func runMotion() {
         guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive else { return }
         motion.deviceMotionUpdateInterval = 1 / 60
         motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
@@ -60,7 +77,15 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
             MainActor.assumeIsolated {
                 guard let self else { return }
                 let up = Self.screenUp
-                self.attitude = self.leveling.update(gravity: SIMD3(g.x, g.y, g.z), screenUp: up, time: Date())
+                let date = Date()
+                self.attitude = self.leveling.update(gravity: SIMD3(g.x, g.y, g.z), screenUp: up, time: date).map {
+                    Attitude(pitch: $0.pitch, bank: self.fusion.bank(sensor: $0.bank, at: date))
+                }
+                // Engine vibration averages out, a real turn does not.
+                self.rotation += (SIMD3(r.x, r.y, r.z) - self.rotation) * 0.12
+                if (self.rotation * self.rotation).sum() > 0.0006 { self.lastMove = time }
+                let isMoving = time - self.lastMove < 2
+                if isMoving != self.isMoving { self.isMoving = isMoving }
                 if self.hasAttitude != (self.attitude != nil) { self.hasAttitude = self.attitude != nil }
                 // Rotation about the vertical. Gravity points down, so clockwise is positive.
                 self.hold.update(rate: (r.x * g.x + r.y * g.y + r.z * g.z) * 180 / .pi, compass: self.magneticHeading, dt: self.lastMotion.map { time - $0 } ?? 0)
@@ -77,7 +102,10 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     }
 
     /// GPS tells the level reference when the aircraft flies straight.
-    func updateLevel(_ fix: Fix, verticalSpeed: Double?) { leveling.update(fix: fix, verticalSpeed: verticalSpeed) }
+    func updateLevel(_ fix: Fix, verticalSpeed: Double?) {
+        leveling.update(fix: fix, verticalSpeed: verticalSpeed)
+        fusion.update(fix: fix)
+    }
 
     /// Top edge of the interface in device axes.
     private static var screenUp: SIMD3<Double> {
@@ -92,6 +120,7 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         authorization = manager.authorizationStatus
+        isReduced = manager.accuracyAuthorization == .reducedAccuracy
         // Also called at launch, when nobody asked for a position yet.
         if isWanted, authorization == .authorizedWhenInUse || authorization == .authorizedAlways { start() }
     }

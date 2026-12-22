@@ -7,17 +7,14 @@ struct VisionScreen: View {
     var isSplit = false
     @State private var isVisible = false
 
-    /// Smooth motion needs 60. A hot or saving device gets by with less.
-    private var framesPerSecond: Int {
-        let info = ProcessInfo.processInfo
-        return info.isLowPowerModeEnabled || info.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue ? 30 : 60
-    }
+    /// Turning needs 60 to look smooth. Straight ahead hardly anything moves, half is enough and saves power.
+    private var framesPerSecond: Int { !model.power.isSaving && (model.location.isMoving || model.simulator != nil) ? 60 : 30 }
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
             // Stays in place while the position is invalid. Building it again takes long.
-            TerrainView(isPaused: !isVisible || invalidReason != nil, framesPerSecond: framesPerSecond).ignoresSafeArea()
+            TerrainView(isPaused: !isVisible || invalidReason != nil, framesPerSecond: framesPerSecond, isSharp: !model.power.isSaving).ignoresSafeArea()
             if let reason = invalidReason { InvalidView(reason: reason) } else {
                 TimelineView(.animation(minimumInterval: 1 / Double(framesPerSecond), paused: !isVisible)) { context in
                     if let view = model.viewpoint(at: context.date) {

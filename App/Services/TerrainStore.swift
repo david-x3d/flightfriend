@@ -72,7 +72,8 @@ final class TerrainStore: @unchecked Sendable {
         for f in [folder, cache] {
             if let data = try? Data(contentsOf: file(id, in: f)) { return data }
         }
-        guard let data = try? await Network.data(Terrain.url(id)), !data.isEmpty else { return nil }
+        // Without a network every try would only wake the radio.
+        guard Connection.shared.isOnline, let data = try? await Network.data(Terrain.url(id)), !data.isEmpty else { return nil }
         try? data.write(to: file(id, in: cache))
         return data
     }

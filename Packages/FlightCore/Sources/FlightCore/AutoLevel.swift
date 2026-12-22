@@ -14,6 +14,9 @@ public struct AutoLevel: Sendable {
     private var lastFix: Fix?
     private var turnRate = 0.0
     private var straightSince: Date?
+    /// Straight, but maybe climbing or descending.
+    private var steadyTrackSince: Date?
+    private var pathAngle = 0.0
     /// The reference moves to a new mounting position within about a second, a jump would look like a fault.
     private var isRealigning = false
 
@@ -21,13 +24,15 @@ public struct AutoLevel: Sendable {
 
     public mutating func update(fix: Fix, verticalSpeed: Double?) {
         defer { lastFix = fix }
-        guard let last = lastFix, let track = fix.track, let before = last.track else { straightSince = nil; return }
+        guard let last = lastFix, let track = fix.track, let before = last.track else { straightSince = nil; steadyTrackSince = nil; return }
         let dt = fix.time.timeIntervalSince(last.time)
         guard dt > 0, dt < 5 else {
-            if dt != 0 { straightSince = nil; turnRate = 0 }
+            if dt != 0 { straightSince = nil; steadyTrackSince = nil; turnRate = 0 }
             return
         }
         turnRate += (Geo.difference(track, before) / dt - turnRate) * 0.5
+        steadyTrackSince = abs(turnRate) < 1 && verticalSpeed != nil ? steadyTrackSince ?? fix.time : nil
+        pathAngle = atan2((verticalSpeed ?? 0) / 60, max(1, fix.groundSpeed ?? 0) * 1.68781) * 180 / .pi
         if abs(turnRate) < 1, abs(verticalSpeed ?? .infinity) < 250 { straightSince = straightSince ?? fix.time } else { straightSince = nil }
     }
 
@@ -53,6 +58,10 @@ public struct AutoLevel: Sendable {
                 if offset > 8 { isRealigning = true }
                 else if !isRealigning, let down = reference?.down { reference = AttitudeReference(gravity: down + (new - down) * dt / 30, screenUp: screenUp) }
             }
+            // Opened in a climb: the wings are level and the nose points about along the flight path.
+            else if reference == nil, steady >= 3, let since = steadyTrackSince, time.timeIntervalSince(since) >= 5 {
+                reference = AttitudeReference(gravity: new, screenUp: screenUp, pitch: pathAngle)
+            }
         } else if steady >= (reference == nil ? 0.5 : 1.5), offset > 3 {
             isRealigning = true
         }
@@ -67,6 +76,7 @@ public struct AutoLevel: Sendable {
     private init(keeping old: AutoLevel, screenUp: SIMD3<Double>) {
         self.screenUp = screenUp
         lastFix = old.lastFix; turnRate = old.turnRate; straightSince = old.straightSince
+        steadyTrackSince = old.steadyTrackSince; pathAngle = old.pathAngle
     }
 
     private func isFlying(_ time: Date) -> Bool {
