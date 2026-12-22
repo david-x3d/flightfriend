@@ -17,7 +17,6 @@ struct SplitStage<MapPane: View, Controls: View, Vision: View>: View {
     /// 0: only the map, 1: both.
     @State private var progress = 0.0
     @State private var isSettled = false
-    @State private var isRevealed = false
     @State private var isReady = false
     @State private var glow = 0.0
     @State private var contacts = 0
@@ -45,7 +44,6 @@ struct SplitStage<MapPane: View, Controls: View, Vision: View>: View {
                 let covered = EdgeInsets(top: isWide ? edges.top : 0, leading: isWide ? 0 : edges.leading, bottom: edges.bottom, trailing: edges.trailing)
                 vision(covered)
                     .frame(width: isWide ? rest : size.width, height: isWide ? size.height : rest)
-                    .overlay { cover }
                     .modifier(DockingEdge(progress: progress, isWide: isWide))
                     .modifier(Slide(progress: progress, from: line + rest, to: line, isWide: isWide))
                 seam.position(x: isWide ? line : size.width / 2, y: isWide ? size.height / 2 : line)
@@ -54,15 +52,6 @@ struct SplitStage<MapPane: View, Controls: View, Vision: View>: View {
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .clipped()
-    }
-
-    /// Hides the 3D view until it has docked, because its terrain may still load.
-    private var cover: some View {
-        ZStack {
-            Ink.bg
-            Image(systemName: "mountain.2.fill").font(.system(size: 64, weight: .semibold)).foregroundStyle(.white.opacity(0.35))
-        }
-        .opacity(isRevealed ? 0 : 1).allowsHitTesting(false).accessibilityHidden(true)
     }
 
     /// Light that runs along the edge when both parts touch.
@@ -83,7 +72,6 @@ struct SplitStage<MapPane: View, Controls: View, Vision: View>: View {
         guard !isFirst || Demo.sheet == "split", !reducesMotion else {
             progress = isSplit ? 1 : 0
             isSettled = isSplit
-            isRevealed = isSplit
             return
         }
         isSettled = false
@@ -97,13 +85,10 @@ struct SplitStage<MapPane: View, Controls: View, Vision: View>: View {
                 contacts += 1
                 glow = 1
                 withAnimation(.easeOut(duration: 0.7)) { glow = 0 }
-                withAnimation(.easeOut(duration: 0.4)) { isRevealed = true }
             }
         } else {
             glow = 0
-            withAnimation(.smooth(duration: 0.5)) { progress = 0 } completion: {
-                if !isSplit { isRevealed = false }
-            }
+            withAnimation(.smooth(duration: 0.5)) { progress = 0 }
         }
     }
 }
