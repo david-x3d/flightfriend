@@ -4,24 +4,28 @@
 
 A personal electronic flight bag for iPad and iPhone: moving map with ADS-B traffic, 3D terrain view, flight planning with wind, fuel, weight and balance, weather and NOTAM briefing, airport charts, aircraft profiles and track logs. The app follows the system language in German and English. Aviation abbreviations stay English.
 
-![Moving map](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-01-map.png)
+![Moving map](docs/images/map.jpg)
 
-| 3D view | Fuel |
+| Map and 3D view side by side | 3D view |
 |---|---|
-| ![3D view](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-03-3d.png) | ![Fuel](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-07-fuel.png) |
-| **Airport briefing** | **Track log** |
-| ![Airport](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-09-airport.png) | ![Track log](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-13-log.png) |
-| **Traffic from an ADS-B receiver** | **Weight and balance** |
-| ![Traffic](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-20-traffic.png) | ![Weight and balance](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-23-balance.png) |
+| ![Map and 3D view side by side](docs/images/split.jpg) | ![3D view](docs/images/3d.jpg) |
 | **Route and terrain profile** | **Legs** |
-| ![Route](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-05-route.png) | ![Legs](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-06-legs.png) |
+| ![Route and terrain profile](docs/images/route.jpg) | ![Legs](docs/images/legs.jpg) |
+| **Fuel** | **Weight and balance** |
+| ![Fuel](docs/images/fuel.jpg) | ![Weight and balance](docs/images/balance.jpg) |
+| **Airport** | **Briefing** |
+| ![Airport](docs/images/airport.jpg) | ![Briefing](docs/images/briefing.jpg) |
+| **Traffic from an ADS-B receiver** | **Track log** |
+| ![Traffic from an ADS-B receiver](docs/images/traffic.jpg) | ![Track log](docs/images/log.jpg) |
+| **Aircraft** | **Aircraft file format** |
+| ![Aircraft](docs/images/aircraft.jpg) | ![Aircraft file format](docs/images/format.jpg) |
 
-GitHub Actions renders these images from the real app on a simulated flight, marked SIM. Map, terrain and weather are live data. The aircraft, its loading data and the traffic are made up.
+The images come from the app on an iPad during a simulated flight, marked SIM. Map, terrain and weather are live data. The aircraft, its loading data and the traffic are made up.
 
 ## Features
 
 - **Moving map:** position, track, route and recorded path, north up or track up. Airspaces with lower and upper limits, navaids, reporting points and obstacles. Tap or hold anywhere to see what is there, fly Direct-To or add the point to the route.
-- **Data fields:** tap any of the eight fields to choose from 26 values, such as GS, TRK, HDG, ALT, VS, height above ground, distance, bearing, ETE and ETA to the next waypoint or destination, and fuel at the destination.
+- **Data fields:** tap any of the eight fields to choose from 28 values, such as GS, TRK, HDG, ALT, VS, height above ground, distance, bearing, ETE and ETA to the next waypoint or destination, fuel at the destination, UTC, and the local time at the departure and the destination.
 - **3D view:** terrain from real elevation data with runways and obstacles. Terrain is drawn in natural colors, and a banner warns when terrain is close. The horizon levels itself, on the ground and in straight flight, so there is nothing to set. The view shows INVALID when GPS is missing or inaccurate, or when attitude is not known yet or disagrees with GPS.
 - **Split screen:** map and 3D view side by side on iPad, with the button at the bottom right of the map.
 - **Units:** choose speed, distance, altitude, climb rate, wind, visibility, pressure, temperature, runway length, fuel and mass units separately, or switch everything between aviation and metric.
@@ -88,7 +92,7 @@ Set `BUNDLE_ID` in `Config/App.xcconfig`. The calculations are a separate Swift 
 swift test --package-path Packages/FlightCore
 ```
 
-The Screenshots workflow is started by hand and updates the images above.
+The Screenshots workflow is started by hand and renders the app in the iPad simulator.
 
 ### Build on Linux
 
@@ -257,6 +261,7 @@ Field names can be English or German. The app recognizes the language on import,
 |---|---|---|
 | Airports, airspaces, navaids, obstacles | [openAIP](https://www.openaip.net) | CC BY-NC 4.0 |
 | Built-in airports, runways and navaids | [OurAirports](https://ourairports.com/data/) | Public domain |
+| Built-in airport time zones | [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder), made from OpenStreetMap | ODbL 1.0 |
 | Built-in world map | [Natural Earth](https://www.naturalearthdata.com) | Public domain |
 | Detailed map | [OpenStreetMap](https://www.openstreetmap.org/copyright) through [OpenFreeMap](https://openfreemap.org) and OpenMapTiles | ODbL 1.0, CC BY 4.0 |
 | Elevation | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | [Per source](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
