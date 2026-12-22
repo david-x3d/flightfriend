@@ -14,6 +14,8 @@ public struct AutoLevel: Sendable {
     private var lastFix: Fix?
     private var turnRate = 0.0
     private var straightSince: Date?
+    /// The reference moves to a new mounting position within about a second, a jump would look like a fault.
+    private var isRealigning = false
 
     public init() {}
 
@@ -48,11 +50,16 @@ public struct AutoLevel: Sendable {
         let offset = reference.map { Self.angle($0.down, new) } ?? .infinity
         if flying {
             if steady >= 3, let since = straightSince, time.timeIntervalSince(since) >= 5 {
-                if offset > 8 { reference = AttitudeReference(gravity: new, screenUp: screenUp) }
-                else if let down = reference?.down { reference = AttitudeReference(gravity: down + (new - down) * dt / 30, screenUp: screenUp) }
+                if offset > 8 { isRealigning = true }
+                else if !isRealigning, let down = reference?.down { reference = AttitudeReference(gravity: down + (new - down) * dt / 30, screenUp: screenUp) }
             }
         } else if steady >= (reference == nil ? 0.5 : 1.5), offset > 3 {
-            reference = AttitudeReference(gravity: new, screenUp: screenUp)
+            isRealigning = true
+        }
+        if steadySince == nil { isRealigning = false }
+        if isRealigning {
+            if let down = reference?.down, offset > 0.2 { reference = AttitudeReference(gravity: down + (new - down) * min(1, dt * 3), screenUp: screenUp) }
+            else { reference = AttitudeReference(gravity: new, screenUp: screenUp); isRealigning = false }
         }
         return reference?.attitude(gravity: gravity)
     }

@@ -77,6 +77,8 @@ final class AppModel {
     @ObservationIgnored private let defaults = Storage.defaults
     @ObservationIgnored private var detector = FlightDetector()
     @ObservationIgnored private var monitor = AttitudeMonitor()
+    @ObservationIgnored private var smoother = ViewSmoother()
+    @ObservationIgnored private var variationSample: (coordinate: Coordinate, value: Double)?
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var alertAirports: [Coordinate] = []
     @ObservationIgnored private var alertCenter: Coordinate?
@@ -108,6 +110,7 @@ final class AppModel {
         }
         UIApplication.shared.isIdleTimerDisabled = true
         if !Demo.isOn { location.start() }
+        Task.detached(priority: .utility) { _ = VisionPipeline.shared }
         world = await Task.detached { WorldData.load() }.value
         logs = await Task.detached { Self.loadLogs() }.value
         await downloads.loadCountries()
@@ -276,7 +279,10 @@ final class AppModel {
         }
         fix = f
         navigator.update(position: f.coordinate, waypoints: plan.waypoints)
-        if simulator == nil { location.updateLevel(f, verticalSpeed: verticalSpeed) }
+        if simulator == nil {
+            location.updateLevel(f, verticalSpeed: verticalSpeed)
+            smoother.update(fix: f, verticalSpeed: verticalSpeed, at: Date())
+        }
         if let bank = simulator == nil ? attitude?.bank : nil { isAttitudePlausible = monitor.isPlausible(fix: f, bank: bank) }
         switch detector.update(f) {
         case .takeoff: beginFlight(f)
@@ -364,13 +370,32 @@ final class AppModel {
         tick()
     }
 
+    /// Sends the simulated flight once per second like a GPS, late and with errors. Only for tests with `-live YES`.
+    fileprivate func replayAsGPS() {
+        guard let source = simulator else { return }
+        let begin = Date(), first = simulatedMinute
+        stopSimulation()
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                let now = Date(), late = Double.random(in: 0.1...0.4)
+                guard let self, var f = source.fix(at: first + (now.timeIntervalSince(begin) - late) / 60, start: begin) else { return }
+                f.time = now.addingTimeInterval(-late)
+                f.coordinate = Geo.destination(f.coordinate, bearing: .random(in: 0..<360), distance: 0.002)
+                f.altitudeFt += .random(in: -6...6)
+                self.receive(f)
+            }
+        }
+    }
+
     func stopSimulation() {
         simulator = nil
         recording = nil
         takeoff = nil
         fuel = nil
         detector = FlightDetector()
+        smoother = ViewSmoother()
         fix = location.fix
+        if let fix { smoother.update(fix: fix, verticalSpeed: nil, at: Date()) }
         verticalSpeed = nil
         terrainAlert = .none
         isTerrainMissing = false
@@ -378,17 +403,32 @@ final class AppModel {
     }
 
     /// Smooth viewpoint for the 3D display between position updates.
-    func viewpoint(at date: Date) -> (fix: Fix, attitude: Attitude?)? {
+    struct Viewpoint {
+        var fix: Fix
+        var attitude: Attitude?
+        /// Degrees true. The track while moving, else the direction in which the device looks.
+        var direction: Double?
+        var isTrack: Bool
+        var variation: Double
+    }
+
+    func viewpoint(at date: Date) -> Viewpoint? {
         if let simulator {
             let minute = min(simulator.duration, simulatedMinute + date.timeIntervalSince(simulationTick) / 60 * simulationSpeed)
             guard let f = simulator.fix(at: minute, start: simulationStart) else { return nil }
-            return (f, simulator.attitude(at: minute))
+            return Viewpoint(fix: f, attitude: simulator.attitude(at: minute), direction: f.track, isTrack: true, variation: variation(at: f))
         }
-        guard var f = fix else { return nil }
-        let dt = min(2, max(0, date.timeIntervalSince(f.time)))
-        if let gs = f.groundSpeed, let track = f.track { f.coordinate = Geo.destination(f.coordinate, bearing: track, distance: gs * dt / 3600) }
-        f.altitudeFt += (verticalSpeed ?? 0) * dt / 60
-        return (f, attitude)
+        guard fix != nil, let f = smoother.fix(at: date) else { return nil }
+        let variation = variation(at: f), look = location.look.map { Geo.normalize($0 + variation) }
+        return Viewpoint(fix: f, attitude: attitude, direction: f.track ?? look, isTrack: f.track != nil, variation: variation)
+    }
+
+    /// The magnetic model is too slow for every frame and hardly changes within a few miles.
+    private func variation(at f: Fix) -> Double {
+        if let v = variationSample, Geo.distance(v.coordinate, f.coordinate) < 5 { return v.value }
+        let value = MagneticModel.declination(at: f.coordinate, date: f.time)
+        variationSample = (f.coordinate, value)
+        return value
     }
 
     // MARK: Navigation data
@@ -523,6 +563,7 @@ enum Demo {
         if let tab = UserDefaults.standard.string(forKey: "tab").flatMap(AppTab.init(rawValue:)) { model.tab = tab }
         let minute = UserDefaults.standard.double(forKey: "minute")
         if minute > 0 { model.startSimulation(at: minute) }
+        if UserDefaults.standard.bool(forKey: "live") { model.replayAsGPS() }
         model.usesReceiver = UserDefaults.standard.bool(forKey: "traffic")
         model.overlays.overlays.forEach(model.overlays.delete)
         if let chart = UserDefaults.standard.string(forKey: "overlay") { Task { await model.overlays.add(URL(fileURLWithPath: chart)) } }

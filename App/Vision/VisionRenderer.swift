@@ -47,6 +47,40 @@ struct VisionCamera {
     }
 }
 
+/// Shaders and states, made once. The app prepares them at launch, away from the main thread.
+final class VisionPipeline: @unchecked Sendable {
+    static let shared = VisionPipeline()
+    let device: MTLDevice, queue: MTLCommandQueue
+    let terrain, shape, sky: MTLRenderPipelineState
+    let depth: MTLDepthStencilState
+
+    /// Xcode compiles the shaders. Builds made on Linux carry the source instead.
+    private static func library(_ device: MTLDevice) -> MTLLibrary? {
+        if let compiled = device.makeDefaultLibrary() { return compiled }
+        guard let file = Bundle.main.url(forResource: "Terrain", withExtension: "metal"), let source = try? String(contentsOf: file, encoding: .utf8) else { return nil }
+        return try? device.makeLibrary(source: source, options: nil)
+    }
+
+    private init?() {
+        guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue(), let library = Self.library(device) else { return nil }
+        func pipeline(_ v: String, _ f: String) -> MTLRenderPipelineState? {
+            let d = MTLRenderPipelineDescriptor()
+            d.vertexFunction = library.makeFunction(name: v)
+            d.fragmentFunction = library.makeFunction(name: f)
+            d.colorAttachments[0].pixelFormat = .bgra8Unorm
+            d.depthAttachmentPixelFormat = .depth32Float
+            d.rasterSampleCount = 4
+            return try? device.makeRenderPipelineState(descriptor: d)
+        }
+        let ds = MTLDepthStencilDescriptor()
+        ds.depthCompareFunction = .lessEqual
+        ds.isDepthWriteEnabled = true
+        guard let terrain = pipeline("terrain_vertex", "terrain_fragment"), let shape = pipeline("shape_vertex", "shape_fragment"),
+              let sky = pipeline("sky_vertex", "sky_fragment"), let depth = device.makeDepthStencilState(descriptor: ds) else { return nil }
+        self.device = device; self.queue = queue; self.terrain = terrain; self.shape = shape; self.sky = sky; self.depth = depth
+    }
+}
+
 final class VisionRenderer: NSObject, MTKViewDelegate {
     struct Uniforms { var matrix: simd_float4x4; var eye: SIMD4<Float>; var params: SIMD4<Float>; var inverse: simd_float4x4 }
     struct Mesh: @unchecked Sendable {
@@ -60,52 +94,23 @@ final class VisionRenderer: NSObject, MTKViewDelegate {
         var hasGaps: Bool
     }
 
-    private let device: MTLDevice, queue: MTLCommandQueue
-    private let terrainState, shapeState, skyState: MTLRenderPipelineState
-    private let depth: MTLDepthStencilState
+    private var device: MTLDevice { gpu.device }
+    private let gpu: VisionPipeline
     private let model: AppModel
     private var mesh: Mesh?
     private var isBuilding = false
     private var lastBuild = Date.distantPast
 
-    /// Xcode compiles the shaders. Builds made on Linux carry the source instead.
-    private static func library(_ device: MTLDevice) -> MTLLibrary? {
-        if let compiled = device.makeDefaultLibrary() { return compiled }
-        guard let file = Bundle.main.url(forResource: "Terrain", withExtension: "metal"), let source = try? String(contentsOf: file, encoding: .utf8) else { return nil }
-        return try? device.makeLibrary(source: source, options: nil)
-    }
-
     @MainActor
     init?(model: AppModel, view: MTKView) {
-        guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue(), let library = Self.library(device) else { return nil }
-        self.device = device
-        self.queue = queue
+        guard let gpu = VisionPipeline.shared else { return nil }
+        self.gpu = gpu
         self.model = model
-        view.device = device
+        view.device = gpu.device
         view.colorPixelFormat = .bgra8Unorm
         view.depthStencilPixelFormat = .depth32Float
         view.sampleCount = 4
-        view.preferredFramesPerSecond = 30
         view.clearColor = MTLClearColor(red: 0.30, green: 0.52, blue: 0.74, alpha: 1)
-        func pipeline(_ v: String, _ f: String) -> MTLRenderPipelineState? {
-            let d = MTLRenderPipelineDescriptor()
-            d.vertexFunction = library.makeFunction(name: v)
-            d.fragmentFunction = library.makeFunction(name: f)
-            d.colorAttachments[0].pixelFormat = .bgra8Unorm
-            d.depthAttachmentPixelFormat = .depth32Float
-            d.rasterSampleCount = 4
-            return try? device.makeRenderPipelineState(descriptor: d)
-        }
-        let ds = MTLDepthStencilDescriptor()
-        ds.depthCompareFunction = .lessEqual
-        ds.isDepthWriteEnabled = true
-        guard let t = pipeline("terrain_vertex", "terrain_fragment"), let s = pipeline("shape_vertex", "shape_fragment"),
-              let sky = pipeline("sky_vertex", "sky_fragment"),
-              let depth = device.makeDepthStencilState(descriptor: ds) else { return nil }
-        terrainState = t
-        shapeState = s
-        skyState = sky
-        self.depth = depth
         super.init()
     }
 
@@ -115,25 +120,26 @@ final class VisionRenderer: NSObject, MTKViewDelegate {
 
     @MainActor
     private func render(_ view: MTKView) {
-        guard let (fix, attitude) = model.viewpoint(at: Date()), let pass = view.currentRenderPassDescriptor,
-              let drawable = view.currentDrawable, let buffer = queue.makeCommandBuffer(), let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
+        guard let eye = model.viewpoint(at: Date()), let pass = view.currentRenderPassDescriptor,
+              let drawable = view.currentDrawable, let buffer = gpu.queue.makeCommandBuffer(), let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
+        let fix = eye.fix
         rebuildIfNeeded(fix)
         if let mesh, view.drawableSize.height > 0 {
             let altitude = fix.altitudeFt * 0.3048
-            let camera = VisionCamera(position: mesh.frame.point(fix.coordinate, altitude), track: fix.track ?? 0,
-                                      attitude: attitude ?? Attitude(pitch: 0, bank: 0), aspect: Float(view.drawableSize.width / view.drawableSize.height))
+            let camera = VisionCamera(position: mesh.frame.point(fix.coordinate, altitude), track: eye.direction ?? 0,
+                                      attitude: eye.attitude ?? Attitude(pitch: 0, bank: 0), aspect: Float(view.drawableSize.width / view.drawableSize.height))
             var u = Uniforms(matrix: camera.matrix, eye: SIMD4(camera.position, 1), params: SIMD4(0, 0, 0, 85_000), inverse: camera.matrix.inverse)
-            encoder.setDepthStencilState(depth)
-            encoder.setRenderPipelineState(skyState)
+            encoder.setDepthStencilState(gpu.depth)
+            encoder.setRenderPipelineState(gpu.sky)
             encoder.setFragmentBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-            encoder.setRenderPipelineState(terrainState)
+            encoder.setRenderPipelineState(gpu.terrain)
             encoder.setVertexBuffer(mesh.vertices, offset: 0, index: 0)
             encoder.setVertexBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
             encoder.setFragmentBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
             encoder.drawIndexedPrimitives(type: .triangle, indexCount: mesh.count, indexType: .uint32, indexBuffer: mesh.indices, indexBufferOffset: 0)
             if let shapes = mesh.shapes {
-                encoder.setRenderPipelineState(shapeState)
+                encoder.setRenderPipelineState(gpu.shape)
                 encoder.setVertexBuffer(shapes, offset: 0, index: 0)
                 encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: mesh.shapeCount)
             }
@@ -252,6 +258,8 @@ final class VisionRenderer: NSObject, MTKViewDelegate {
 
 struct TerrainView: UIViewRepresentable {
     @Environment(AppModel.self) private var model
+    var isPaused = false
+    var framesPerSecond = 60
     final class Holder { var renderer: VisionRenderer? }
     func makeCoordinator() -> Holder { Holder() }
     func makeUIView(context: Context) -> MTKView {
@@ -261,6 +269,9 @@ struct TerrainView: UIViewRepresentable {
         view.isAccessibilityElement = false
         return view
     }
-    func updateUIView(_ view: MTKView, context: Context) {}
+    func updateUIView(_ view: MTKView, context: Context) {
+        if view.isPaused != isPaused { view.isPaused = isPaused }
+        if view.preferredFramesPerSecond != framesPerSecond { view.preferredFramesPerSecond = framesPerSecond }
+    }
     static func dismantleUIView(_ view: MTKView, coordinator: Holder) { view.isPaused = true; view.delegate = nil }
 }

@@ -5,16 +5,23 @@ struct VisionScreen: View {
     @Environment(AppModel.self) private var model
     /// Next to the map, which then shows the alerts for both.
     var isSplit = false
+    @State private var isVisible = false
+
+    /// Smooth motion needs 60. A hot or saving device gets by with less.
+    private var framesPerSecond: Int {
+        let info = ProcessInfo.processInfo
+        return info.isLowPowerModeEnabled || info.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue ? 30 : 60
+    }
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
+            // Stays in place while the position is invalid. Building it again takes long.
+            TerrainView(isPaused: !isVisible || invalidReason != nil, framesPerSecond: framesPerSecond).ignoresSafeArea()
             if let reason = invalidReason { InvalidView(reason: reason) } else {
-                TerrainView().ignoresSafeArea()
-                TimelineView(.animation(minimumInterval: 1 / 30)) { context in
+                TimelineView(.animation(minimumInterval: 1 / Double(framesPerSecond), paused: !isVisible)) { context in
                     if let view = model.viewpoint(at: context.date) {
-                        FlightDisplay(fix: view.fix, attitude: view.attitude ?? Attitude(pitch: 0, bank: 0), verticalSpeed: model.verticalSpeed ?? 0,
-                                      variation: MagneticModel.declination(at: view.fix.coordinate, date: view.fix.time), progress: model.progress)
+                        FlightDisplay(view: view, verticalSpeed: model.verticalSpeed ?? 0, progress: model.progress)
                     }
                 }
                 .allowsHitTesting(false).accessibilityElement().accessibilityLabel(Text("tab_vision"))
@@ -24,13 +31,13 @@ struct VisionScreen: View {
                     HStack(alignment: .bottom) {
                         Spacer()
                         if model.simulator == nil, model.hasReceiverAttitude { Chip(text: "AHRS", color: Ink.ok) }
-                        else if model.simulator != nil { Chip(text: "SIM", color: Ink.caution) }
+                        else if model.simulator != nil || Demo.isOn { Chip(text: "SIM", color: Ink.caution) }
                     }.padding(14)
                 }
             }
         }
-        .onAppear { model.location.startMotion() }
-        .onDisappear { model.location.stopMotion() }
+        .onAppear { isVisible = true; model.location.startMotion() }
+        .onDisappear { isVisible = false; model.location.stopMotion() }
     }
 
     enum Reason { case noPosition, poorPosition, notLevel, unreliableAttitude }
@@ -42,7 +49,7 @@ struct VisionScreen: View {
         case .poor: return .poorPosition
         default: return .noPosition
         }
-        if !model.hasReceiverAttitude, model.location.attitude == nil { return .notLevel }
+        if !model.hasReceiverAttitude, !model.location.hasAttitude { return .notLevel }
         return model.isAttitudePlausible ? nil : .unreliableAttitude
     }
 }
@@ -53,6 +60,7 @@ private struct InvalidView: View {
     let reason: VisionScreen.Reason
     var body: some View {
         ZStack {
+            Color.black.ignoresSafeArea()
             Canvas { c, s in
                 var p = Path()
                 p.move(to: .zero); p.addLine(to: CGPoint(x: s.width, y: s.height))
@@ -82,10 +90,12 @@ private struct InvalidView: View {
 
 /// Instrument overlay: attitude, speed, altitude, heading and flight path.
 private struct FlightDisplay: View {
-    let fix: Fix
-    let attitude: Attitude
-    let verticalSpeed, variation: Double
+    let view: AppModel.Viewpoint
+    let verticalSpeed: Double
     let progress: RouteProgress?
+    private var fix: Fix { view.fix }
+    private var attitude: Attitude { view.attitude ?? Attitude(pitch: 0, bank: 0) }
+    private var variation: Double { view.variation }
 
     var body: some View {
         let u = Units.now
@@ -195,7 +205,10 @@ private struct FlightDisplay: View {
     private func heading(_ c: GraphicsContext, _ size: CGSize) {
         let w = min(520, size.width - 24), box = CGRect(x: (size.width - w) / 2, y: 10, width: w, height: 40), pixels: CGFloat = 5
         c.fill(Path(roundedRect: box, cornerRadius: 10), with: .color(.black.opacity(0.5)))
-        guard let track = fix.track.map({ Geo.normalize($0 - variation) }) else { return }
+        guard let track = view.direction.map({ Geo.normalize($0 - variation) }) else { return }
+        let plate = CGRect(x: box.minX, y: box.maxY + 4, width: 44, height: 22)
+        c.fill(Path(roundedRect: plate, cornerRadius: 7), with: .color(.black.opacity(0.5)))
+        c.draw(text(view.isTrack ? "TRK" : "HDG", 13), at: CGPoint(x: plate.midX, y: plate.midY))
         var inner = c
         inner.clip(to: Path(roundedRect: box, cornerRadius: 10))
         let range = Int(w / 2 / pixels) + 10

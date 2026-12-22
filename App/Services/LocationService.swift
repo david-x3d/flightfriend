@@ -10,13 +10,19 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     private(set) var fix: Fix?
     private(set) var magneticHeading: Double?
     private(set) var authorization: CLAuthorizationStatus = .notDetermined
-    private(set) var attitude: Attitude?
+    /// Changes with every sensor sample, so views must not observe it. They observe `hasAttitude`.
+    @ObservationIgnored private(set) var attitude: Attitude?
+    private(set) var hasAttitude = false
+    /// Magnetic direction in which the device looks. Follows a turn at once.
+    var look: Double? { hold.heading }
 
     @ObservationIgnored var onFix: ((Fix) -> Void)?
     @ObservationIgnored private let manager = CLLocationManager()
     @ObservationIgnored private let motion = CMMotionManager()
     @ObservationIgnored private var leveling = AutoLevel()
     @ObservationIgnored private var motionUsers = 0
+    @ObservationIgnored private var hold = CompassHold()
+    @ObservationIgnored private var lastMotion: TimeInterval?
 
     override init() {
         super.init()
@@ -43,19 +49,27 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     func startMotion() {
         motionUsers += 1
         guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive else { return }
-        motion.deviceMotionUpdateInterval = 1 / 30
+        motion.deviceMotionUpdateInterval = 1 / 60
         motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
-            guard let g = data?.gravity else { return }
+            guard let data else { return }
+            let g = data.gravity, r = data.rotationRate, time = data.timestamp
             MainActor.assumeIsolated {
                 guard let self else { return }
-                self.attitude = self.leveling.update(gravity: SIMD3(g.x, g.y, g.z), screenUp: Self.screenUp, time: Date())
+                let up = Self.screenUp
+                self.attitude = self.leveling.update(gravity: SIMD3(g.x, g.y, g.z), screenUp: up, time: Date())
+                if self.hasAttitude != (self.attitude != nil) { self.hasAttitude = self.attitude != nil }
+                // Rotation about the vertical. Gravity points down, so clockwise is positive.
+                self.hold.update(rate: (r.x * g.x + r.y * g.y + r.z * g.z) * 180 / .pi, compass: self.magneticHeading, dt: self.lastMotion.map { time - $0 } ?? 0)
+                self.lastMotion = time
+                let orientation: CLDeviceOrientation = up.x > 0 ? .landscapeLeft : up.x < 0 ? .landscapeRight : up.y < 0 ? .portraitUpsideDown : .portrait
+                if self.manager.headingOrientation != orientation { self.manager.headingOrientation = orientation }
             }
         }
     }
 
     func stopMotion() {
         motionUsers = max(0, motionUsers - 1)
-        if motionUsers == 0 { motion.stopDeviceMotionUpdates() }
+        if motionUsers == 0 { motion.stopDeviceMotionUpdates(); lastMotion = nil }
     }
 
     /// GPS tells the level reference when the aircraft flies straight.
@@ -64,8 +78,9 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     /// Top edge of the interface in device axes.
     private static var screenUp: SIMD3<Double> {
         switch (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.interfaceOrientation {
-        case .landscapeLeft: SIMD3(1, 0, 0)
-        case .landscapeRight: SIMD3(-1, 0, 0)
+        // The interface names are the reverse of the device names: here the top edge of the device points right.
+        case .landscapeLeft: SIMD3(-1, 0, 0)
+        case .landscapeRight: SIMD3(1, 0, 0)
         case .portraitUpsideDown: SIMD3(0, -1, 0)
         default: SIMD3(0, 1, 0)
         }
