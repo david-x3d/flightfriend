@@ -128,7 +128,7 @@ final class AppModel {
         Task.detached(priority: .utility) { _ = VisionPipeline.shared }
         world = await Task.detached { WorldData.load() }.value
         logs = await Task.detached { Self.loadLogs() }.value
-        if !Demo.isOn { resumeFlight() }
+        if !Demo.isOn { resumeFlight(); fillStandardLoads() }
         await downloads.loadCountries()
         await oldFixes.load()
         await buildIndex()
@@ -148,6 +148,11 @@ final class AppModel {
 
     private func planChanged(from old: FlightPlan) {
         guard plan != old else { return }
+        // A new plan starts with the usual loads of its aircraft.
+        if old.waypoints.isEmpty, !plan.waypoints.isEmpty, let a = currentAircraft {
+            let filled = StandardLoads.fill(plan, for: a)
+            if filled != plan { plan = filled }
+        }
         Storage.save(plan, "plan.json")
         if plan.waypoints.map(\.id) != old.waypoints.map(\.id) {
             navigator.reset()
@@ -155,6 +160,16 @@ final class AppModel {
             storeFlight()
         }
         recompute()
+    }
+
+    /// Runs once. Later the pilot can also set all loads to zero.
+    private func fillStandardLoads() {
+        let done = "standardLoadsFilled"
+        guard !defaults.bool(forKey: done), let a = currentAircraft, StandardLoads.loads(for: a) != nil else { return }
+        let filled = StandardLoads.fill(plan, for: a), saved = savedPlans.map { StandardLoads.fill($0, for: a) }
+        if filled != plan { plan = filled }
+        if saved != savedPlans { savedPlans = saved }
+        defaults.set(true, forKey: done)
     }
 
     private func recompute() {
