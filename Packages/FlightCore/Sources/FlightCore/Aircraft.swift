@@ -316,7 +316,8 @@ public enum AircraftFile {
 
         func isBool(_ v: Any) -> Bool {
             guard let n = v as? NSNumber else { return false }
-            return String(cString: n.objCType) == "c" || v is Bool && (n == 0 || n == 1) && "\(v)".count > 1
+            // The type differs between Apple platforms and Linux. 1.0 must stay a number on both.
+            return String(cString: n.objCType) == "c" || ["true", "false"].contains("\(v)")
         }
 
         func describe(_ v: Any) -> String {
