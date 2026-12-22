@@ -21,6 +21,7 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     @ObservationIgnored private let motion = CMMotionManager()
     @ObservationIgnored private var leveling = AutoLevel()
     @ObservationIgnored private var motionUsers = 0
+    @ObservationIgnored private var isWanted = false
     @ObservationIgnored private var hold = CompassHold()
     @ObservationIgnored private var lastMotion: TimeInterval?
 
@@ -34,6 +35,7 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     }
 
     func start() {
+        isWanted = true
         if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
         manager.startUpdatingLocation()
         manager.startUpdatingHeading()
@@ -88,7 +90,8 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         authorization = manager.authorizationStatus
-        if authorization == .authorizedWhenInUse || authorization == .authorizedAlways { start() }
+        // Also called at launch, when nobody asked for a position yet.
+        if isWanted, authorization == .authorizedWhenInUse || authorization == .authorizedAlways { start() }
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
