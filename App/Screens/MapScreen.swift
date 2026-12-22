@@ -76,6 +76,8 @@ struct MapAlerts: View {
             if model.isTerrainMissing, isVision || (model.fix?.groundSpeed ?? 0) > 40 {
                 AlertBanner(text: "alert_terrain_missing", symbol: "mountain.2", color: Ink.caution)
             }
+            if let t = model.traffic.first, t.threat == .close { AlertBanner(message: trafficText(t), symbol: "airplane", color: Ink.warning) }
+            else if model.isReceiverLost { AlertBanner(text: "alert_receiver_lost", symbol: "antenna.radiowaves.left.and.right.slash", color: Ink.caution) }
             if model.isFuelLow { AlertBanner(text: "alert_fuel", symbol: "fuelpump.fill", color: Ink.warning) }
             switch model.positionState {
             case .denied:
@@ -88,6 +90,20 @@ struct MapAlerts: View {
             case .off, .good, .simulated: EmptyView()
             }
         }
+    }
+}
+
+extension MapAlerts {
+    /// "Traffic 2 o'clock, 0.8 NM, +03" as seen from the present track.
+    fileprivate func trafficText(_ t: Traffic) -> String {
+        var parts: [String] = []
+        if let bearing = t.bearing, let track = model.fix?.track {
+            let hour = Int((Geo.normalize(bearing - track) / 30).rounded()) % 12
+            parts.append(L("alert_traffic_clock", "\(hour == 0 ? 12 : hour)"))
+        } else { parts.append(L("alert_traffic")) }
+        if let d = t.distanceNM { parts.append(Fmt.distance(d) + " NM") }
+        parts.append(t.altitudeLabel.isEmpty ? L("alert_traffic_no_altitude") : t.altitudeLabel)
+        return parts.joined(separator: ", ")
     }
 }
 
@@ -128,7 +144,15 @@ struct LayerSheet: View {
                     Toggle("layer_points", isOn: $model.options.reportingPoints)
                     Toggle("layer_obstacles", isOn: $model.options.obstacles)
                     Toggle("layer_relief", isOn: $model.options.relief)
+                    if model.usesReceiver { Toggle("layer_traffic", isOn: Binding(get: { model.options.showsTraffic }, set: { model.options.traffic = $0 })) }
                 } footer: { if model.downloads.countries.isEmpty { Text("layer_needs_download") } }
+                if !model.overlays.overlays.isEmpty {
+                    Section("overlay_title") {
+                        ForEach(model.overlays.overlays) { o in
+                            Toggle(isOn: Binding(get: { o.isOn }, set: { _ in model.overlays.toggle(o) })) { Text(verbatim: o.name).lineLimit(2) }
+                        }
+                    }
+                }
             }.glassRows() }
             .glassPage()
             .navigationTitle("map_layers").navigationBarTitleDisplayMode(.inline)

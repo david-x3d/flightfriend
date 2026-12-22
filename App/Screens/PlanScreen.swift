@@ -6,7 +6,7 @@ struct PlanScreen: View {
     @Environment(AppModel.self) private var model
     @State private var page = Page.route
     @State private var isShowingSaved = false
-    enum Page: String, CaseIterable, Identifiable { case route, legs, fuel; var id: String { rawValue } }
+    enum Page: String, CaseIterable, Identifiable { case route, legs, fuel, balance; var id: String { rawValue } }
 
     var body: some View {
         NavigationStack {
@@ -15,12 +15,13 @@ struct PlanScreen: View {
                 case .route: RoutePage()
                 case .legs: LegsPage()
                 case .fuel: FuelPage()
+                case .balance: BalancePage()
                 }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 10) {
                     Picker("tab_plan", selection: $page) { ForEach(Page.allCases) { Text(verbatim: L("planpage_\($0.rawValue)")).tag($0) } }
-                        .pickerStyle(.segmented).controlSize(.large).frame(maxWidth: 520).glass(.capsule)
+                        .pickerStyle(.segmented).controlSize(.large).frame(maxWidth: 620).glass(.capsule)
                 }
                 .padding(.horizontal, 16).padding(.vertical, 8).frame(maxWidth: .infinity)
             }
@@ -259,7 +260,7 @@ private struct FuelPage: View {
                     if model.plan.blockFuel > 0 {
                         TankBar(result: r, block: model.plan.blockFuel, capacity: a.fuel.usable)
                         HStack(alignment: .top) {
-                            ColorKey(title: "fuel_used", value: Fmt.fuel(r.used, unit), color: Ink.touch)
+                            ColorKey(title: "fuel_used", value: Fmt.fuel(r.used, unit), color: Ink.data)
                             ColorKey(title: "fuel_reserve", value: Fmt.fuel(r.reserve, unit), color: r.isFuelSufficient ? Ink.caution : Ink.warning)
                             ColorKey(title: "fuel_spare", value: Fmt.fuel(max(0, r.margin), unit), color: Ink.ok)
                         }
@@ -318,8 +319,8 @@ private struct FuelPage: View {
     private func chart(_ r: PlanResult, _ unit: FuelUnit) -> some View {
         Chart {
             ForEach(r.profile, id: \.minute) { p in
-                AreaMark(x: .value("ETE", p.minute), y: .value("Fuel", max(0, p.fuel))).foregroundStyle(Ink.touch.opacity(0.18))
-                LineMark(x: .value("ETE", p.minute), y: .value("Fuel", max(0, p.fuel))).foregroundStyle(Ink.touch).lineStyle(StrokeStyle(lineWidth: 3))
+                AreaMark(x: .value("ETE", p.minute), y: .value("Fuel", max(0, p.fuel))).foregroundStyle(Ink.data.opacity(0.22))
+                LineMark(x: .value("ETE", p.minute), y: .value("Fuel", max(0, p.fuel))).foregroundStyle(Ink.text).lineStyle(StrokeStyle(lineWidth: 2.5))
             }
             RuleMark(y: .value("Reserve", r.reserve)).foregroundStyle(Ink.caution).lineStyle(StrokeStyle(lineWidth: 2, dash: [6, 4]))
                 .annotation(position: .top, alignment: .leading) { Text("fuel_reserve").font(.caption.weight(.semibold)).foregroundStyle(Ink.caution) }

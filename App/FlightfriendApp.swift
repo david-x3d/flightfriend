@@ -6,7 +6,7 @@ struct FlightfriendApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView().environment(model).preferredColorScheme(.dark).tint(Ink.touch)
+            RootView().environment(model).preferredColorScheme(.dark).tint(Ink.touch).toggleStyle(GreenSwitch())
                 .task { await model.start() }
         }
     }
@@ -14,6 +14,7 @@ struct FlightfriendApp: App {
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         @Bindable var model = model
@@ -24,5 +25,6 @@ struct RootView: View {
             Tab("tab_briefing", systemImage: "cloud.sun", value: AppTab.briefing) { BriefingScreen() }
             Tab("tab_more", systemImage: "ellipsis.circle", value: AppTab.more) { MoreScreen() }
         }
+        .onChange(of: phase) { if phase == .active { model.receiver.restart() } }
     }
 }

@@ -104,6 +104,13 @@ final class NotamStore {
         } catch { self.error = ServiceError.text(error) }
     }
 
+    /// Request to the same service for other documents of the account.
+    func data(_ url: URL) async throws -> Data {
+        var request = URLRequest(url: url)
+        request.setValue("Bearer \(try await login())", forHTTPHeaderField: "Authorization")
+        do { return try await Network.data(request) } catch ServiceError.badKey { throw ServiceError.badLogin }
+    }
+
     private func login() async throws -> String {
         if let token, token.expires > Date() { return token.value }
         var request = URLRequest(url: Autorouter.tokenURL)

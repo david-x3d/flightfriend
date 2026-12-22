@@ -27,6 +27,8 @@ public struct FlightPlan: Codable, Hashable, Identifiable, Sendable {
     public var windSpeed = 0.0
     public var departureTime: Date
     public var blockFuel = 0.0
+    /// Load at each station of the aircraft, in its mass unit. Optional so that older saved plans still open.
+    public var loads: [Double]?
 
     public init(departureTime: Date = Date()) { self.departureTime = departureTime }
 

@@ -18,7 +18,7 @@ struct ProfileCard: View {
             Chart {
                 ForEach(points.filter { $0.ground != nil }) { p in
                     AreaMark(x: .value("NM", p.distance), y: .value("ft", max(0, p.ground ?? 0)))
-                        .foregroundStyle(LinearGradient(colors: [Color(hex: 0x8A7A5C), Color(hex: 0x3A3428)], startPoint: .top, endPoint: .bottom))
+                        .foregroundStyle(Color(hex: 0x6B5F49))
                 }
                 if let hit = clearance.impact {
                     RuleMark(x: .value("NM", hit)).foregroundStyle(Ink.warning).lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))

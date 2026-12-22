@@ -42,6 +42,8 @@ jobs:
           mkdir -p shots
           set -o pipefail
           export TEST_RUNNER_SHOT_DIR="$PWD/shots"
+          python3 scripts/make_test_chart.py "$PWD/Testchart.mbtiles"
+          export TEST_RUNNER_CHART="$PWD/Testchart.mbtiles"
           find_device() {
             xcrun simctl list devices available -j | python3 -c '
           import json, re, sys

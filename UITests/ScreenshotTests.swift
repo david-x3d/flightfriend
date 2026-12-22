@@ -138,6 +138,27 @@ final class ScreenshotTests: XCTestCase {
         shot("19-more")
     }
 
+    /// Demo aircraft arrive over UDP on the real receiver port. The chart is a generated MBTiles file.
+    func testReceiver() {
+        launch(["tab": "map", "minute": "24", "traffic": "YES"], wait: 25)
+        waitForTerrain()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Verkehr'")).firstMatch.exists, "No traffic warning")
+        shot("20-traffic")
+        launch(["tab": "more", "open": "settings", "traffic": "YES"], wait: 8)
+        XCTAssertTrue(app.descendants(matching: .any)["Verbunden mit Demo"].firstMatch.exists, "Receiver not connected")
+        shot("21-receiver")
+        guard let chart = ProcessInfo.processInfo.environment["CHART"] else { return }
+        launch(["tab": "map", "minute": "24", "overlay": chart], wait: 25)
+        shot("22-overlay")
+    }
+
+    func testBalance() {
+        launch(["tab": "plan", "page": "balance"], wait: 6)
+        shot("23-balance")
+        launch(["tab": "plan", "page": "balance", "front": "330"], wait: 6)
+        shot("24-balance-over")
+    }
+
     func testMore() {
         for (i, name) in ["aircraft", "downloads", "settings"].enumerated() {
             launch(["tab": "more", "open": name], wait: 6)

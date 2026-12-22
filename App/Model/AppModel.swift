@@ -16,6 +16,8 @@ struct MapOptions: Codable, Hashable {
     var trackUp = false
     var airspaces = true, navaids = true, reportingPoints = true, obstacles = true, relief = true
     var offlineOnly = false
+    var traffic: Bool? // Optional, so options saved by older versions still load.
+    var showsTraffic: Bool { traffic ?? true }
 }
 
 enum PositionState { case off, denied, searching, stale, poor, good, simulated }
@@ -63,6 +65,14 @@ final class AppModel {
     let notams = NotamStore()
     let downloads = DownloadManager()
     let terrain = TerrainStore()
+    let receiver = ReceiverService()
+    let charts = ChartStore()
+    let overlays = OverlayStore()
+    var usesReceiver = false { didSet { defaults.set(usesReceiver, forKey: "receiver"); receiver.set(usesReceiver) } }
+    /// Aircraft heard by the receiver, most important first.
+    private(set) var traffic: [Traffic] = []
+    /// The present position comes from the receiver, not from the device.
+    private(set) var isReceiverPosition = false
 
     @ObservationIgnored private let defaults = UserDefaults.standard
     @ObservationIgnored private var detector = FlightDetector()
@@ -83,6 +93,9 @@ final class AppModel {
         fields = stored.count == Self.defaultFields.count ? stored : Self.defaultFields
         recompute()
         location.onFix = { [weak self] in self?.receive($0) }
+        receiver.onFix = { [weak self] in self?.receiveExternal($0) }
+        usesReceiver = defaults.bool(forKey: "receiver")
+        receiver.set(usesReceiver)
         downloads.onChange = { [weak self] in self?.rebuildIndex() }
     }
 
@@ -171,7 +184,7 @@ final class AppModel {
 
     var positionState: PositionState {
         if simulator != nil { return .simulated }
-        if location.authorization == .denied || location.authorization == .restricted { return .denied }
+        if !isReceiverPosition, location.authorization == .denied || location.authorization == .restricted { return .denied }
         guard let fix else { return location.authorization == .notDetermined ? .off : .searching }
         if now.timeIntervalSince(fix.time) > 5 { return .stale }
         return fix.horizontalAccuracyM > 50 || fix.verticalAccuracyM < 0 || fix.verticalAccuracyM > 50 ? .poor : .good
@@ -211,12 +224,44 @@ final class AppModel {
             simulationTick = now
             if let f = simulator.fix(at: simulatedMinute, start: simulationStart) { process(f) }
         }
+        updateTraffic()
         if positionState == .stale { terrainAlert = .none; isTerrainMissing = false; verticalSpeed = nil }
     }
 
     private func receive(_ f: Fix) {
-        if simulator == nil { process(f) }
+        guard simulator == nil else { return }
+        // A Wi-Fi iPad has no GPS and only knows its rough position. The receiver is better then.
+        if isReceiverPosition, !Self.isPrecise(f), let fix, now.timeIntervalSince(fix.time) < 5 { return }
+        isReceiverPosition = false
+        process(f)
     }
+
+    private func receiveExternal(_ f: Fix) {
+        guard simulator == nil else { return }
+        if let own = location.fix, Self.isPrecise(own), now.timeIntervalSince(own.time) < 5 { return }
+        isReceiverPosition = true
+        process(f)
+    }
+
+    private static func isPrecise(_ f: Fix) -> Bool { f.horizontalAccuracyM <= 50 && (0...50).contains(f.verticalAccuracyM) }
+
+    private func updateTraffic() {
+        // Real traffic has nothing to do with a simulated position.
+        guard receiver.isOn, simulator == nil || Demo.isOn else {
+            if !traffic.isEmpty { traffic = [] }
+            return
+        }
+        let before = traffic.first?.threat ?? .none
+        traffic = receiver.traffic(around: isPositionUsable ? fix?.coordinate : nil, ownAddress: currentAircraft?.identity.modeSAddress, now: now)
+        if let top = traffic.first?.threat, top == .close, before < .close { UINotificationFeedbackGenerator().notificationOccurred(.error) }
+    }
+
+    /// Traffic was shown before and is missing now.
+    var isReceiverLost: Bool { receiver.isOn && receiver.lastMessage != nil && !receiver.isConnected(now) }
+
+    /// Attitude from the receiver, else from the device sensors.
+    var attitude: Attitude? { receiver.attitude(Date()) ?? location.attitude }
+    var hasReceiverAttitude: Bool { receiver.attitude(now) != nil }
 
     private func process(_ f: Fix) {
         if let last = fix {
@@ -228,7 +273,7 @@ final class AppModel {
         }
         fix = f
         navigator.update(position: f.coordinate, waypoints: plan.waypoints)
-        if let bank = simulator == nil ? location.attitude?.bank : nil { isAttitudePlausible = monitor.isPlausible(fix: f, bank: bank) }
+        if let bank = simulator == nil ? attitude?.bank : nil { isAttitudePlausible = monitor.isPlausible(fix: f, bank: bank) }
         switch detector.update(f) {
         case .takeoff: beginFlight(f)
         case .landing: endFlight()
@@ -339,7 +384,7 @@ final class AppModel {
         let dt = min(2, max(0, date.timeIntervalSince(f.time)))
         if let gs = f.groundSpeed, let track = f.track { f.coordinate = Geo.destination(f.coordinate, bearing: track, distance: gs * dt / 3600) }
         f.altitudeFt += (verticalSpeed ?? 0) * dt / 60
-        return (f, location.attitude)
+        return (f, attitude)
     }
 
     // MARK: Navigation data
@@ -381,6 +426,33 @@ final class AppModel {
         return (start.addingTimeInterval(-3600), start.addingTimeInterval((result?.minutes ?? 0) * 60 + 7200))
     }
 
+    // MARK: Offline
+
+    /// What is on the device for this flight.
+    struct OfflineState {
+        var missingCountries: [WorldData.Country] = []
+        var isLoadingCountries = false
+        /// Oldest weather and NOTAM lookup over all airports, nil when one was never loaded.
+        var weather: Date?, notams: Date?
+        var charts = false
+    }
+
+    var offlineState: OfflineState {
+        let airports = briefingAirports.map(\.ident)
+        func oldest(_ dates: [Date?]) -> Date? { dates.contains { $0 == nil } ? nil : dates.compactMap { $0 }.min() }
+        return OfflineState(missingCountries: missingCountries, isLoadingCountries: !downloads.jobs.isEmpty,
+                            weather: airports.allSatisfy { weather.report(for: $0) != nil } ? weather.updated : nil,
+                            notams: oldest(airports.map { notams.entries[$0]?.updated }), charts: airports.allSatisfy(charts.isComplete))
+    }
+
+    /// Loads everything this flight needs, so the briefing works in the air.
+    func prepareOffline() async {
+        for c in missingCountries where downloads.jobs[c.id] == nil { downloads.start(c) }
+        await refreshBriefing()
+        guard notams.hasLogin else { return }
+        for a in briefingAirports { await charts.downloadAll(a.ident, login: notams) }
+    }
+
     func refreshBriefing(_ extra: [Waypoint] = []) async {
         let airports = briefingAirports + extra, window = briefingWindow
         async let w: Void = weather.refresh(airports)
@@ -415,6 +487,14 @@ enum Demo {
         a.fuel.taxi = 4
         a.fuel.reserveMinutes = 45
         a.safety.radio.elt = true
+        // Round example numbers, not those of a real aircraft.
+        var b = WeightBalance()
+        b.emptyMass = 760; b.emptyArm = 1.0
+        b.maxTakeoffMass = 1110
+        b.fuelArm = 1.2
+        b.stations = [.init(name: L("wb_demo_front"), arm: 0.95), .init(name: L("wb_demo_rear"), arm: 1.85), .init(name: L("wb_demo_bags"), arm: 2.4, maximum: 54)]
+        b.envelope = [.init(arm: 0.89, mass: 700), .init(arm: 0.89, mass: 890), .init(arm: 1.0, mass: 1110), .init(arm: 1.2, mass: 1110), .init(arm: 1.2, mass: 700)]
+        a.balance = b
         a.safety.other.extinguisher = true
         model.aircraft = [a]
         model.selectedAircraftID = a.id
@@ -425,11 +505,16 @@ enum Demo {
         p.windFrom = 280
         p.windSpeed = 14
         p.blockFuel = UserDefaults.standard.object(forKey: "fuel") == nil ? 120 : UserDefaults.standard.double(forKey: "fuel")
+        p.loads = [UserDefaults.standard.object(forKey: "front") == nil ? 155 : UserDefaults.standard.double(forKey: "front"), 0, 12]
         model.plan = p
         if UserDefaults.standard.string(forKey: "route") != "" { _ = model.applyRoute(UserDefaults.standard.string(forKey: "route") ?? "EDDS KPT LOWI") }
         if let tab = UserDefaults.standard.string(forKey: "tab").flatMap(AppTab.init(rawValue:)) { model.tab = tab }
         let minute = UserDefaults.standard.double(forKey: "minute")
         if minute > 0 { model.startSimulation(at: minute) }
+        model.usesReceiver = UserDefaults.standard.bool(forKey: "traffic")
+        model.overlays.overlays.forEach(model.overlays.delete)
+        if let chart = UserDefaults.standard.string(forKey: "overlay") { Task { await model.overlays.add(URL(fileURLWithPath: chart)) } }
+        if model.usesReceiver { DemoReceiver.start(around: model) }
         model.logs = UserDefaults.standard.bool(forKey: "log") ? [demoLog(model)] : []
     }
 
@@ -439,5 +524,42 @@ enum Demo {
         let s = FlightSimulator(plan: model.plan, result: r), start = Date().addingTimeInterval(-7200)
         log.points = stride(from: 0, to: s.duration, by: 0.1).compactMap { s.fix(at: $0, start: start) }
         return log
+    }
+}
+
+/// Sends made-up aircraft through the network port, like a real receiver would. Only used by the UI tests.
+@MainActor
+private enum DemoReceiver {
+    static func start(around model: AppModel) {
+        let fd = socket(AF_INET, SOCK_DGRAM, 0)
+        guard fd >= 0 else { return }
+        var to = sockaddr_in()
+        to.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        to.sin_family = sa_family_t(AF_INET)
+        to.sin_port = GDL90.port.bigEndian
+        to.sin_addr.s_addr = inet_addr("127.0.0.1")
+        let address = to
+        // Bearing from the own track, distance, height difference, track, climb.
+        let others: [(Double, Double, Double, Double?, Double)] = [(35, 0.8, 300, 300, 0), (-50, 2.6, -700, 60, 640), (-15, 9, 2200, 180, 0), (80, 14, -3000, nil, -700)]
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+            MainActor.assumeIsolated {
+                guard let own = model.fix else { return }
+                let track = own.track ?? 0
+                var messages: [GDL90.Message] = [.heartbeat(gpsValid: true), .device(name: "Demo", altitudeIsMSL: true),
+                    .ownship(.init(address: 0xF00000, coordinate: own.coordinate, pressureAltitudeFt: own.altitudeFt, track: track, groundSpeed: own.groundSpeed))]
+                for (i, o) in others.enumerated() {
+                    messages.append(.traffic(.init(address: 0xF00001 + UInt32(i), coordinate: Geo.destination(own.coordinate, bearing: Geo.normalize(track + o.0), distance: o.1),
+                                                   pressureAltitudeFt: own.altitudeFt + o.2, track: o.3, groundSpeed: 110, verticalSpeed: o.4, callsign: "DEMO\(i + 1)")))
+                }
+                for m in messages {
+                    let data = GDL90.encode(m)
+                    _ = data.withUnsafeBytes { bytes in
+                        withUnsafePointer(to: address) { p in
+                            p.withMemoryRebound(to: sockaddr.self, capacity: 1) { sendto(fd, bytes.baseAddress, bytes.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

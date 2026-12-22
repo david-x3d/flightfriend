@@ -47,7 +47,7 @@ struct MapView: UIViewRepresentable {
     func updateUIView(_ map: MLNMapView, context: Context) {
         context.coordinator.parent = self
         // Reading these here makes SwiftUI call this method when they change.
-        _ = (model.fix, model.plan, model.navigator, model.options, model.mapDataVersion, model.positionState)
+        _ = (model.fix, model.plan, model.navigator, model.options, model.mapDataVersion, model.positionState, model.traffic, model.overlays.overlays)
         context.coordinator.update()
     }
 
@@ -61,6 +61,8 @@ struct MapView: UIViewRepresentable {
         private var drawnRoute: [AnyHashable] = []
         private var drawnOptions: MapOptions?
         private var drawnTrack = -1
+        private var drawnTraffic: [Traffic]?
+        private var drawnOverlays: [OverlayStore.Overlay] = []
         private var wasFollowing = false
         private var model: AppModel { parent.model }
 
@@ -92,6 +94,8 @@ struct MapView: UIViewRepresentable {
             drawnRoute = []
             drawnOptions = nil
             drawnTrack = -1
+            drawnTraffic = nil
+            drawnOverlays = []
             update()
         }
 
@@ -119,7 +123,9 @@ struct MapView: UIViewRepresentable {
                 drawData()
                 drawRoute()
                 drawRecording()
+                drawTraffic()
             }
+            drawOverlays()
             drawOwnship()
             applyOptions()
             follow(map)
@@ -132,6 +138,36 @@ struct MapView: UIViewRepresentable {
         private func drawOwnship() {
             let fix = parent.recordedTrack == nil ? (model.positionState == .stale ? nil : model.fix) : parent.recordedPosition
             set("ownship", GeoJSON.collection(fix.map { [GeoJSON.point($0.coordinate, ["track": $0.track ?? 0])] } ?? []))
+        }
+
+        private func drawTraffic() {
+            let list = model.options.showsTraffic ? model.traffic : []
+            guard list != drawnTraffic else { return }
+            drawnTraffic = list
+            // The most important aircraft comes last, so it is drawn on top.
+            set("traffic", GeoJSON.collection(list.reversed().map { t in
+                GeoJSON.point(t.target.coordinate, ["icon": "traffic-\(t.threat.rawValue)" + (t.target.track == nil ? "-still" : ""), "track": t.target.track ?? 0, "threat": t.threat.rawValue,
+                                                    "label": [t.altitudeLabel, t.target.callsign].filter { !$0.isEmpty }.joined(separator: "\n")])
+            }))
+        }
+
+        /// Raster charts of the user lie over the base map and under airspaces and route.
+        private func drawOverlays() {
+            let list = model.overlays.overlays.filter(\.isOn)
+            guard list != drawnOverlays, let style else { return }
+            for o in drawnOverlays {
+                if let l = style.layer(withIdentifier: "overlay-" + o.file) { style.removeLayer(l) }
+                if let s = style.source(withIdentifier: "overlay-" + o.file) { style.removeSource(s) }
+            }
+            drawnOverlays = list
+            let above = style.layer(withIdentifier: "airspace-fill")
+            for o in list {
+                guard let url = URL(string: model.overlays.url(o).absoluteString.replacingOccurrences(of: "file://", with: "mbtiles://")) else { continue }
+                let source = MLNRasterTileSource(identifier: "overlay-" + o.file, configurationURL: url, tileSize: 256)
+                let layer = MLNRasterStyleLayer(identifier: "overlay-" + o.file, source: source)
+                style.addSource(source)
+                if let above { style.insertLayer(layer, below: above) } else { style.addLayer(layer) }
+            }
         }
 
         private func drawData() {

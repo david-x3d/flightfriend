@@ -47,7 +47,7 @@ private struct SheetGlass: View {
         Rectangle().fill(.ultraThinMaterial)
             .overlay {
                 RoundedRectangle(cornerRadius: 32, style: .continuous)
-                    .strokeBorder(LinearGradient(colors: [.white.opacity(0.35), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                    .strokeBorder(.white.opacity(0.2), lineWidth: 1)
             }
             .ignoresSafeArea()
     }
@@ -69,14 +69,14 @@ struct GlassGroup<Content: View>: View {
     }
 }
 
-/// Dark night-sky colors. Glass needs something behind it to show depth.
+/// Plain background of every page.
 struct Backdrop: View {
-    var body: some View {
-        MeshGradient(width: 3, height: 3,
-                     points: [[0, 0], [0.5, 0], [1, 0], [0, 0.45], [0.6, 0.5], [1, 0.4], [0, 1], [0.5, 1], [1, 1]],
-                     colors: [Color(hex: 0x0D2A3D), Color(hex: 0x0E1D33), Color(hex: 0x1B1A3A),
-                              Color(hex: 0x0A1722), Color(hex: 0x10303F), Color(hex: 0x141830),
-                              Color(hex: 0x080C11), Color(hex: 0x0B1620), Color(hex: 0x0D2433)])
-            .ignoresSafeArea().accessibilityHidden(true)
+    var body: some View { Ink.bg.ignoresSafeArea().accessibilityHidden(true) }
+}
+
+/// The interface tint is white, which would hide the knob of a switch that is on.
+struct GreenSwitch: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Toggle(configuration).toggleStyle(.switch).tint(Ink.ok)
     }
 }

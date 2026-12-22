@@ -35,11 +35,14 @@ struct Notice: View {
 
 /// Full-width banner for conditions that need action.
 struct AlertBanner: View {
-    let text: LocalizedStringKey
+    let text: Text
     let symbol: String
     let color: Color
+    init(text: LocalizedStringKey, symbol: String, color: Color) { self.text = Text(text); self.symbol = symbol; self.color = color }
+    /// For text that is put together at run time.
+    init(message: String, symbol: String, color: Color) { text = Text(verbatim: message); self.symbol = symbol; self.color = color }
     var body: some View {
-        Label(text, systemImage: symbol).font(.headline).foregroundStyle(Ink.bg)
+        Label { text } icon: { Image(systemName: symbol) }.font(.headline).foregroundStyle(Ink.bg)
             .padding(.horizontal, 16).frame(minHeight: 44).background(color, in: .capsule)
             .accessibilityAddTraits(.updatesFrequently)
     }
@@ -82,7 +85,7 @@ struct WaypointRow: View {
     var detail: String?
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: symbol).foregroundStyle(Ink.touch).frame(width: 26)
+            Image(systemName: symbol).foregroundStyle(Ink.muted).frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: waypoint.ident + (waypoint.runway.map { " / " + $0 } ?? "")).font(.headline).lineLimit(1)
                 Text(verbatim: waypoint.name.isEmpty ? Fmt.coordinate(waypoint.coordinate) : waypoint.name)

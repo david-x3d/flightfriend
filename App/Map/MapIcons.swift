@@ -5,10 +5,10 @@ import UIKit
 /// Symbols drawn in code so they stay sharp and match the palette.
 enum MapIcons {
     static func all() -> [String: UIImage] {
-        let cyan = UIColor(Ink.touch), dark = UIColor(Ink.bg), white = UIColor(Ink.text)
+        let blue = UIColor(Ink.airport), dark = UIColor(Ink.bg), white = UIColor(Ink.text)
         return [
-            "airport": disc(cyan, runway: true), "airport-small": ring(UIColor(Ink.muted)), "airport-tower": disc(UIColor(Ink.ok), runway: true),
-            "airport-military": disc(UIColor(Ink.muted), runway: true), "airport-glider": letter("G", cyan), "airport-heliport": letter("H", cyan),
+            "airport": disc(blue, runway: true), "airport-small": ring(UIColor(Ink.muted)), "airport-tower": disc(UIColor(Ink.ok), runway: true),
+            "airport-military": disc(UIColor(Ink.muted), runway: true), "airport-glider": letter("G", blue), "airport-heliport": letter("H", blue),
             "airport-closed": draw(22) { c, s in
                 UIColor(Ink.warning).setStroke()
                 c.setLineWidth(3)
@@ -39,6 +39,8 @@ enum MapIcons {
                 white.setStroke(); c.setLineWidth(3); c.strokeEllipse(in: CGRect(x: 4, y: 4, width: s - 8, height: s - 8))
             },
             "ownship": ownship(),
+            "traffic-0": arrow(UIColor(Ink.text), filled: false), "traffic-1": arrow(UIColor(Ink.caution), filled: true), "traffic-2": arrow(UIColor(Ink.warning), filled: true),
+            "traffic-0-still": diamond(UIColor(Ink.text), filled: false), "traffic-1-still": diamond(UIColor(Ink.caution), filled: true), "traffic-2-still": diamond(UIColor(Ink.warning), filled: true),
         ]
     }
 
@@ -88,6 +90,27 @@ enum MapIcons {
             p.move(to: CGPoint(x: s / 2, y: 2)); p.addLine(to: CGPoint(x: s - 2, y: s - 3)); p.addLine(to: CGPoint(x: 2, y: s - 3)); p.close()
             (filled ? color : UIColor(Ink.bg)).setFill(); p.fill()
             color.setStroke(); p.lineWidth = 2; p.stroke()
+        }
+    }
+
+    /// Other aircraft, pointing along its track.
+    private static func arrow(_ color: UIColor, filled: Bool) -> UIImage {
+        outline([(15, 3), (26, 26), (15, 20), (4, 26)], color, filled)
+    }
+
+    /// Other aircraft without a known track.
+    private static func diamond(_ color: UIColor, filled: Bool) -> UIImage {
+        outline([(15, 4), (26, 15), (15, 26), (4, 15)], color, filled)
+    }
+
+    private static func outline(_ points: [(CGFloat, CGFloat)], _ color: UIColor, _ filled: Bool) -> UIImage {
+        draw(30) { _, _ in
+            let p = UIBezierPath()
+            for (i, q) in points.enumerated() { i == 0 ? p.move(to: CGPoint(x: q.0, y: q.1)) : p.addLine(to: CGPoint(x: q.0, y: q.1)) }
+            p.close(); p.lineJoinStyle = .round
+            UIColor(Ink.bg).setStroke(); p.lineWidth = 6; p.stroke()
+            (filled ? color : UIColor(Ink.bg)).setFill(); p.fill()
+            color.setStroke(); p.lineWidth = 2.5; p.stroke()
         }
     }
 

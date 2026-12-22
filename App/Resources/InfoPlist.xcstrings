@@ -35,6 +35,23 @@
           }
         }
       }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfängt Verkehr, Position und Fluglage von einem ADS-B-Empfänger im selben WLAN."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receives traffic, position and attitude from an ADS-B receiver on the same Wi-Fi."
+          }
+        }
+      }
     }
   }
 }

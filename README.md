@@ -2,7 +2,7 @@
 
 # flightfriend
 
-A personal electronic flight bag for iPad and iPhone: moving map, 3D terrain view, flight planning with wind and fuel, weather and NOTAM briefing, aircraft profiles and track logs. The app follows the system language in German and English. Aviation abbreviations stay English.
+A personal electronic flight bag for iPad and iPhone: moving map with ADS-B traffic, 3D terrain view, flight planning with wind, fuel, weight and balance, weather and NOTAM briefing, airport charts, aircraft profiles and track logs. The app follows the system language in German and English. Aviation abbreviations stay English.
 
 ![Moving map](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-01-map.png)
 
@@ -11,19 +11,26 @@ A personal electronic flight bag for iPad and iPhone: moving map, 3D terrain vie
 | ![3D view](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-03-3d.png) | ![Fuel](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-07-fuel.png) |
 | **Airport briefing** | **Track log** |
 | ![Airport](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-09-airport.png) | ![Track log](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-13-log.png) |
+| **Traffic from an ADS-B receiver** | **Weight and balance** |
+| ![Traffic](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-20-traffic.png) | ![Weight and balance](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-23-balance.png) |
 | **Route and terrain profile** | **Legs** |
 | ![Route](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-05-route.png) | ![Legs](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-06-legs.png) |
 
-GitHub Actions renders these images from the real app on a simulated flight, marked SIM. Map, terrain and weather are live data. The aircraft is a made-up profile.
+GitHub Actions renders these images from the real app on a simulated flight, marked SIM. Map, terrain and weather are live data. The aircraft, its loading data and the traffic are made up.
 
 ## Features
 
 - **Moving map:** position, track, route and recorded path, north up or track up. Airspaces with lower and upper limits, navaids, reporting points and obstacles. Tap or hold anywhere to see what is there, fly Direct-To or add the point to the route.
 - **Data fields:** tap any of the eight fields to choose from 26 values, such as GS, TRK, HDG, ALT, VS, height above ground, distance, bearing, ETE and ETA to the next waypoint or destination, and fuel at the destination.
 - **3D view:** terrain from real elevation data with runways and obstacles. Terrain at your altitude turns red, terrain less than 1000 ft below turns amber. The view shows INVALID when GPS is missing or inaccurate, or when attitude is unset or disagrees with GPS.
+- **ADS-B receiver:** Stratux and other portable receivers that send GDL 90 on UDP port 4000. Traffic appears on the map with relative altitude, turns amber within 3 NM and 1000 ft, and red with a banner within 1 NM and 500 ft. The receiver can also supply GPS for an iPad without its own, and attitude for the 3D view.
 - **Flight plan:** type or paste a route, search, or tap the map. Direct-To, save and load, true and magnetic course (World Magnetic Model 2025), wind correction and GS per leg. A vertical profile shows the planned altitude over the real terrain and points out where less than 1000 ft remain or the route runs into terrain.
 - **Time and fuel:** ETE, ETA in UTC and local time, taxi, climb, cruise, descent, reserve, fuel remaining and endurance, with a warning when fuel falls below the reserve. In flight, fuel is calculated from the profile, not measured.
+- **Weight and balance:** loads per station, zero fuel, takeoff and landing points in the permitted range, and a warning when a limit is exceeded.
+- **Airport charts:** approach, departure, arrival and airport charts from the AIP as PDF with an autorouter login, stored on the device. Your own PDF files can be added to any airport. Night colors for the cockpit.
+- **Your own map charts:** MBTiles files with chart images lie on the moving map and work offline.
 - **Briefing:** METAR and TAF with their age, NOTAMs sorted by importance, and airport notices such as closed runways, PPR, no fuel listed, or your fuel grade not listed. Headwind, tailwind and crosswind for every runway.
+- **Offline preparation:** one button loads map data, weather, NOTAMs and airport charts for the planned flight and shows what is on the device.
 - **Downloads:** a coarse world map with about 19,000 airports and 11,000 navaids is built in. Detailed data, terrain and maps are downloaded per country and work offline.
 - **Track logs:** recording starts at takeoff. Replay with altitude and speed charts, export as GPX.
 - **Aircraft profiles:** create, edit, and import or export as JSON through the Files app. Import errors name the exact field.
@@ -51,7 +58,7 @@ Idents that exist more than once resolve to the combination with the shortest ro
 The app needs iOS or iPadOS 18.
 
 1. **openAIP key:** create a free account at [openaip.net](https://www.openaip.net), create an API client and enter its key under More > Settings. It provides airport details, airspaces, navaids and obstacles.
-2. **NOTAMs (optional):** create an [autorouter](https://www.autorouter.aero) account, ask their support for API access, then enter the login under More > Settings.
+2. **NOTAMs and AIP charts (optional):** create an [autorouter](https://www.autorouter.aero) account, ask their support for API access, then enter the login under More > Settings.
 3. **Downloads:** under More > Downloads, choose the countries you fly in.
 
 Keys and passwords are stored in the device keychain. METAR, TAF and the world map work without an account.
@@ -81,7 +88,7 @@ The Screenshots workflow is started by hand and updates the images above.
 
 ## Aircraft JSON
 
-Fuel values use the unit in `einheit`, either `L` or `USG`. `flugzeug.kennung`, `leistung` and `fuel` are required. The other groups are optional.
+Fuel values use the unit in `einheit`, either `L` or `USG`. `flugzeug.kennung`, `leistung` and `fuel` are required. The other groups are optional. In `masse_schwerpunkt`, `einheit_masse` is `KG` or `LB`, `einheit_hebel` is `M`, `CM`, `MM` or `IN`, `max_landemasse` and the `max` of a station can be left out, and `grenzen` lists the corners of the permitted range in order.
 
 ```json
 {
@@ -122,6 +129,27 @@ Fuel values use the unit in `einheit`, either `L` or `USG`. `flugzeug.kennung`, 
     "schwimmwesten": { "vorhanden": true, "licht": true, "fluorescein": false, "uhf": false, "vhf": false },
     "dinghies": { "anzahl": 0, "plaetze": 0, "abgedeckt": false, "farbe": "" },
     "weitere": { "feuerloescher": true, "erste_hilfe": true, "sauerstoff": false, "rettungsschirm": false }
+  },
+  "masse_schwerpunkt": {
+    "einheit_masse": "KG",
+    "einheit_hebel": "M",
+    "leermasse": 760,
+    "leermasse_hebel": 1.0,
+    "max_startmasse": 1110,
+    "max_landemasse": 1110,
+    "fuel_hebel": 1.2,
+    "fuel_dichte_kg_l": 0.72,
+    "stationen": [
+      { "name": "Front seats", "hebel": 0.95 },
+      { "name": "Baggage", "hebel": 2.4, "max": 54 }
+    ],
+    "grenzen": [
+      { "hebel": 0.89, "masse": 700 },
+      { "hebel": 0.89, "masse": 890 },
+      { "hebel": 1.0, "masse": 1110 },
+      { "hebel": 1.2, "masse": 1110 },
+      { "hebel": 1.2, "masse": 700 }
+    ]
   }
 }
 ```
@@ -136,7 +164,7 @@ Fuel values use the unit in `einheit`, either `L` or `USG`. `flugzeug.kennung`, 
 | Detailed map | [OpenStreetMap](https://www.openstreetmap.org/copyright) through [OpenFreeMap](https://openfreemap.org) and OpenMapTiles | ODbL 1.0, CC BY 4.0 |
 | Elevation | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | [Per source](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 | METAR, TAF | [NOAA Aviation Weather Center](https://aviationweather.gov) | Public domain |
-| NOTAM | [autorouter](https://www.autorouter.aero), EUROCONTROL EAD | Provider terms |
+| NOTAM, AIP airport charts | [autorouter](https://www.autorouter.aero), EUROCONTROL EAD | Provider terms |
 | Magnetic variation | [World Magnetic Model 2025](https://www.ncei.noaa.gov/products/world-magnetic-model) | Public domain |
 | Map renderer | [MapLibre Native](https://maplibre.org) | BSD 2-Clause |
 | Map font | [Noto Sans](https://fonts.google.com/noto) | SIL OFL 1.1 |

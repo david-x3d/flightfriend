@@ -1,5 +1,6 @@
 import FlightCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct MoreScreen: View {
     @Environment(AppModel.self) private var model
@@ -37,14 +38,14 @@ struct MoreScreen: View {
     private var aircraft: some View {
         Card(title: "more_aircraft", symbol: "airplane") {
             HStack {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: model.currentAircraft?.identity.registration ?? L("ac_empty")).font(.largeTitle.weight(.heavy)).lineLimit(1).minimumScaleFactor(0.5)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: model.currentAircraft?.identity.registration ?? L("ac_empty")).font(.title.weight(.bold)).lineLimit(1).minimumScaleFactor(0.5)
                     if let a = model.currentAircraft {
                         Text(verbatim: [a.identity.icaoType, a.identity.model].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(Ink.muted).lineLimit(1)
                     }
                 }
                 Spacer()
-                Image(systemName: "airplane").font(.system(size: 56)).foregroundStyle(LinearGradient(colors: [Ink.touch, Ink.touch.opacity(0.25)], startPoint: .topTrailing, endPoint: .bottomLeading)).accessibilityHidden(true)
+                Image(systemName: "chevron.right").foregroundStyle(Ink.muted)
             }
         }
     }
@@ -52,7 +53,7 @@ struct MoreScreen: View {
     private func tile(_ d: Destination, _ title: LocalizedStringKey, _ symbol: String, _ detail: String, tint: Color = Ink.muted) -> some View {
         NavigationLink(value: d) {
             Card {
-                Image(systemName: symbol).font(.title2.weight(.semibold)).foregroundStyle(Ink.touch).frame(width: 50, height: 50).background(Ink.touch.opacity(0.15), in: .circle)
+                Image(systemName: symbol).font(.title2.weight(.medium)).foregroundStyle(Ink.text).frame(height: 32)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.headline).foregroundStyle(Ink.text)
                     Text(verbatim: detail).font(.subheadline).foregroundStyle(tint)
@@ -83,6 +84,10 @@ struct SettingsScreen: View {
                     .onChange(of: password) { Keychain.write(password, .autorouterPassword); model.notams.reloadLogin() }
                 Link(destination: URL(string: "https://www.autorouter.aero")!) { Label("set_autorouter_link", systemImage: "arrow.up.right.square") }
             } header: { Text(verbatim: "NOTAM · autorouter") } footer: { Text("set_autorouter_help") }
+            Section {
+                Toggle("set_receiver", isOn: $model.usesReceiver)
+                if model.usesReceiver { ReceiverStatus() }
+            } header: { Text(verbatim: "ADS-B") } footer: { Text("set_receiver_help") }
             Section("set_map") {
                 Picker("map_orientation", selection: $model.options.trackUp) {
                     Text("map_north_up").tag(false)
@@ -94,6 +99,21 @@ struct SettingsScreen: View {
         }.glassRows() }
         .readableWidth()
         .navigationTitle("more_settings").navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// What the receiver delivers right now.
+private struct ReceiverStatus: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let r = model.receiver
+        if r.failed { Notice(text: L("receiver_failed"), symbol: "exclamationmark.triangle.fill", color: Ink.warning) }
+        else if r.isConnected(model.now) {
+            Notice(text: L("receiver_connected", r.name ?? "GDL 90"), symbol: "checkmark.circle.fill", color: Ink.ok)
+            ValueRow(title: "receiver_traffic", value: "\(model.traffic.count)")
+            ValueRow(title: "receiver_gps", value: L(r.gpsValid ? "common_yes" : "common_no"))
+            ValueRow(title: "receiver_attitude", value: L(model.hasReceiverAttitude ? "common_yes" : "common_no"))
+        } else { Notice(text: L("receiver_waiting"), symbol: "antenna.radiowaves.left.and.right", color: Ink.muted) }
     }
 }
 
@@ -117,6 +137,25 @@ struct SourcesScreen: View {
     }
 }
 
+/// Chart files the user adds, for example from open flightmaps.
+private struct OverlaySection: View {
+    @Environment(AppModel.self) private var model
+    @State private var isPicking = false
+    var body: some View {
+        Section {
+            ForEach(model.overlays.overlays) { o in
+                Toggle(isOn: Binding(get: { o.isOn }, set: { _ in model.overlays.toggle(o) })) { Text(verbatim: o.name).lineLimit(2) }
+                    .swipeActions { Button("common_delete", systemImage: "trash", role: .destructive) { model.overlays.delete(o) } }
+            }
+            if model.overlays.isAdding { ProgressView() } else { Button("overlay_add", systemImage: "plus") { isPicking = true } }
+            if let e = model.overlays.error { Notice(text: e, symbol: "exclamationmark.triangle.fill", color: Ink.caution).font(.subheadline) }
+        } header: { Text("overlay_title") } footer: { Text("overlay_help") }
+        .fileImporter(isPresented: $isPicking, allowedContentTypes: [UTType(filenameExtension: "mbtiles") ?? .data, .data]) {
+            if case .success(let url) = $0 { Task { await model.overlays.add(url) } }
+        }
+    }
+}
+
 struct DownloadsScreen: View {
     @Environment(AppModel.self) private var model
     @State private var query = ""
@@ -136,6 +175,7 @@ struct DownloadsScreen: View {
                 if Keychain.read(.openAIP).isEmpty {
                     Section { NavigationLink { SettingsScreen() } label: { Notice(text: L("dl_needs_key"), symbol: "key", color: Ink.touch) } }
                 }
+                OverlaySection()
                 if !active.isEmpty { Section("dl_installed") { ForEach(active) { installed($0) } } }
                 if !route.isEmpty { Section("dl_on_route") { ForEach(route) { row($0) } } }
             }

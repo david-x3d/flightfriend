@@ -89,7 +89,7 @@ struct LogDetail: View {
                     value("ALT", fix.map { Fmt.number($0.altitudeFt) + " ft" } ?? "–")
                     value("MAX ALT", log.maxAltitudeFt.map { Fmt.number($0) + " ft" } ?? "–")
                 }
-                chart("ALT ft", Ink.touch) { $0.altitudeFt }.frame(height: 120)
+                chart("ALT ft", Ink.data) { $0.altitudeFt }.frame(height: 120)
                 chart("GS kt", Ink.ok) { $0.groundSpeed ?? 0 }.frame(height: 90)
                 HStack(spacing: 14) {
                     Button { if seconds >= log.duration { seconds = 0 }; isPlaying.toggle() } label: {

@@ -1,16 +1,20 @@
 import FlightCore
 import SwiftUI
 
-/// Color has fixed meaning: cyan can be touched, magenta is the active route,
+/// The interface itself is neutral. Color only carries meaning: magenta is the active route,
 /// green is normal, amber needs attention, red needs action.
 enum Ink {
-    static let bg = Color(hex: 0x0B0E11)
-    static let panel = Color(hex: 0x14191E)
-    static let raised = Color(hex: 0x20282F)
-    static let line = Color(hex: 0x313B44)
+    static let bg = Color(hex: 0x111213)
+    static let panel = Color(hex: 0x1A1B1D)
+    static let raised = Color(hex: 0x27292B)
+    static let line = Color(hex: 0x3A3D40)
     static let text = Color(hex: 0xF3F6F8)
-    static let muted = Color(hex: 0xA3B0BB)
-    static let touch = Color(hex: 0x62D4EE)
+    static let muted = Color(hex: 0xA8ABAF)
+    static let touch = Color(hex: 0xF3F6F8)
+    /// Airports are blue on printed charts too.
+    static let airport = Color(hex: 0x8DB8E8)
+    /// Neutral data series, such as fuel for the trip.
+    static let data = Color(hex: 0x8F959B)
     static let route = Color(hex: 0xFF66F0)
     static let ok = Color(hex: 0x62DF8D)
     static let caution = Color(hex: 0xFFB833)

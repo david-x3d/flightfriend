@@ -26,8 +26,8 @@ struct Card<Content: View>: View {
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect(cornerRadius: 24))
-        .glass(.rect(cornerRadius: 24), tint: highlight?.opacity(0.16))
-        .overlay { if let highlight { RoundedRectangle(cornerRadius: 24).strokeBorder(highlight.opacity(0.7), lineWidth: 1.5) } }
+        .glass(.rect(cornerRadius: 24))
+        .overlay { if let highlight { RoundedRectangle(cornerRadius: 24).strokeBorder(highlight, lineWidth: 1.5) } }
     }
 }
 
@@ -175,7 +175,7 @@ struct TankBar: View {
         GeometryReader { g in
             ZStack(alignment: .leading) {
                 HStack(spacing: 0) {
-                    Rectangle().fill(Ink.touch).frame(width: g.size.width * trip / full)
+                    Rectangle().fill(Ink.data).frame(width: g.size.width * trip / full)
                     Rectangle().fill(result.isFuelSufficient ? Ink.caution : Ink.warning).frame(width: g.size.width * reserve / full)
                     Rectangle().fill(Ink.ok).frame(width: g.size.width * spare / full)
                 }

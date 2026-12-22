@@ -22,7 +22,8 @@ struct VisionScreen: View {
                     HStack(alignment: .bottom) {
                         Legend()
                         Spacer()
-                        if model.simulator == nil { Button("svt_level") { model.location.setLevel() }.glassButton(prominent: true).controlSize(.large) }
+                        if model.simulator == nil, model.hasReceiverAttitude { Chip(text: "AHRS", color: Ink.ok) }
+                        else if model.simulator == nil { Button("svt_level") { model.location.setLevel() }.glassButton(prominent: true).controlSize(.large) }
                         else { Chip(text: "SIM", color: Ink.caution) }
                     }.padding(14)
                 }
@@ -41,7 +42,7 @@ struct VisionScreen: View {
         case .poor: return .poorPosition
         default: return .noPosition
         }
-        if !model.location.isLevelSet || model.location.attitude == nil { return .notLevel }
+        if !model.hasReceiverAttitude, !model.location.isLevelSet || model.location.attitude == nil { return .notLevel }
         return model.isAttitudePlausible ? nil : .unreliableAttitude
     }
 }

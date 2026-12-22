@@ -15,6 +15,7 @@ struct BriefingScreen: View {
                 if !model.notams.hasLogin {
                     LinkCard(text: L("notam_setup"), symbol: "person.badge.key") { SettingsScreen() }
                 }
+                if !model.briefingAirports.isEmpty { OfflineCard() }
                 section("brief_route", model.briefingAirports)
                 section("brief_other", extra)
             }
@@ -81,7 +82,7 @@ private struct BriefingCard: View {
         let critical = model.notams.notams(waypoint.ident, from: window.from, to: window.to).filter(\.category.isCritical)
         let airport = model.airport(waypoint)
         let notices = airport.map { AirportNotice.notices(for: $0, fuelGrade: model.currentAircraft?.fuel.grade).filter(\.isCritical) } ?? []
-        Card(highlight: metar?.category?.color) {
+        Card {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 10) {
@@ -173,6 +174,7 @@ struct AirportScreen: View {
             if let airport { notices(airport) }
             weather(airport)
             if let airport { details(airport) } else { LinkCard(text: L("airport_no_details"), symbol: "arrow.down.circle") { DownloadsScreen() } }
+            ChartsCard(airport: waypoint.ident)
             notams
         }
         .navigationTitle(Text(verbatim: waypoint.ident)).navigationBarTitleDisplayMode(.inline)
@@ -193,7 +195,7 @@ struct AirportScreen: View {
         if let r = model.weather.report(for: waypoint.ident) {
             CardGrid(minimum: 380) {
                 if let raw = r.metar, let m = r.decoded {
-                    Card(highlight: m.category?.color) {
+                    Card {
                         HStack {
                             Text(verbatim: "METAR").font(.headline)
                             if let c = m.category { Chip(text: c.rawValue, color: c.color) }

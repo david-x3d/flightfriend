@@ -19,12 +19,14 @@ public struct Aircraft: Codable, Hashable, Identifiable, Sendable {
     public var performance = Performance()
     public var fuel = Fuel()
     public var safety = Safety()
+    /// Optional, because many pilots enter it later.
+    public var balance: WeightBalance?
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
         case version = "schema_version", identity = "flugzeug", equipment = "ausruestung"
-        case performance = "leistung", fuel, safety = "sicherheit_item_19"
+        case performance = "leistung", fuel, safety = "sicherheit_item_19", balance = "masse_schwerpunkt"
     }
 
     public init(from decoder: Decoder) throws {
@@ -34,6 +36,7 @@ public struct Aircraft: Codable, Hashable, Identifiable, Sendable {
         performance = try c.decode(Performance.self, forKey: .performance)
         fuel = try c.decode(Fuel.self, forKey: .fuel)
         safety = try c.decode(Safety.self, forKey: .safety)
+        balance = try c.decodeIfPresent(WeightBalance.self, forKey: .balance)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -44,6 +47,7 @@ public struct Aircraft: Codable, Hashable, Identifiable, Sendable {
         try c.encode(performance, forKey: .performance)
         try c.encode(fuel, forKey: .fuel)
         try c.encode(safety, forKey: .safety)
+        try c.encodeIfPresent(balance, forKey: .balance)
     }
 
     public struct Identity: Codable, Hashable, Sendable {
@@ -136,7 +140,7 @@ public struct Aircraft: Codable, Hashable, Identifiable, Sendable {
 
 /// One problem in an imported file, with the exact path so the user can find it.
 public struct ImportIssue: Hashable, Sendable {
-    public enum Expected: String, Sendable { case number, wholeNumber, text, yesNo, group }
+    public enum Expected: String, Sendable { case number, wholeNumber, text, yesNo, group, list }
     public enum Kind: Hashable, Sendable {
         case unreadable
         case unsupportedVersion(String)
@@ -144,6 +148,7 @@ public struct ImportIssue: Hashable, Sendable {
         case wrongType(expected: Expected, found: String)
         case outOfRange(min: Double, max: Double)
         case notAllowed(options: [String])
+        case tooFew(minimum: Int)
     }
     public let path: String
     public let kind: Kind
@@ -235,6 +240,26 @@ public enum AircraftFile {
         a.safety.other.oxygen = r.flag(other, "sauerstoff")
         a.safety.other.parachute = r.flag(other, "rettungsschirm")
 
+        let w = r.group(root, "masse_schwerpunkt")
+        if !w.absent {
+            var b = WeightBalance()
+            b.massUnit = MassUnit(rawValue: r.text(w, "einheit_masse", default: "KG", required: true, options: MassUnit.allCases.map(\.rawValue))) ?? .kilograms
+            b.armUnit = r.text(w, "einheit_hebel", default: "M", required: true, options: WeightBalance.armUnits)
+            b.emptyMass = r.number(w, "leermasse", 1...1_000_000)
+            b.emptyArm = r.number(w, "leermasse_hebel", -100_000...100_000)
+            b.maxTakeoffMass = r.number(w, "max_startmasse", 1...1_000_000)
+            b.maxLandingMass = r.present(w, "max_landemasse") == nil ? 0 : r.number(w, "max_landemasse", 0...1_000_000)
+            b.fuelArm = r.number(w, "fuel_hebel", -100_000...100_000)
+            b.fuelDensity = r.number(w, "fuel_dichte_kg_l", 0.5...1.1)
+            b.stations = r.list(w, "stationen").map { g in
+                WeightBalance.Station(name: r.text(g, "name", required: true), arm: r.number(g, "hebel", -100_000...100_000),
+                                      maximum: r.present(g, "max") == nil ? 0 : r.number(g, "max", 0...1_000_000))
+            }
+            let corners = r.list(w, "grenzen", minimum: 3)
+            b.envelope = corners.map { WeightBalance.Corner(arm: r.number($0, "hebel", -100_000...100_000), mass: r.number($0, "masse", 0...1_000_000)) }
+            a.balance = b
+        }
+
         guard r.issues.isEmpty else { throw AircraftImportError(issues: r.issues) }
         return a
     }
@@ -261,6 +286,27 @@ public enum AircraftFile {
                 return Group(path: path, values: [:], absent: true)
             }
             return Group(path: path, values: values, absent: false)
+        }
+
+        /// Entries are numbered from 1 in messages, for example "stationen[2]".
+        mutating func list(_ parent: Group, _ key: String, minimum: Int = 0) -> [Group] {
+            let path = parent.path + "." + key
+            guard let value = present(parent, key) else {
+                if minimum > 0 { add(path, .missing) }
+                return []
+            }
+            guard let items = value as? [Any] else {
+                add(path, .wrongType(expected: .list, found: describe(value)))
+                return []
+            }
+            if items.count < minimum { add(path, .tooFew(minimum: minimum)) }
+            var out: [Group] = []
+            for (i, item) in items.enumerated() {
+                let name = path + "[\(i + 1)]"
+                if let values = item as? [String: Any] { out.append(Group(path: name, values: values, absent: false)) }
+                else { add(name, .wrongType(expected: .group, found: describe(item))) }
+            }
+            return out
         }
 
         func present(_ g: Group, _ key: String) -> Any? {

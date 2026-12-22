@@ -49,6 +49,7 @@ targets:
         UIBackgroundModes: [location]
         ITSAppUsesNonExemptEncryption: false
         NSLocationWhenInUseUsageDescription: Shows your position on the map, calculates GS, ETE and ETA, and records flights.
+        NSLocalNetworkUsageDescription: Receives traffic, position and attitude from an ADS-B receiver on the same Wi-Fi.
         NSMotionUsageDescription: Shows the aircraft attitude in the 3D view.
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
