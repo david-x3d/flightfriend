@@ -118,6 +118,20 @@ final class ScreenshotTests: XCTestCase {
         shot("16-aircraft-editor")
     }
 
+    func testGlass() {
+        for v in 1...4 {
+            launch(["tab": "map", "minute": "24", "glass": "\(v)"], wait: 25)
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.45)).press(forDuration: 4)
+            _ = app.descendants(matching: .any)["Dieser Punkt"].firstMatch.waitForExistence(timeout: 30)
+            Thread.sleep(forTimeInterval: 3)
+            shot("glass-\(v)-map")
+            launch(["tab": "more", "open": "aircraft", "glass": "\(v)"], wait: 6)
+            app.descendants(matching: .any)["aircraft-edit"].firstMatch.tap()
+            Thread.sleep(forTimeInterval: 5)
+            shot("glass-\(v)-editor")
+        }
+    }
+
     func testMapPanel() {
         launch(["tab": "map", "minute": "24"], wait: 25)
         let map = app.descendants(matching: .any)["map"].firstMatch, panel = app.descendants(matching: .any)["Dieser Punkt"].firstMatch
