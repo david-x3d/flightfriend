@@ -39,6 +39,7 @@ The images come from the app on an iPad during a simulated flight, marked SIM. M
 - **Airports:** tap one on the map for its runways with length, width, surface, lights and wind components, plus weather, frequencies, charts and NOTAMs. Runways of most airports worldwide are built in, openAIP adds ILS, PAPI and declared distances.
 - **Ready for the flight:** one card in the briefing shows whether map, airspaces, terrain along the route, weather, NOTAMs and charts are on the device, how accurate GPS is and how full the battery is. One button loads what is missing.
 - **Downloads:** a coarse world map with about 19,000 airports and 11,000 navaids is built in. Detailed data, terrain and maps are downloaded per country and work offline.
+- **Worldwide waypoints (2013):** one button under More > Downloads loads the five-letter IFR waypoints from FlightGear. They are marked "FlightGear 2013" everywhere, and points from newer sources come first.
 - **Track logs:** recording starts at takeoff and goes on with the screen locked. It is saved every 30 seconds, and the app picks the flight up again after a restart. Replay with altitude and speed charts, export as GPX.
 - **Change Route:** swap the route in flight with one button on the map, from a saved plan, a `.fpl` file or typed waypoints, also without internet. A preview shows the old route in gray, the new one in color, the new ETA and the fuel at landing. Flight time, track, distance and fuel used go on, and the track log lists every change. Undo is offered for 15 seconds.
 - **Import:** paste waypoints, the contents of a Garmin `.fpl` file or aircraft JSON, choose a file, or put `.fpl` and `.json` files into the flightfriend folder in the Files app or from a computer. Works with any bundle ID and needs no iCloud or app group entitlements.
@@ -263,6 +264,7 @@ Field names can be English or German. The app recognizes the language on import,
 |---|---|---|
 | Airports, airspaces, navaids, obstacles | [openAIP](https://www.openaip.net) | CC BY-NC 4.0 |
 | Built-in airports, runways and navaids | [OurAirports](https://ourairports.com/data/) | Public domain |
+| Worldwide waypoints from 2013, loaded by the app on request and not part of this repository or the IPA | [FlightGear](https://gitlab.com/flightgear/fgdata), © 2013 Robin A. Peel | GPL 2.0 or later |
 | Built-in airport time zones | [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder), made from OpenStreetMap | ODbL 1.0 |
 | Built-in world map | [Natural Earth](https://www.naturalearthdata.com) | Public domain |
 | Detailed map | [OpenStreetMap](https://www.openstreetmap.org/copyright) through [OpenFreeMap](https://openfreemap.org) and OpenMapTiles | ODbL 1.0, CC BY 4.0 |

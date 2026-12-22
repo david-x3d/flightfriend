@@ -332,7 +332,7 @@ struct NavaidScreen: View {
         CardPage {
             Card { WaypointActions(waypoint: waypoint, onAction: onAction) }
             Card {
-                if !waypoint.name.isEmpty { ValueRow(title: "common_name", value: waypoint.name) }
+                if !waypoint.name.isEmpty { ValueRow(title: waypoint.name == OldFixes.label ? "fixes_from" : "common_name", value: waypoint.name) }
                 if let n = model.downloads.countries.lazy.flatMap(\.navaids).first(where: { $0.ident == waypoint.ident && Geo.distance($0.coordinate, waypoint.coordinate) < 3 }) {
                     ValueRow(title: "airport_type", value: n.typeName)
                     if let f = n.frequency { ValueRow(title: "airport_frequency", value: f) }

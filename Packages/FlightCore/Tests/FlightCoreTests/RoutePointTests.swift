@@ -3,11 +3,12 @@ import XCTest
 
 /// Uses the data files that ship with the app, so this shows what works without a connection.
 final class RoutePointTests: XCTestCase {
-    static let index: NavIndex = {
+    static let index = index(old: [])
+    static func index(old: [Waypoint]) -> NavIndex {
         let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../App/Resources/World").standardized
         func text(_ name: String) -> String { try! String(contentsOf: folder.appendingPathComponent(name), encoding: .utf8) }
-        return NavIndex(world: NavIndex.world(airports: text("airports.tsv"), navaids: text("navaids.tsv")), countries: [])
-    }()
+        return NavIndex(world: NavIndex.world(airports: text("airports.tsv"), navaids: text("navaids.tsv")), countries: [], old: old)
+    }
     static let routes = [
         ("EDDK NVO MAPAD NAVAK SOGRI KENAP DIDOR LMG PPN VASUM BAN BOSIO KAMPO MOLIN HIJ SVL CLANA KORNO ABODA IBALU ERMED TOVRA VEDOD TERTO LZR BETAN CANIS LALTO GCLP", 1783.0),
         ("EDDK NVO MAPAD NAVAK KENAP SORAP BAKUP MOSEN OSLAD TERTO LZR BETAN CANIS LALTO GCLP", 1789.0),

@@ -71,6 +71,7 @@ final class AppModel {
     let weather = WeatherStore()
     let notams = NotamStore()
     let downloads = DownloadManager()
+    let oldFixes = OldFixStore()
     let terrain = TerrainStore()
     let receiver = ReceiverService()
     let charts = ChartStore()
@@ -108,6 +109,7 @@ final class AppModel {
         usesReceiver = defaults.bool(forKey: "receiver")
         receiver.set(usesReceiver)
         downloads.onChange = { [weak self] in self?.rebuildIndex() }
+        oldFixes.onChange = { [weak self] in self?.rebuildIndex() }
     }
 
     static var nextQuarterHour: Date { Date(timeIntervalSince1970: (Date().timeIntervalSince1970 / 900).rounded(.up) * 900 + 1800) }
@@ -128,6 +130,7 @@ final class AppModel {
         logs = await Task.detached { Self.loadLogs() }.value
         if !Demo.isOn { resumeFlight() }
         await downloads.loadCountries()
+        await oldFixes.load()
         await buildIndex()
         if Demo.isOn { Demo.apply(to: self) }
     }
@@ -182,7 +185,7 @@ final class AppModel {
     /// Points from files and saved plans can be typed later on, also without a connection.
     func remember(_ waypoints: [Waypoint]) {
         let new = waypoints.filter { w in
-            (w.kind == .fix || w.kind == .navaid) && !index.waypoints(ident: w.ident).contains { Geo.distance($0.coordinate, w.coordinate) < 3 }
+            (w.kind == .fix || w.kind == .navaid) && w.name != OldFixes.label && !index.waypoints(ident: w.ident).contains { $0.name != OldFixes.label && Geo.distance($0.coordinate, w.coordinate) < 3 }
         }
         guard !new.isEmpty else { return }
         remembered += new
@@ -593,8 +596,8 @@ final class AppModel {
     func rebuildIndex() { Task { await buildIndex() } }
 
     private func buildIndex() async {
-        let waypoints = world.waypoints, countries = downloads.countries, points = remembered
-        index = await Task.detached { NavIndex(world: waypoints, countries: countries, remembered: points) }.value
+        let waypoints = world.waypoints, countries = downloads.countries, points = remembered, old = oldFixes.fixes
+        index = await Task.detached { NavIndex(world: waypoints, countries: countries, remembered: points, old: old) }.value
         for p in savedPlans { remember(p.waypoints) }
         alertCenter = nil
         mapDataVersion += 1

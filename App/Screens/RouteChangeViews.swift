@@ -8,6 +8,7 @@ struct NewRouteCard: View {
 
     var body: some View {
         let new = model.values(for: route), old = model.values(for: nil)
+        let from2013 = route.waypoints[route.target...].filter { $0.name == OldFixes.label }.map(\.ident)
         Card {
             VStack(alignment: .leading, spacing: 2) {
                 Text("route_new").font(.subheadline.weight(.semibold)).foregroundStyle(Ink.muted)
@@ -29,6 +30,7 @@ struct NewRouteCard: View {
             if model.lastFix == nil { Notice(text: L("route_no_position"), symbol: "location.slash.fill", color: Ink.warning) }
             else if let f = model.lastFix, model.fix == nil || model.positionState == .stale { Notice(text: L("route_old_position", Fmt.utc(f.time)), symbol: "location.slash.fill", color: Ink.caution) }
             if !model.unknownPoints.isEmpty { Notice(text: L("route_skipped", model.unknownPoints.joined(separator: ", ")), symbol: "exclamationmark.triangle.fill", color: Ink.caution) }
+            if !from2013.isEmpty { Notice(text: L("fixes_in_route", from2013.joined(separator: ", ")), symbol: "calendar", color: Ink.caution) }
             if isLow(new) { Notice(text: L("route_low_fuel"), symbol: "fuelpump.fill", color: Ink.warning) }
             HStack(spacing: 12) {
                 Button { model.newRoute = nil } label: { Text("common_cancel").frame(maxWidth: .infinity, minHeight: 36) }.glassButton()

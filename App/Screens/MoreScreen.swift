@@ -129,6 +129,7 @@ struct SourcesScreen: View {
         ("Natural Earth", "Public Domain", "https://www.naturalearthdata.com"), ("NOAA Aviation Weather Center", "Public Domain", "https://aviationweather.gov"),
         ("autorouter / EUROCONTROL EAD", "autorouter.aero", "https://www.autorouter.aero"), ("World Magnetic Model 2025", "Public Domain", "https://www.ncei.noaa.gov/products/world-magnetic-model"),
         ("MapLibre Native", "BSD 2-Clause", "https://maplibre.org"), ("Noto Sans", "SIL OFL 1.1", "https://fonts.google.com/noto"),
+        ("FlightGear, © 2013 Robin A. Peel", "GPL 2.0+", "https://gitlab.com/flightgear/fgdata"),
         ("timezone-boundary-builder", "ODbL 1.0", "https://github.com/evansiroky/timezone-boundary-builder"),
     ]
     var body: some View {
@@ -139,6 +140,29 @@ struct SourcesScreen: View {
         }
         .readableWidth()
         .navigationTitle("more_sources").navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Worldwide waypoints from 2013, loaded only when the user asks for them.
+private struct OldFixSection: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let store = model.oldFixes
+        Section {
+            HStack(spacing: 12) {
+                Label { VStack(alignment: .leading) {
+                    Text("fixes_title").font(.headline)
+                    Text(verbatim: store.fixes.isEmpty ? L("fixes_size") : L("fixes_count", store.fixes.count.formatted())).font(.subheadline).foregroundStyle(.secondary)
+                } } icon: { Image(systemName: "triangle").foregroundStyle(store.fixes.isEmpty ? Ink.muted : Ink.ok) }
+                Spacer(minLength: 8)
+                if store.isLoading { ProgressView() }
+                else if store.fixes.isEmpty { Button("dl_start") { Task { await store.download() } }.glassButton() }
+                else { Image(systemName: "checkmark.circle.fill").foregroundStyle(Ink.ok).accessibilityHidden(true) }
+            }
+            .frame(minHeight: 44)
+            .swipeActions { if !store.fixes.isEmpty { Button("common_delete", systemImage: "trash", role: .destructive) { store.delete() } } }
+            if let e = store.error { Notice(text: e, symbol: "exclamationmark.triangle.fill", color: Ink.caution).font(.subheadline) }
+        } footer: { Text("fixes_help") }
     }
 }
 
@@ -185,6 +209,7 @@ struct DownloadsScreen: View {
                 if Keychain.read(.openAIP).isEmpty {
                     Section { NavigationLink { SettingsScreen() } label: { Notice(text: L("dl_needs_key"), symbol: "key", color: Ink.touch) } }
                 }
+                OldFixSection()
                 OverlaySection()
                 if !active.isEmpty { Section("dl_installed") { ForEach(active) { installed($0) } } }
                 if !route.isEmpty { Section("dl_on_route") { ForEach(route) { row($0) } } }

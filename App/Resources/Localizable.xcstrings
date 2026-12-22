@@ -3707,6 +3707,108 @@
         }
       }
     },
+    "fixes_count": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Wegpunkte, offline"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ waypoints, offline"
+          }
+        }
+      }
+    },
+    "fixes_from": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daten von"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data from"
+          }
+        }
+      }
+    },
+    "fixes_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IFR-Wegpunkte von FlightGear, Stand 2013. Manche gibt es heute nicht mehr oder sie liegen woanders, neuere fehlen. Punkte aus anderen Quellen haben Vorrang."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IFR waypoints from FlightGear, as of 2013. Some no longer exist or have moved, newer ones are missing. Points from other sources come first."
+          }
+        }
+      }
+    },
+    "fixes_in_route": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positionen von 2013: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positions from 2013: %@"
+          }
+        }
+      }
+    },
+    "fixes_size": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1,5 MB, danach offline"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1.5 MB, then offline"
+          }
+        }
+      }
+    },
+    "fixes_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wegpunkte weltweit (2013)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worldwide waypoints (2013)"
+          }
+        }
+      }
+    },
     "format_airway": {
       "extractionState": "manual",
       "localizations": {

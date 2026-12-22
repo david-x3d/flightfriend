@@ -322,13 +322,16 @@ public struct CountryData: Codable, Sendable {
 public struct NavIndex: WaypointLookup, Sendable {
     private var byIdent: [String: [Waypoint]] = [:]
     private var searchable: [(key: String, waypoint: Waypoint, rank: Int)] = []
+    /// Sorted by ident. So many points would slow down the search through all names.
+    private var old: [Waypoint] = []
 
     private static let own = Dictionary(uniqueKeysWithValues: RoutePoints.all.map { ($0.ident, $0) })
 
     public init() {}
 
     /// `remembered` holds points from imported files and saved plans, so they also work as typed text.
-    public init(world: [Waypoint], countries: [CountryData], remembered: [Waypoint] = []) {
+    /// `old` holds points from 2013, which give way to every other source.
+    public init(world: [Waypoint], countries: [CountryData], remembered: [Waypoint] = [], old: [Waypoint] = []) {
         for w in RoutePoints.all { add(named(w, from: world), rank: 1) }
         for c in countries {
             for a in c.airports { add(a.waypoint, rank: a.icao == nil ? 2 : 0) }
@@ -337,6 +340,9 @@ public struct NavIndex: WaypointLookup, Sendable {
         }
         for w in world { add(w, rank: w.kind == .airport ? 4 : 5) }
         remember(remembered)
+        self.old = old.filter { w in byIdent[w.ident]?.contains { Geo.distance($0.coordinate, w.coordinate) < OldFixes.radiusNM } != true }
+            .sorted { $0.ident < $1.ident }
+        for w in self.old { byIdent[w.ident, default: []].append(w) }
     }
 
     public mutating func remember(_ waypoints: [Waypoint]) {
@@ -377,6 +383,11 @@ public struct NavIndex: WaypointLookup, Sendable {
             else if entry.key.contains(" " + q) { base = 2000 } else if q.count > 2 && entry.key.contains(q) { base = 4000 } else { continue }
             let distance = near.map { Geo.distance($0, entry.waypoint.coordinate) } ?? 0
             hits.append((base + Double(entry.rank) * 40 + min(distance, 900), entry.waypoint))
+        }
+        var low = 0, high = old.count
+        while low < high { let middle = (low + high) / 2; if old[middle].ident < q { low = middle + 1 } else { high = middle } }
+        for w in old[low...].prefix(while: { $0.ident.hasPrefix(q) }) {
+            hits.append(((w.ident == q ? 280.0 : 1280.0) + (near.map { min(Geo.distance($0, w.coordinate), 900) } ?? 0), w))
         }
         return hits.sorted { $0.score < $1.score }.prefix(limit).map(\.waypoint)
     }
