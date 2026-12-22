@@ -125,7 +125,7 @@ struct OfflineCard: View {
                 if model.notams.hasLogin || !model.notams.isSetupHidden { item("offline_notam", model.notams.hasLogin ? s.notams.map { Fmt.age($0, now: model.now) } ?? L("offline_missing") : L("offline_no_login"), isReady: s.notams != nil) }
                 item("charts_title", model.notams.hasLogin ? L(s.charts ? "offline_ready" : "offline_missing") : L("offline_no_login"), isReady: s.charts)
                 item("offline_gps", gps, isReady: model.positionState == .good)
-                item("offline_battery", battery, isReady: model.power.isCharging || (model.power.level ?? 0) >= 0.5)
+                item("offline_battery", battery, isReady: (model.power.level ?? 0) >= 0.5)
             }
             .task(id: model.plan.waypoints.map(\.coordinate)) { await model.checkTerrain() }
             Button {

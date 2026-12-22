@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 
 struct LogList: View {
     @Environment(AppModel.self) private var model
+    @State private var isShowingDemo = false
     var body: some View {
         CardPage {
             if model.recording != nil, model.simulator == nil {
@@ -24,6 +25,8 @@ struct LogList: View {
         }
         .overlay { if model.logs.isEmpty && model.recording == nil { ContentUnavailableView("log_empty", systemImage: "chart.xyaxis.line", description: Text("log_empty_detail")) } }
         .navigationTitle("more_logs").navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(isPresented: $isShowingDemo) { if let log = model.logs.first { LogDetail(log: log) } }
+        .task { if Demo.sheet == "log" { isShowingDemo = true } }
     }
 }
 

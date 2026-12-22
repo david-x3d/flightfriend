@@ -5600,13 +5600,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "lädt"
+            "value": "am Strom"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "charging"
+            "value": "plugged in"
           }
         }
       }
