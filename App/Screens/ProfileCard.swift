@@ -20,6 +20,9 @@ struct ProfileCard: View {
                     AreaMark(x: .value("NM", p.distance), y: .value("ft", max(0, p.ground ?? 0)))
                         .foregroundStyle(LinearGradient(colors: [Color(hex: 0x8A7A5C), Color(hex: 0x3A3428)], startPoint: .top, endPoint: .bottom))
                 }
+                if let hit = clearance.impact {
+                    RuleMark(x: .value("NM", hit)).foregroundStyle(Ink.warning).lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                }
                 ForEach(points) { p in
                     LineMark(x: .value("NM", p.distance), y: .value("ft", p.altitude)).foregroundStyle(Ink.route).lineStyle(StrokeStyle(lineWidth: 3))
                 }
@@ -28,7 +31,8 @@ struct ProfileCard: View {
             .chartXAxis { AxisMarks(preset: .aligned) { v in AxisGridLine(); AxisValueLabel { if let d = v.as(Double.self) { Text(verbatim: Fmt.number(d) + " NM") } } } }
             .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let a = v.as(Double.self) { Text(verbatim: Fmt.number(a) + " ft") } } } }
             .frame(height: 170)
-            if let low { Notice(text: L("plan_profile_low", Fmt.number(low)), symbol: "exclamationmark.triangle.fill", color: Ink.caution).font(.subheadline) }
+            if let hit = clearance.impact { Notice(text: L("plan_profile_impact", Fmt.number(hit)), symbol: "exclamationmark.octagon.fill", color: Ink.warning).font(.subheadline) }
+            if let low = clearance.low, low < clearance.impact ?? .infinity { Notice(text: L("plan_profile_low", Fmt.number(low)), symbol: "exclamationmark.triangle.fill", color: Ink.caution).font(.subheadline) }
             if points.contains(where: { $0.ground == nil }) {
                 if isLoading { ProgressView() } else { Notice(text: L("plan_profile_gap"), symbol: "wifi.exclamationmark", color: Ink.caution).font(.subheadline) }
             }
@@ -36,14 +40,13 @@ struct ProfileCard: View {
         .task(id: result) { await load() }
     }
 
-    /// First point with less than 1000 ft of clearance, away from departure and destination.
-    private var low: Double? {
-        points.first { p in p.distance > 5 && p.distance < result.distance - 5 && (p.ground.map { p.altitude - $0 < 1000 } ?? false) }?.distance
+    private var clearance: RouteClearance {
+        RouteClearance(samples: points.map { .init(distance: $0.distance, altitudeFt: $0.altitude, groundFt: $0.ground) }, routeDistance: result.distance)
     }
 
     private func load() async {
         isLoading = true
-        let flight = FlightSimulator(plan: model.plan, result: result), start = Date(), steps = 160
+        let flight = FlightSimulator(plan: model.plan, result: result), start = Date(), steps = min(600, max(160, Int(result.distance * 3)))
         var distance = 0.0, last: Coordinate?, new: [Point] = []
         for i in 0...steps {
             guard let f = flight.fix(at: flight.duration * Double(i) / Double(steps), start: start) else { continue }

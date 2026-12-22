@@ -5050,6 +5050,23 @@
         }
       }
     },
+    "plan_profile_impact": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Route führt ab %@ NM ins Gelände"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The route runs into terrain from %@ NM"
+          }
+        }
+      }
+    },
     "plan_profile_low": {
       "extractionState": "manual",
       "localizations": {

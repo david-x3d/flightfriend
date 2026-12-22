@@ -44,9 +44,9 @@ extension View {
 private struct SheetGlass: View {
     var body: some View {
         if #available(iOS 26.0, *) {
-            Color.clear.glassEffect(.regular.tint(Ink.bg.opacity(0.45)), in: .rect(cornerRadius: 32)).ignoresSafeArea()
+            Color.clear.glassEffect(.regular.tint(Ink.bg.opacity(0.12)), in: .rect(cornerRadius: 32)).ignoresSafeArea()
         } else {
-            Rectangle().fill(.ultraThinMaterial).overlay(Ink.bg.opacity(0.35)).ignoresSafeArea()
+            Rectangle().fill(.ultraThinMaterial).overlay(Ink.bg.opacity(0.2)).ignoresSafeArea()
         }
     }
 }
