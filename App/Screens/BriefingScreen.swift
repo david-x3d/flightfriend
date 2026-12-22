@@ -64,7 +64,7 @@ struct BriefingScreen: View {
 }
 
 /// Offers the NOTAM login until the user closes it.
-private struct NotamSetup: View {
+struct NotamSetup: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         if !model.notams.hasLogin, !model.notams.isSetupHidden {

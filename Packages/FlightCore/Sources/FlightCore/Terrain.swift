@@ -61,8 +61,9 @@ public enum Terrain {
     /// Terrarium encoding: meters = R * 256 + G + B / 256 - 32768.
     public static func decode(rgba: [UInt8]) -> [Float]? {
         guard rgba.count == 256 * 256 * 4 else { return nil }
-        return (0..<65536).map { i in
-            Float(rgba[i * 4]) * 256 + Float(rgba[i * 4 + 1]) + Float(rgba[i * 4 + 2]) / 256 - 32768
+        return (0..<65536).map { (i: Int) -> Float in
+            let red = Float(rgba[i * 4]), green = Float(rgba[i * 4 + 1]), blue = Float(rgba[i * 4 + 2])
+            return red * 256 + green + blue / 256 - 32768
         }
     }
 }
