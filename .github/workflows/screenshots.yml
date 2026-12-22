@@ -25,8 +25,6 @@ jobs:
         include:
           - device: ipad
             pattern: "iPad (Air|Pro).* 11"
-          - device: iphone
-            pattern: "iPhone 17 Pro$"
     env:
       BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.example.flightfriend' }}
     steps:
