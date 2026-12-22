@@ -5,3 +5,4 @@ DerivedData/
 shots/
 .DS_Store
 build.log
+.build/

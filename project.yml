@@ -1,7 +1,7 @@
 name: Flightfriend
 options:
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "18.0"
   developmentLanguage: en
   createIntermediateGroups: true
 configFiles:
@@ -12,20 +12,32 @@ settings:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1,2"
     CODE_SIGNING_ALLOWED: "NO"
+packages:
+  FlightCore:
+    path: Packages/FlightCore
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    exactVersion: 7.1.0
 targets:
   Flightfriend:
     type: application
     platform: iOS
-    sources: [App]
+    sources:
+      - path: App
+        excludes: [Resources/World]
+      - path: App/Resources/World
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: FlightCore
+      - package: MapLibre
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID)
-        MARKETING_VERSION: 0.1.0
+        MARKETING_VERSION: 1.0.0
         CURRENT_PROJECT_VERSION: 1
-        # The mockup renders its terrain on the CPU, so debug builds stay optimized.
-        SWIFT_OPTIMIZATION_LEVEL: "-O"
         LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: App/Info.plist
       properties:
@@ -34,6 +46,10 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, de]
         UILaunchScreen: {}
+        UIBackgroundModes: [location]
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: Shows your position on the map, calculates GS, ETE and ETA, and records flights.
+        NSMotionUsageDescription: Shows the aircraft attitude in the 3D view.
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]

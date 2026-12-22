@@ -1,370 +1,13 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "ab_dis": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DIS"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DIS"
-          }
-        }
-      }
-    },
-    "ab_elt": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ELT"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ELT"
-          }
-        }
-      }
-    },
-    "ab_endurance": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Endurance"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Endurance"
-          }
-        }
-      }
-    },
-    "ab_eta": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ETA"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ETA"
-          }
-        }
-      }
-    },
-    "ab_etd": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ETD"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ETD"
-          }
-        }
-      }
-    },
-    "ab_ete": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ETE"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ETE"
-          }
-        }
-      }
-    },
-    "ab_gs": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GS"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GS"
-          }
-        }
-      }
-    },
-    "ab_hdg": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HDG"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HDG"
-          }
-        }
-      }
-    },
-    "ab_mc": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MC"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MC"
-          }
-        }
-      }
-    },
-    "ab_metar": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "METAR"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "METAR"
-          }
-        }
-      }
-    },
-    "ab_qnh": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "QNH"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "QNH"
-          }
-        }
-      }
-    },
-    "ab_taf": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TAF"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TAF"
-          }
-        }
-      }
-    },
-    "ab_tas": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TAS"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TAS"
-          }
-        }
-      }
-    },
-    "ab_tc": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TC"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TC"
-          }
-        }
-      }
-    },
-    "ab_trk": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TRK"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TRK"
-          }
-        }
-      }
-    },
-    "ab_uhf": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UHF 243.0"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UHF 243.0"
-          }
-        }
-      }
-    },
-    "ab_uhf_short": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UHF"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UHF"
-          }
-        }
-      }
-    },
-    "ab_vhf": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VHF 121.5"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VHF 121.5"
-          }
-        }
-      }
-    },
-    "ab_vhf_short": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VHF"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VHF"
-          }
-        }
-      }
-    },
-    "ab_wca": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WCA"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WCA"
-          }
-        }
-      }
-    },
-    "ac_active": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktiv"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In use"
-          }
-        }
-      }
-    },
     "ac_add": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hinzufügen"
+            "value": "Flugzeug anlegen"
           }
         },
         "en": {
@@ -381,7 +24,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vorhanden"
+            "value": "An Bord"
           }
         },
         "en": {
@@ -415,13 +58,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Steigverbrauch"
+            "value": "Verbrauch Steigen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Climb burn"
+            "value": "Climb fuel flow"
           }
         }
       }
@@ -432,7 +75,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Steigen IAS"
+            "value": "IAS Steigen"
           }
         },
         "en": {
@@ -460,36 +103,70 @@
         }
       }
     },
+    "ac_color": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        }
+      }
+    },
     "ac_colors": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Farbe und Markierungen"
+            "value": "Farbe, Markierungen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Color and markings"
+            "value": "Color, markings"
           }
         }
       }
     },
-    "ac_colors_sample": {
+    "ac_comnav": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weiß, blaue Streifen"
+            "value": "COM/NAV (10a)"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "White, blue stripes"
+            "value": "COM/NAV (10a)"
+          }
+        }
+      }
+    },
+    "ac_count": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzahl"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number"
           }
         }
       }
@@ -517,13 +194,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reiseverbrauch"
+            "value": "Verbrauch Reise"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cruise burn"
+            "value": "Cruise fuel flow"
           }
         }
       }
@@ -534,13 +211,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinkverbrauch"
+            "value": "Verbrauch Sinken"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descent burn"
+            "value": "Descent fuel flow"
           }
         }
       }
@@ -585,7 +262,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dinghies"
+            "value": "Rettungsinseln"
           }
         },
         "en": {
@@ -596,19 +273,87 @@
         }
       }
     },
-    "ac_dinghy_color": {
+    "ac_discard": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Farbe"
+            "value": "Verwerfen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Color"
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "ac_discard_question": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen verwerfen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard changes?"
+          }
+        }
+      }
+    },
+    "ac_elt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ELT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ELT"
+          }
+        }
+      }
+    },
+    "ac_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch kein Flugzeug"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No aircraft yet"
+          }
+        }
+      }
+    },
+    "ac_empty_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege ein Profil an oder importiere eine JSON-Datei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a profile or import a JSON file."
           }
         }
       }
@@ -659,7 +404,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Extinguisher"
+            "value": "Fire extinguisher"
           }
         }
       }
@@ -676,7 +421,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "First aid"
+            "value": "First aid kit"
           }
         }
       }
@@ -732,6 +477,40 @@
         }
       }
     },
+    "ac_fuel_reserve": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserve"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserve"
+          }
+        }
+      }
+    },
+    "ac_fuel_taxi": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taxi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taxi"
+          }
+        }
+      }
+    },
     "ac_fuel_unit": {
       "extractionState": "manual",
       "localizations": {
@@ -745,6 +524,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unit"
+          }
+        }
+      }
+    },
+    "ac_fuel_usable": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usable"
           }
         }
       }
@@ -817,57 +613,6 @@
         }
       }
     },
-    "ac_item10a": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "COM/NAV (10a)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "COM/NAV (10a)"
-          }
-        }
-      }
-    },
-    "ac_item10b": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Transponder (10b)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Transponder (10b)"
-          }
-        }
-      }
-    },
-    "ac_item18": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bemerkungen (Item 18)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remarks (Item 18)"
-          }
-        }
-      }
-    },
     "ac_jackets": {
       "extractionState": "manual",
       "localizations": {
@@ -881,74 +626,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Life jackets"
-          }
-        }
-      }
-    },
-    "ac_json": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JSON-Datei"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JSON file"
-          }
-        }
-      }
-    },
-    "ac_json_error_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In der Datei steht „schnell“. Trag eine Zahl in ft/min ein, zum Beispiel 415, und importiere sie erneut."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The file says “fast”. Enter a number in ft/min, for example 415, and import it again."
-          }
-        }
-      }
-    },
-    "ac_json_error_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steigrate ist keine Zahl"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Climb rate is not a number"
-          }
-        }
-      }
-    },
-    "ac_json_unchanged": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Es wurde nichts importiert. Dein gespeichertes Flugzeug ist unverändert."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nothing was imported. Your saved aircraft is unchanged."
           }
         }
       }
@@ -1010,13 +687,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mode S Hex"
+            "value": "Mode S (Hex)"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mode S hex"
+            "value": "Mode S (hex)"
           }
         }
       }
@@ -1027,18 +704,52 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hersteller und Modell"
+            "value": "Hersteller, Modell"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manufacturer and model"
+            "value": "Make, model"
           }
         }
       }
     },
-    "ac_operator": {
+    "ac_new": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neues Flugzeug"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New aircraft"
+          }
+        }
+      }
+    },
+    "ac_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Ausrüstung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other equipment"
+          }
+        }
+      }
+    },
+    "ac_owner": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1051,23 +762,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Operator"
-          }
-        }
-      }
-    },
-    "ac_other": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weitere"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Other"
           }
         }
       }
@@ -1101,7 +795,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parachute"
+            "value": "Ballistic parachute"
           }
         }
       }
@@ -1191,36 +885,36 @@
         }
       }
     },
-    "ac_reserve": {
+    "ac_remarks": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reserve"
+            "value": "Bemerkungen (18)"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reserve"
+            "value": "Remarks (18)"
           }
         }
       }
     },
-    "ac_safety": {
+    "ac_required": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sicherheitsausrüstung (Item 19)"
+            "value": "Für die Berechnung nötig: Kennung, TAS, Verbräuche, IAS und Raten sowie nutzbarer Fuel."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Safety equipment (Item 19)"
+            "value": "Needed for calculations: registration, TAS, fuel flows, IAS and rates, and usable fuel."
           }
         }
       }
@@ -1242,6 +936,23 @@
         }
       }
     },
+    "ac_select": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für den Flug verwenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use for flight"
+          }
+        }
+      }
+    },
     "ac_survival": {
       "extractionState": "manual",
       "localizations": {
@@ -1259,47 +970,13 @@
         }
       }
     },
-    "ac_tab_data": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flugzeug und Leistung"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aircraft and performance"
-          }
-        }
-      }
-    },
-    "ac_tab_safety": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sicherheit und Import"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Safety and import"
-          }
-        }
-      }
-    },
     "ac_tas": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reise-TAS"
+            "value": "TAS Reise"
           }
         },
         "en": {
@@ -1310,19 +987,53 @@
         }
       }
     },
-    "ac_usable": {
+    "ac_transponder": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nutzbar"
+            "value": "Transponder (10b)"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usable fuel"
+            "value": "Transponder (10b)"
+          }
+        }
+      }
+    },
+    "ac_uhf": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UHF 243,0"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UHF 243.0"
+          }
+        }
+      }
+    },
+    "ac_vhf": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VHF 121,5"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VHF 121.5"
           }
         }
       }
@@ -1344,121 +1055,2212 @@
         }
       }
     },
-    "common_close": {
+    "action_add": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schließen"
+            "value": "Zur Route hinzufügen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close"
+            "value": "Add to route"
           }
         }
       }
     },
-    "common_sample": {
+    "action_direct": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "DEMO-DATEN"
+            "value": "Direct-To"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "DEMO DATA"
+            "value": "Direct-To"
           }
         }
       }
     },
-    "fuel_climb": {
+    "age_days": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Steigen"
+            "value": "vor %@ Tagen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Climb"
+            "value": "%@ days ago"
           }
         }
       }
     },
-    "fuel_cruise": {
+    "age_hours": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reise"
+            "value": "vor %@ h"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cruise"
+            "value": "%@ h ago"
           }
         }
       }
     },
-    "fuel_descent": {
+    "age_minutes": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinken"
+            "value": "vor %@ min"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descent"
+            "value": "%@ min ago"
           }
         }
       }
     },
-    "fuel_eta_local": {
+    "airport_data_from": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ETA lokal"
+            "value": "Datenstand"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ETA local"
+            "value": "Data from"
           }
         }
       }
     },
-    "fuel_eta_utc": {
+    "airport_frequencies": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ETA UTC"
+            "value": "Frequenzen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ETA UTC"
+            "value": "Frequencies"
+          }
+        }
+      }
+    },
+    "airport_frequency": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequenz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequency"
+          }
+        }
+      }
+    },
+    "airport_fuel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel-Sorten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel grades"
+          }
+        }
+      }
+    },
+    "airport_no_details": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Land laden für Frequenzen, Pisten und Fuel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download the country for frequencies, runways and fuel"
+          }
+        }
+      }
+    },
+    "airport_notices": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweise"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notices"
+          }
+        }
+      }
+    },
+    "airport_runways": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pisten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runways"
+          }
+        }
+      }
+    },
+    "airport_type": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
+    "airport_weather": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wetter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather"
+          }
+        }
+      }
+    },
+    "alert_fuel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu wenig Fuel für die Reserve"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel below reserve at destination"
+          }
+        }
+      }
+    },
+    "alert_gps_denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ortung erlauben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow location access"
+          }
+        }
+      }
+    },
+    "alert_gps_lost": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS-Signal verloren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS signal lost"
+          }
+        }
+      }
+    },
+    "alert_gps_poor": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS ungenau"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS accuracy low"
+          }
+        }
+      }
+    },
+    "alert_gps_searching": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS wird gesucht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searching for GPS"
+          }
+        }
+      }
+    },
+    "alert_terrain_caution": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelände voraus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terrain ahead"
+          }
+        }
+      }
+    },
+    "alert_terrain_warning": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelände!"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terrain!"
+          }
+        }
+      }
+    },
+    "brief_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Flugplätze"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No airports yet"
+          }
+        }
+      }
+    },
+    "brief_empty_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plane eine Route oder suche einen Flugplatz, um Wetter und NOTAMs zu sehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan a route or search for an airport to see weather and NOTAMs."
+          }
+        }
+      }
+    },
+    "brief_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Plätze"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other airports"
+          }
+        }
+      }
+    },
+    "brief_route": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Route"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your route"
+          }
+        }
+      }
+    },
+    "common_cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "common_delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "common_done": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "common_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "common_no_value": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Wert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No value"
+          }
+        }
+      }
+    },
+    "common_position": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position"
+          }
+        }
+      }
+    },
+    "common_refresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh"
+          }
+        }
+      }
+    },
+    "common_save": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "dl_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Länder"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All countries"
+          }
+        }
+      }
+    },
+    "dl_estimate": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwa %@. Enthält Flugplätze, Lufträume, Gelände und Detailkarte. Lass die App dabei geöffnet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %@. Includes airports, airspaces, terrain and the detailed map. Keep the app open while it downloads."
+          }
+        }
+      }
+    },
+    "dl_installed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geladen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded"
+          }
+        }
+      }
+    },
+    "dl_needs_key": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Flugplätze und Lufträume openAIP-Schlüssel eintragen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter an openAIP key to get airports and airspaces"
+          }
+        }
+      }
+    },
+    "dl_on_route": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf deiner Route"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your route"
+          }
+        }
+      }
+    },
+    "dl_search": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Land suchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search countries"
+          }
+        }
+      }
+    },
+    "dl_start": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        }
+      }
+    },
+    "dl_step_map": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map"
+          }
+        }
+      }
+    },
+    "dl_step_navData": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luftfahrtdaten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviation data"
+          }
+        }
+      }
+    },
+    "dl_step_terrain": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelände"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terrain"
+          }
+        }
+      }
+    },
+    "dl_update": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu laden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download again"
+          }
+        }
+      }
+    },
+    "dl_world": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weltkarte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "World map"
+          }
+        }
+      }
+    },
+    "dl_world_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grobe Karte mit Flugplätzen, immer dabei"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coarse map with airports, always included"
+          }
+        }
+      }
+    },
+    "error_bad_key": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server lehnt den Zugang ab. Prüfe den API-Schlüssel in den Einstellungen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server refused access. Check the API key in Settings."
+          }
+        }
+      }
+    },
+    "error_bad_login": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "autorouter lehnt die Anmeldung ab. Prüfe E-Mail und Passwort und ob dein Konto für die API freigeschaltet ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "autorouter refused the login. Check email and password, and whether your account has API access."
+          }
+        }
+      }
+    },
+    "error_bad_response": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Antwort des Servers ist nicht lesbar. Versuche es später noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server's reply could not be read. Try again later."
+          }
+        }
+      }
+    },
+    "error_missing_key": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trage zuerst deinen openAIP-Schlüssel in den Einstellungen ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your openAIP key in Settings first."
+          }
+        }
+      }
+    },
+    "error_offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Verbindung zum Server. Prüfe das Internet und versuche es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No connection to the server. Check your internet and try again."
+          }
+        }
+      }
+    },
+    "error_rate_limited": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu viele Anfragen. Versuche es in ein paar Minuten noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many requests. Try again in a few minutes."
+          }
+        }
+      }
+    },
+    "error_server": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server meldet Fehler %@. Versuche es später noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server reported error %@. Try again later."
+          }
+        }
+      }
+    },
+    "expected_group": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block mit { }"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a block with { }"
+          }
+        }
+      }
+    },
+    "expected_number": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahl"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a number"
+          }
+        }
+      }
+    },
+    "expected_text": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "text"
+          }
+        }
+      }
+    },
+    "expected_wholeNumber": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ganze Zahl"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a whole number"
+          }
+        }
+      }
+    },
+    "expected_yesNo": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "true oder false"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "true or false"
+          }
+        }
+      }
+    },
+    "field_altitude": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALT"
+          }
+        }
+      }
+    },
+    "field_crossTrack": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "XTK"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "XTK"
+          }
+        }
+      }
+    },
+    "field_desiredTrack": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DTK"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DTK"
+          }
+        }
+      }
+    },
+    "field_destinationBearing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BRG DEST"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BRG DEST"
+          }
+        }
+      }
+    },
+    "field_destinationDistance": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DIST DEST"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DIST DEST"
+          }
+        }
+      }
+    },
+    "field_destinationEta": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETA DEST"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETA DEST"
+          }
+        }
+      }
+    },
+    "field_destinationEtaLocal": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETA LT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETA LT"
+          }
+        }
+      }
+    },
+    "field_destinationEte": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETE DEST"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETE DEST"
+          }
+        }
+      }
+    },
+    "field_destinationIdent": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEST"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEST"
+          }
+        }
+      }
+    },
+    "field_endurance": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENDUR"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENDUR"
+          }
+        }
+      }
+    },
+    "field_flightTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FLT TIME"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FLT TIME"
+          }
+        }
+      }
+    },
+    "field_fuelAtDestination": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FUEL DEST"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FUEL DEST"
+          }
+        }
+      }
+    },
+    "field_fuelRemaining": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FUEL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FUEL"
+          }
+        }
+      }
+    },
+    "field_gpsAccuracy": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS ACC"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS ACC"
+          }
+        }
+      }
+    },
+    "field_groundSpeed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GS"
+          }
+        }
+      }
+    },
+    "field_heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDG"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDG"
+          }
+        }
+      }
+    },
+    "field_heightAboveGround": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AGL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AGL"
+          }
+        }
+      }
+    },
+    "field_nextBearing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BRG NEXT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BRG NEXT"
+          }
+        }
+      }
+    },
+    "field_nextDistance": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DIST NEXT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DIST NEXT"
+          }
+        }
+      }
+    },
+    "field_nextEta": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETA NEXT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETA NEXT"
+          }
+        }
+      }
+    },
+    "field_nextEte": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETE NEXT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ETE NEXT"
+          }
+        }
+      }
+    },
+    "field_nextIdent": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NEXT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NEXT"
+          }
+        }
+      }
+    },
+    "field_timeLocal": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LT"
+          }
+        }
+      }
+    },
+    "field_timeUtc": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UTC"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UTC"
+          }
+        }
+      }
+    },
+    "field_track": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRK"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRK"
+          }
+        }
+      }
+    },
+    "field_verticalSpeed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS"
+          }
+        }
+      }
+    },
+    "fieldgroup_destination": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destination"
+          }
+        }
+      }
+    },
+    "fieldgroup_fuel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel (berechnet)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel (calculated)"
+          }
+        }
+      }
+    },
+    "fieldgroup_motion": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewegung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motion"
+          }
+        }
+      }
+    },
+    "fieldgroup_next": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächster Wegpunkt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next waypoint"
+          }
+        }
+      }
+    },
+    "fieldgroup_time": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        }
+      }
+    },
+    "fieldinfo_altitude": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS-Höhe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS altitude"
+          }
+        }
+      }
+    },
+    "fieldinfo_crossTrack": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seitliche Ablage"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cross-track error"
+          }
+        }
+      }
+    },
+    "fieldinfo_desiredTrack": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sollkurs"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desired track"
+          }
+        }
+      }
+    },
+    "fieldinfo_destinationBearing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peilung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bearing"
+          }
+        }
+      }
+    },
+    "fieldinfo_destinationDistance": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distanz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance"
+          }
+        }
+      }
+    },
+    "fieldinfo_destinationEta": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ankunft in UTC"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrival in UTC"
+          }
+        }
+      }
+    },
+    "fieldinfo_destinationEtaLocal": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ankunft in Ortszeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrival in local time"
+          }
+        }
+      }
+    },
+    "fieldinfo_destinationEte": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flugzeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time en route"
+          }
+        }
+      }
+    },
+    "fieldinfo_destinationIdent": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "fieldinfo_endurance": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endurance"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endurance"
+          }
+        }
+      }
+    },
+    "fieldinfo_flightTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit seit dem Abheben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time since takeoff"
+          }
+        }
+      }
+    },
+    "fieldinfo_fuelAtDestination": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restfuel am Ziel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel at destination"
+          }
+        }
+      }
+    },
+    "fieldinfo_fuelRemaining": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restfuel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel remaining"
+          }
+        }
+      }
+    },
+    "fieldinfo_gpsAccuracy": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS-Genauigkeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS accuracy"
+          }
+        }
+      }
+    },
+    "fieldinfo_groundSpeed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschwindigkeit über Grund"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ground speed"
+          }
+        }
+      }
+    },
+    "fieldinfo_heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heading vom Kompass"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heading from the compass"
+          }
+        }
+      }
+    },
+    "fieldinfo_heightAboveGround": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höhe über Grund"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Height above ground"
+          }
+        }
+      }
+    },
+    "fieldinfo_nextBearing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peilung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bearing"
+          }
+        }
+      }
+    },
+    "fieldinfo_nextDistance": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distanz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance"
+          }
+        }
+      }
+    },
+    "fieldinfo_nextEta": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ankunft in UTC"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrival in UTC"
+          }
+        }
+      }
+    },
+    "fieldinfo_nextEte": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flugzeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time en route"
+          }
+        }
+      }
+    },
+    "fieldinfo_nextIdent": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "fieldinfo_timeLocal": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ortszeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local time"
+          }
+        }
+      }
+    },
+    "fieldinfo_timeUtc": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uhrzeit UTC"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UTC time"
+          }
+        }
+      }
+    },
+    "fieldinfo_track": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track über Grund"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ground track"
+          }
+        }
+      }
+    },
+    "fieldinfo_verticalSpeed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steig- oder Sinkrate"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertical speed"
+          }
+        }
+      }
+    },
+    "format_airway": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Airway"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With an airway"
+          }
+        }
+      }
+    },
+    "format_comma": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Komma und klein geschrieben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commas and lowercase"
+          }
+        }
+      }
+    },
+    "format_dct": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit DCT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With DCT"
+          }
+        }
+      }
+    },
+    "format_decimal": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koordinaten dezimal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decimal coordinates"
+          }
+        }
+      }
+    },
+    "format_icao": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koordinaten nach ICAO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ICAO coordinates"
+          }
+        }
+      }
+    },
+    "format_level": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Speed und Flughöhe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With speed and altitude"
+          }
+        }
+      }
+    },
+    "format_radial": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radial und Distanz (090°, 25 NM)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radial and distance (090°, 25 NM)"
+          }
+        }
+      }
+    },
+    "format_round": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rundflug"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round trip"
+          }
+        }
+      }
+    },
+    "format_runway": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Piste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With runways"
+          }
+        }
+      }
+    },
+    "format_waypoints": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Wegpunkte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waypoints only"
+          }
+        }
+      }
+    },
+    "fuel_block": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getankt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel on board"
+          }
+        }
+      }
+    },
+    "fuel_breakdown": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedarf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Required"
+          }
+        }
+      }
+    },
+    "fuel_endurance": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endurance"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endurance"
+          }
+        }
+      }
+    },
+    "fuel_enter_block": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trage ein, wie viel Fuel an Bord ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter how much fuel is on board."
+          }
+        }
+      }
+    },
+    "fuel_fill": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volltanken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill tanks"
           }
         }
       }
@@ -1475,143 +3277,58 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fuel at landing"
+            "value": "Fuel remaining at landing"
           }
         }
       }
     },
-    "fuel_landing_point %@": {
+    "fuel_ok": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Landung %@ L"
+            "value": "%@ über der Reserve"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Landing %@ L"
+            "value": "%@ above reserve"
           }
         }
       }
     },
-    "fuel_left": {
+    "fuel_over_capacity": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restfuel"
+            "value": "Mehr als die Tanks fassen (%@ nutzbar)"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fuel left"
+            "value": "More than the tanks hold (%@ usable)"
           }
         }
       }
     },
-    "fuel_low_detail %@ %@": {
+    "fuel_profile": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du würdest %1$@ L unter der Reserve landen. Der Flug braucht mindestens %2$@ L."
+            "value": "Restfuel über der Zeit"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You would land %1$@ L below the reserve. This flight needs at least %2$@ L."
-          }
-        }
-      }
-    },
-    "fuel_low_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zu wenig Fuel"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not enough fuel"
-          }
-        }
-      }
-    },
-    "fuel_ok_detail %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Du landest mit %@ L über der Reserve."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You land with %@ L above the reserve."
-          }
-        }
-      }
-    },
-    "fuel_ok_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuel reicht"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuel is sufficient"
-          }
-        }
-      }
-    },
-    "fuel_over_time": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuel im Flugverlauf"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuel during the flight"
-          }
-        }
-      }
-    },
-    "fuel_phases": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flugphasen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flight phases"
+            "value": "Fuel remaining over time"
           }
         }
       }
@@ -1650,87 +3367,19 @@
         }
       }
     },
-    "fuel_reserve_line %@": {
+    "fuel_short": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reserve %@ L"
+            "value": "Es fehlen %@ bis zur Reserve"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reserve %@ L"
-          }
-        }
-      }
-    },
-    "fuel_reserve_min %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reserve (%@ min)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reserve (%@ min)"
-          }
-        }
-      }
-    },
-    "fuel_taxi": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taxi"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taxi"
-          }
-        }
-      }
-    },
-    "fuel_time": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeit"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Time"
-          }
-        }
-      }
-    },
-    "fuel_usable %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nutzbar: %@ L"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usable: %@ L"
+            "value": "%@ short of the reserve"
           }
         }
       }
@@ -1752,87 +3401,274 @@
         }
       }
     },
-    "log_altitude": {
+    "import_failed": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "GPS-Höhe und Gelände"
+            "value": "Die Datei wurde nicht importiert"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "GPS altitude and terrain"
+            "value": "The file was not imported"
           }
         }
       }
     },
-    "log_date": {
+    "import_help": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Datum"
+            "value": "Korrigiere diese Stellen in der Datei und importiere sie noch einmal."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Date"
+            "value": "Fix these places in the file, then import it again."
           }
         }
       }
     },
-    "log_landed": {
+    "import_missing": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gelandet"
+            "value": "%@ fehlt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Landed"
+            "value": "%@ is missing."
           }
         }
       }
     },
-    "log_landing": {
+    "import_options": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Landung"
+            "value": "%1$@: erlaubt sind %2$@."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Landing"
+            "value": "%1$@: allowed values are %2$@."
           }
         }
       }
     },
-    "log_max_alt": {
+    "import_range": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Größte Höhe"
+            "value": "%1$@ muss zwischen %2$@ und %3$@ liegen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Highest altitude"
+            "value": "%1$@ must be between %2$@ and %3$@."
+          }
+        }
+      }
+    },
+    "import_type": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ erwartet, gefunden „%3$@“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: expected %2$@, found “%3$@”."
+          }
+        }
+      }
+    },
+    "import_unreadable": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei enthält kein gültiges JSON."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file does not contain valid JSON."
+          }
+        }
+      }
+    },
+    "import_version": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "schema_version %1$@ wird nicht unterstützt. Erwartet wird %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "schema_version %1$@ is not supported. Expected %2$@."
+          }
+        }
+      }
+    },
+    "layer_airspaces": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lufträume"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Airspaces"
+          }
+        }
+      }
+    },
+    "layer_navaids": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funkfeuer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navaids"
+          }
+        }
+      }
+    },
+    "layer_needs_download": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lufträume, Meldepunkte und Hindernisse erscheinen, sobald du unter „Mehr“ ein Land geladen hast."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Airspaces, reporting points and obstacles appear once you have downloaded a country under More."
+          }
+        }
+      }
+    },
+    "layer_obstacles": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindernisse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obstacles"
+          }
+        }
+      }
+    },
+    "layer_points": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meldepunkte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reporting points"
+          }
+        }
+      }
+    },
+    "layer_relief": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelände"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terrain"
+          }
+        }
+      }
+    },
+    "log_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Track Logs"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No track logs yet"
+          }
+        }
+      }
+    },
+    "log_empty_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufzeichnung startet beim Abheben von selbst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording starts on its own at takeoff."
           }
         }
       }
@@ -1871,104 +3707,53 @@
         }
       }
     },
-    "log_takeoff": {
+    "log_position": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start"
+            "value": "Zeitpunkt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Takeoff"
+            "value": "Time"
           }
         }
       }
     },
-    "log_time": {
+    "log_recording": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flugzeit"
+            "value": "Aufzeichnung läuft"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flight time"
+            "value": "Recording"
           }
         }
       }
     },
-    "log_title": {
+    "log_stop": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aufgezeichneter Flug"
+            "value": "Beenden"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recorded flight"
-          }
-        }
-      }
-    },
-    "map_add": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einfügen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add"
-          }
-        }
-      }
-    },
-    "map_atis": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ATIS"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ATIS"
-          }
-        }
-      }
-    },
-    "map_block": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Block Fuel"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Block fuel"
+            "value": "Stop"
           }
         }
       }
@@ -1979,47 +3764,64 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf Flugzeug zentrieren"
+            "value": "Auf Position zentrieren"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Center on aircraft"
+            "value": "Center on position"
           }
         }
       }
     },
-    "map_elevation": {
+    "map_choose_field": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Höhe"
+            "value": "Datenfeld wählen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elevation"
+            "value": "Choose data field"
           }
         }
       }
     },
-    "map_gps_alt": {
+    "map_field_hint": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "GPS ALT"
+            "value": "Tippen, um das Feld zu ändern"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "GPS ALT"
+            "value": "Tap to change this field"
+          }
+        }
+      }
+    },
+    "map_ground": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geländehöhe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ground elevation"
           }
         }
       }
@@ -2030,30 +3832,30 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lufträume"
+            "value": "Ebenen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Airspaces"
+            "value": "Layers"
           }
         }
       }
     },
-    "map_next": {
+    "map_nearby": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nächster"
+            "value": "In der Nähe"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Next"
+            "value": "Nearby"
           }
         }
       }
@@ -2064,7 +3866,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "North-up"
+            "value": "Norden oben"
           }
         },
         "en": {
@@ -2075,53 +3877,104 @@
         }
       }
     },
-    "map_radio": {
+    "map_orientation": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Radio"
+            "value": "Ausrichtung"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Radio"
+            "value": "Orientation"
           }
         }
       }
     },
-    "map_runway": {
+    "map_point": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Piste"
+            "value": "Punkt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Runway"
+            "value": "Point"
           }
         }
       }
     },
-    "map_tower": {
+    "map_reset_fields": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turm"
+            "value": "Zurücksetzen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tower"
+            "value": "Reset"
+          }
+        }
+      }
+    },
+    "map_search": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
+          }
+        }
+      }
+    },
+    "map_selection": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auswahl"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selection"
+          }
+        }
+      }
+    },
+    "map_this_point": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Punkt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This point"
           }
         }
       }
@@ -2132,7 +3985,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Track-up"
+            "value": "Track oben"
           }
         },
         "en": {
@@ -2143,41 +3996,7 @@
         }
       }
     },
-    "map_zoom_in": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vergrößern"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoom in"
-          }
-        }
-      }
-    },
-    "map_zoom_out": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verkleinern"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoom out"
-          }
-        }
-      }
-    },
-    "nav_aircraft": {
+    "more_aircraft": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2194,92 +4013,41 @@
         }
       }
     },
-    "nav_fuel": {
+    "more_downloads": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeit & Fuel"
+            "value": "Downloads"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Time & fuel"
+            "value": "Downloads"
           }
         }
       }
     },
-    "nav_log": {
+    "more_logs": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Track Log"
+            "value": "Track Logs"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Track log"
+            "value": "Track logs"
           }
         }
       }
     },
-    "nav_map": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Karte"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Map"
-          }
-        }
-      }
-    },
-    "nav_more": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mehr"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "More"
-          }
-        }
-      }
-    },
-    "nav_plan": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flugplan"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flight plan"
-          }
-        }
-      }
-    },
-    "nav_settings": {
+    "more_settings": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2296,47 +4064,523 @@
         }
       }
     },
-    "nav_vision": {
+    "more_sources": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "3D-Sicht"
+            "value": "Datenquellen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "3D view"
+            "value": "Data sources"
           }
         }
       }
     },
-    "nav_weather": {
+    "notam_aerodromeClosed": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wetter"
+            "value": "Flugplatz geschlossen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weather"
+            "value": "Aerodrome closed"
           }
         }
       }
     },
-    "plan_add": {
+    "notam_airspace": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wegpunkt"
+            "value": "Luftraum"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Airspace"
+          }
+        }
+      }
+    },
+    "notam_count": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ für den Flugzeitraum"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ for the flight period"
+          }
+        }
+      }
+    },
+    "notam_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOTAMs nicht aktualisiert: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOTAMs not updated: %@"
+          }
+        }
+      }
+    },
+    "notam_fuel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel"
+          }
+        }
+      }
+    },
+    "notam_hours": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betriebszeiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operating hours"
+          }
+        }
+      }
+    },
+    "notam_lighting": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befeuerung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lighting"
+          }
+        }
+      }
+    },
+    "notam_navigation": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigation"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigation"
+          }
+        }
+      }
+    },
+    "notam_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine NOTAMs für den Flugzeitraum"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No NOTAMs for the flight period"
+          }
+        }
+      }
+    },
+    "notam_not_loaded": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht geladen. Zum Aktualisieren nach unten ziehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not loaded yet. Pull down to refresh."
+          }
+        }
+      }
+    },
+    "notam_obstacle": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindernis"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obstacle"
+          }
+        }
+      }
+    },
+    "notam_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonstiges"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    },
+    "notam_runway": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runway"
+          }
+        }
+      }
+    },
+    "notam_runwayClosed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piste geschlossen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runway closed"
+          }
+        }
+      }
+    },
+    "notam_services": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dienste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Services"
+          }
+        }
+      }
+    },
+    "notam_setup": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOTAMs einrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up NOTAMs"
+          }
+        }
+      }
+    },
+    "notam_taxiway": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rollwege"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taxiways"
+          }
+        }
+      }
+    },
+    "notice_closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschlossen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closed"
+          }
+        }
+      }
+    },
+    "notice_grade": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Fuel-Sorte ist nicht gemeldet. Verfügbar: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your fuel grade is not listed. Available: %@"
+          }
+        }
+      }
+    },
+    "notice_no_fuel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Fuel gemeldet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No fuel listed"
+          }
+        }
+      }
+    },
+    "notice_ppr": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PPR: Erlaubnis vorher einholen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PPR: prior permission required"
+          }
+        }
+      }
+    },
+    "notice_private": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privatplatz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private airfield"
+          }
+        }
+      }
+    },
+    "notice_runway_closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piste %@ geschlossen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runway %@ closed"
+          }
+        }
+      }
+    },
+    "notice_skydiving": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fallschirmsprung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skydiving"
+          }
+        }
+      }
+    },
+    "notice_winch": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Windenstart"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winch launch only"
+          }
+        }
+      }
+    },
+    "phase_climb": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Climb"
+          }
+        }
+      }
+    },
+    "phase_cruise": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reise"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruise"
+          }
+        }
+      }
+    },
+    "phase_descent": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descent"
+          }
+        }
+      }
+    },
+    "phase_taxi": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taxi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taxi"
+          }
+        }
+      }
+    },
+    "plan_add_waypoint": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wegpunkt hinzufügen"
           }
         },
         "en": {
@@ -2370,234 +4614,319 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flughöhe"
+            "value": "Reiseflughöhe"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Altitude"
+            "value": "Cruise altitude"
           }
         }
       }
     },
-    "plan_assumptions": {
+    "plan_apply": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Berechnet mit"
+            "value": "Route übernehmen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calculated with"
+            "value": "Use route"
           }
         }
       }
     },
-    "plan_direct": {
+    "plan_clear": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Direct-To"
+            "value": "Route leeren"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Direct-To"
+            "value": "Clear route"
           }
         }
       }
     },
-    "plan_distance": {
+    "plan_departure": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Distanz"
+            "value": "Abflugzeit (lokal)"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Distance"
+            "value": "Departure (local)"
           }
         }
       }
     },
-    "plan_empty_text": {
+    "plan_departure_utc": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Such den Startplatz oder tippe ihn auf der Karte an. Danach fügst du Wegpunkte und das Ziel hinzu."
+            "value": "Abflugzeit (UTC)"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search for the departure airport, or tap it on the map. Then add waypoints and the destination."
+            "value": "Departure (UTC)"
           }
         }
       }
     },
-    "plan_empty_title": {
+    "plan_empty": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plan beginnen"
+            "value": "Noch keine Legs"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start your plan"
+            "value": "No legs yet"
           }
         }
       }
     },
-    "plan_eta_local": {
+    "plan_empty_detail": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ETA lokal"
+            "value": "Gib unter „Route“ mindestens Abflug und Ankunft ein und wähle ein Flugzeug."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ETA local"
+            "value": "Enter at least departure and arrival under Route and choose an aircraft."
           }
         }
       }
     },
-    "plan_fuel": {
+    "plan_flight": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fuel"
+            "value": "Flug"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fuel"
+            "value": "Flight"
           }
         }
       }
     },
-    "plan_legs": {
+    "plan_formats": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legs"
+            "value": "Schreibweisen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legs"
+            "value": "Route formats"
           }
         }
       }
     },
-    "plan_load": {
+    "plan_from": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Laden"
+            "value": "Abflug"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Load"
+            "value": "Departure"
           }
         }
       }
     },
-    "plan_none": {
+    "plan_missing_data": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch kein Flugplan"
+            "value": "Genaue Daten laden: %@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No flight plan yet"
+            "value": "Download detailed data: %@"
           }
         }
       }
     },
-    "plan_pick_map": {
+    "plan_no_aircraft": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf der Karte wählen"
+            "value": "Keins"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick on the map"
+            "value": "None"
           }
         }
       }
     },
-    "plan_results": {
+    "plan_none_saved": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treffer, Distanz ab Heimatplatz"
+            "value": "Noch keine gespeichert"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Results, distance from home base"
+            "value": "None saved yet"
           }
         }
       }
     },
-    "plan_save": {
+    "plan_reverse": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Speichern"
+            "value": "Route umkehren"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save"
+            "value": "Reverse route"
+          }
+        }
+      }
+    },
+    "plan_route_prompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EDDL DKB MUN LTAI"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EDDL DKB MUN LTAI"
+          }
+        }
+      }
+    },
+    "plan_route_text": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route eingeben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter route"
+          }
+        }
+      }
+    },
+    "plan_save_current": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuellen Plan sichern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save current plan"
+          }
+        }
+      }
+    },
+    "plan_saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeicherte Flugpläne"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved flight plans"
+          }
+        }
+      }
+    },
+    "plan_tas": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TAS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TAS"
           }
         }
       }
@@ -2608,353 +4937,659 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nach"
+            "value": "Ankunft"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To"
+            "value": "Arrival"
           }
         }
       }
     },
-    "plan_total": {
+    "plan_waypoints": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gesamter Flug"
+            "value": "Wegpunkte"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Whole flight"
+            "value": "Waypoints"
           }
         }
       }
     },
-    "plan_units": {
+    "plan_wind_from": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "DIS in NM, GS in kt, Fuel in L. TC rechtweisend, MC missweisend, HDG mit Windkorrektur."
+            "value": "Wind aus"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "DIS in NM, GS in kt, fuel in L. TC true, MC magnetic, HDG with wind correction."
+            "value": "Wind from"
           }
         }
       }
     },
-    "plan_variation": {
+    "plan_wind_speed": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Missweisung"
+            "value": "Windstärke"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Variation"
+            "value": "Wind speed"
           }
         }
       }
     },
-    "plan_wind": {
+    "planpage_fuel": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wind"
+            "value": "Fuel"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wind"
+            "value": "Fuel"
           }
         }
       }
     },
-    "set_airports": {
+    "planpage_legs": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flugplätze"
+            "value": "Legs"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Airports"
+            "value": "Legs"
           }
         }
       }
     },
-    "set_airports_airspaces": {
+    "planpage_route": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flugplätze und Lufträume"
+            "value": "Route"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Airports and airspaces"
+            "value": "Route"
           }
         }
       }
     },
-    "set_airspaces": {
+    "problem_aircraft": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lufträume"
+            "value": "Für die Berechnung fehlt ein Flugzeug. Jetzt anlegen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Airspaces"
+            "value": "An aircraft is needed for the calculation. Add one now."
           }
         }
       }
     },
-    "set_basemap": {
+    "problem_ceiling": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Basiskarte"
+            "value": "Die Reiseflughöhe liegt über der Dienstgipfelhöhe."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Base map"
+            "value": "Cruise altitude is above the service ceiling."
           }
         }
       }
     },
-    "set_download": {
+    "problem_waypoints": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daten aktualisieren"
+            "value": "Gib mindestens zwei Wegpunkte ein."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Update data"
+            "value": "Enter at least two waypoints."
           }
         }
       }
     },
-    "set_elevation": {
+    "problem_wind": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Höhendaten"
+            "value": "Der Wind ist zu stark für den Kurs nach %@."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elevation data"
+            "value": "The wind is too strong for the course to %@."
           }
         }
       }
     },
-    "set_key_placeholder": {
+    "routenote_airwayAsDirect": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "API-Key eingeben"
+            "value": "%@ ist ein Airway. Das Leg wird direkt geflogen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter API key"
+            "value": "%@ is an airway. The leg is flown direct."
           }
         }
       }
     },
-    "set_key_test": {
+    "routenote_invalidRadial": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Key prüfen"
+            "value": "%@: Radial muss zwischen 000 und 360 liegen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check key"
+            "value": "%@: the radial must be between 000 and 360."
           }
         }
       }
     },
-    "set_navaids": {
+    "routenote_procedureSkipped": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navaids"
+            "value": "%@ ist ein Verfahren und wird übersprungen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navaids"
+            "value": "%@ is a procedure and is skipped."
           }
         }
       }
     },
-    "set_offline": {
+    "routenote_unknown": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Offline-Daten"
+            "value": "%@ nicht gefunden. Der Punkt fehlt in der Route."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Offline data"
+            "value": "%@ was not found. The point is missing from the route."
           }
         }
       }
     },
-    "set_openaip": {
+    "search_hint": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "openAIP-Zugang"
+            "value": "Wegpunkt suchen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "openAIP access"
+            "value": "Find a waypoint"
           }
         }
       }
     },
-    "set_openaip_text": {
+    "search_hint_detail": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flugplätze, Lufträume und Navaids kommen von openAIP. Den Key erstellst du kostenlos in deinem openAIP-Konto."
+            "value": "Kennung oder Name eines Flugplatzes, Funkfeuers oder Meldepunkts."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Airports, airspaces and navaids come from openAIP. Create a free key in your openAIP account."
+            "value": "Ident or name of an airport, navaid or reporting point."
           }
         }
       }
     },
-    "set_recording": {
+    "search_prompt": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Track automatisch aufzeichnen"
+            "value": "Kennung oder Name"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Record track automatically"
+            "value": "Ident or name"
           }
         }
       }
     },
-    "set_sources": {
+    "set_autorouter_help": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Datenquellen"
+            "value": "Der API-Zugang muss bei autorouter einmal per Support-Ticket freigeschaltet werden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Data sources"
+            "value": "API access must be enabled once by autorouter through a support ticket."
           }
         }
       }
     },
-    "set_terrain_warnings": {
+    "set_autorouter_link": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geländewarnungen"
+            "value": "autorouter öffnen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terrain warnings"
+            "value": "Open autorouter"
           }
         }
       }
     },
-    "set_track_up": {
+    "set_autorouter_password": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit Track-up starten"
+            "value": "Passwort"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start with track up"
+            "value": "Password"
+          }
+        }
+      }
+    },
+    "set_autorouter_user": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-Mail"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email"
+          }
+        }
+      }
+    },
+    "set_map": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map"
+          }
+        }
+      }
+    },
+    "set_offline_only": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur geladene Karten verwenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use downloaded maps only"
+          }
+        }
+      }
+    },
+    "set_openaip_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liefert Flugplätze, Lufträume, Funkfeuer und Hindernisse. Der Schlüssel bleibt im Schlüsselbund dieses Geräts."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provides airports, airspaces, navaids and obstacles. The key stays in this device's keychain."
+          }
+        }
+      }
+    },
+    "set_openaip_key": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-Schlüssel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API key"
+          }
+        }
+      }
+    },
+    "set_openaip_link": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kostenlosen Schlüssel holen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a free key"
+          }
+        }
+      }
+    },
+    "set_version": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        }
+      }
+    },
+    "sim_speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed"
+          }
+        }
+      }
+    },
+    "sim_start": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route simulieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulate route"
+          }
+        }
+      }
+    },
+    "sim_stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulation beenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop simulation"
+          }
+        }
+      }
+    },
+    "surface_asphalt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asphalt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asphalt"
+          }
+        }
+      }
+    },
+    "surface_concrete": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beton"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concrete"
+          }
+        }
+      }
+    },
+    "surface_earth": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erde"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earth"
+          }
+        }
+      }
+    },
+    "surface_grass": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gras"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grass"
+          }
+        }
+      }
+    },
+    "surface_gravel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gravel"
+          }
+        }
+      }
+    },
+    "surface_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anderer Belag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other surface"
+          }
+        }
+      }
+    },
+    "surface_sand": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sand"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sand"
+          }
+        }
+      }
+    },
+    "surface_water": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasser"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water"
           }
         }
       }
@@ -2965,30 +5600,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fluglage"
+            "value": "Fluglage und GPS passen nicht zusammen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attitude"
-          }
-        }
-      }
-    },
-    "svt_gps": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GPS-Genauigkeit"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GPS accuracy"
+            "value": "Attitude and GPS disagree."
           }
         }
       }
@@ -3010,427 +5628,325 @@
         }
       }
     },
-    "svt_invalid_action": {
+    "svt_legend_amber": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Ansicht kommt zurück, sobald beides wieder stimmt."
+            "value": "Weniger als 1000 ft darunter"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The view returns once both are reliable again."
+            "value": "Less than 1000 ft below"
           }
         }
       }
     },
-    "svt_invalid_reason": {
+    "svt_legend_red": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "GPS zu ungenau und Fluglage unsicher"
+            "value": "Gelände auf Flughöhe"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "GPS too inaccurate and attitude unreliable"
+            "value": "Terrain at your altitude"
           }
         }
       }
     },
-    "svt_legend_caution": {
+    "svt_level": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weniger als 1.000 ft darunter"
+            "value": "Als waagerecht setzen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Less than 1,000 ft below"
+            "value": "Set level"
           }
         }
       }
     },
-    "svt_legend_warning": {
+    "svt_level_help": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weniger als 100 ft darunter oder höher"
+            "value": "Befestige das Gerät und tippe im Geradeausflug oder am Boden auf „Als waagerecht setzen“."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Less than 100 ft below or above"
+            "value": "Mount the device, then tap Set level in straight and level flight or on the ground."
           }
         }
       }
     },
-    "svt_preview_invalid": {
+    "svt_no_position": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo: ungültig zeigen"
+            "value": "Keine aktuelle GPS-Position."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo: show invalid"
+            "value": "No current GPS position."
           }
         }
       }
     },
-    "svt_preview_valid": {
+    "svt_not_level": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo: gültig zeigen"
+            "value": "Die Fluglage ist noch nicht eingestellt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo: show valid"
+            "value": "Attitude is not set yet."
           }
         }
       }
     },
-    "svt_stable": {
+    "svt_poor_position": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stabil"
+            "value": "Das GPS ist zu ungenau."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stable"
+            "value": "GPS accuracy is too low."
           }
         }
       }
     },
-    "svt_terrain_ahead": {
+    "tab_briefing": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "GELÄNDE VORAUS"
+            "value": "Briefing"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "TERRAIN AHEAD"
+            "value": "Briefing"
           }
         }
       }
     },
-    "svt_unsure": {
+    "tab_map": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unsicher"
+            "value": "Karte"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unreliable"
+            "value": "Map"
           }
         }
       }
     },
-    "unit_c": {
+    "tab_more": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "°C"
+            "value": "Mehr"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "°C"
+            "value": "More"
           }
         }
       }
     },
-    "unit_fpm": {
+    "tab_plan": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ft/min"
+            "value": "Flugplan"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ft/min"
+            "value": "Flight plan"
           }
         }
       }
     },
-    "unit_ft": {
+    "tab_vision": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ft"
+            "value": "3D-Sicht"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ft"
+            "value": "3D view"
           }
         }
       }
     },
-    "unit_hpa": {
+    "wx_calm": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "hPa"
+            "value": "Windstill"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "hPa"
+            "value": "Calm"
           }
         }
       }
     },
-    "unit_km": {
+    "wx_clouds": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "km"
+            "value": "Wolken"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "km"
+            "value": "Clouds"
           }
         }
       }
     },
-    "unit_kt": {
+    "wx_failed": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "kt"
+            "value": "Wetter nicht aktualisiert: %@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "kt"
+            "value": "Weather not updated: %@"
           }
         }
       }
     },
-    "unit_l": {
+    "wx_nearest": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "L"
+            "value": "Nächste Station: %@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "L"
+            "value": "Nearest station: %@"
           }
         }
       }
     },
-    "unit_lh": {
+    "wx_no_taf": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "L/h"
+            "value": "Kein TAF verfügbar"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "L/h"
+            "value": "No TAF available"
           }
         }
       }
     },
-    "unit_m": {
+    "wx_none": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "m"
+            "value": "Kein METAR verfügbar"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "m"
+            "value": "No METAR available"
           }
         }
       }
     },
-    "unit_mb": {
+    "wx_qnh": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "MB"
+            "value": "QNH"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MB"
-          }
-        }
-      }
-    },
-    "unit_mhz": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MHz"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MHz"
-          }
-        }
-      }
-    },
-    "unit_min": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "min"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "min"
-          }
-        }
-      }
-    },
-    "unit_nm": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NM"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NM"
-          }
-        }
-      }
-    },
-    "wx_age %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ h alt"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ h old"
-          }
-        }
-      }
-    },
-    "wx_ceiling": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hauptwolken"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ceiling"
-          }
-        }
-      }
-    },
-    "wx_refresh": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktualisieren"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Refresh"
+            "value": "QNH"
           }
         }
       }
@@ -3441,30 +5957,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temp. / Taupunkt"
+            "value": "Temperatur / Taupunkt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temp / dew point"
-          }
-        }
-      }
-    },
-    "wx_updated %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abgerufen um %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checked at %@"
+            "value": "Temperature / dew point"
           }
         }
       }

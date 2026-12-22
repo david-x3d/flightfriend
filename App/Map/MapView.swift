@@ -1,0 +1,233 @@
+import FlightCore
+import MapLibre
+import SwiftUI
+
+/// What the pilot touched on the map.
+struct MapSelection: Identifiable {
+    let id = UUID()
+    let coordinate: Coordinate
+    var waypoints: [Waypoint]
+    var airspaces: [Airspace]
+}
+
+/// Moving map. All layers live in style.json; this view only feeds the sources.
+struct MapView: UIViewRepresentable {
+    @Environment(AppModel.self) private var model
+    @Binding var isFollowing: Bool
+    var onSelect: (MapSelection) -> Void
+    /// Space covered by controls, so the aircraft stays in the visible part.
+    var insets: UIEdgeInsets
+    var recordedTrack: [Fix]?
+    var recordedPosition: Fix?
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> MLNMapView {
+        let map = MLNMapView(frame: UIScreen.main.bounds, styleURL: MapStyle.write(template: model.downloads.pinnedTiles))
+        map.delegate = context.coordinator
+        map.backgroundColor = UIColor(Color(hex: 0x0A1A26))
+        map.logoView.isHidden = true
+        map.compassView.isHidden = true
+        map.attributionButtonPosition = .bottomLeft
+        map.allowsTilting = false
+        map.maximumZoomLevel = 16
+        map.isAccessibilityElement = true
+        map.accessibilityIdentifier = "map"
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped))
+        for case let other as UITapGestureRecognizer in map.gestureRecognizers ?? [] where other.numberOfTapsRequired == 2 { tap.require(toFail: other) }
+        map.addGestureRecognizer(tap)
+        context.coordinator.map = map
+        context.coordinator.startCamera()
+        context.coordinator.loadTiles()
+        return map
+    }
+
+    func updateUIView(_ map: MLNMapView, context: Context) {
+        context.coordinator.parent = self
+        // Reading these here makes SwiftUI call this method when they change.
+        _ = (model.fix, model.plan, model.navigator, model.options, model.mapDataVersion, model.positionState)
+        context.coordinator.update()
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, @preconcurrency MLNMapViewDelegate {
+        var parent: MapView
+        weak var map: MLNMapView?
+        private var style: MLNStyle?
+        private var template: String?
+        private var drawnVersion = -1
+        private var drawnRoute: [AnyHashable] = []
+        private var drawnOptions: MapOptions?
+        private var drawnTrack = -1
+        private var wasFollowing = true
+        private var model: AppModel { parent.model }
+
+        init(_ parent: MapView) { self.parent = parent }
+
+        func startCamera() {
+            guard let map else { return }
+            if let track = parent.recordedTrack, let box = BoundingBox(track.map(\.coordinate)) { show(box) }
+            else if let c = model.fix?.coordinate ?? model.plan.waypoints.first?.coordinate { map.setCenter(c.cl, zoomLevel: 8.5, animated: false) }
+            else { map.setCenter(CLLocationCoordinate2D(latitude: 48, longitude: 10), zoomLevel: 4, animated: false) }
+        }
+
+        /// Looks up the current tile build and reloads the style only when it differs.
+        func loadTiles() {
+            template = model.downloads.pinnedTiles
+            guard !model.options.offlineOnly else { return }
+            Task {
+                guard let fresh = await MapStyle.fetchTemplate(), fresh != template else { return }
+                template = fresh
+                style = nil
+                map?.styleURL = MapStyle.write(template: fresh)
+            }
+        }
+
+        func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
+            for (name, image) in MapIcons.all() { style.setImage(image, forName: name) }
+            self.style = style
+            drawnVersion = -1
+            drawnRoute = []
+            drawnOptions = nil
+            drawnTrack = -1
+            update()
+        }
+
+        func mapView(_ mapView: MLNMapView, regionWillChangeWith reason: MLNCameraChangeReason, animated: Bool) {
+            let gestures: MLNCameraChangeReason = [.gesturePan, .gesturePinch, .gestureRotate, .gestureZoomIn, .gestureZoomOut, .gestureOneFingerZoom]
+            guard !reason.intersection(gestures).isEmpty, parent.isFollowing, !reason.contains(.gesturePinch) else { return }
+            DispatchQueue.main.async { self.parent.isFollowing = false }
+        }
+
+        private func set(_ source: String, _ data: Data) {
+            guard let s = style?.source(withIdentifier: source) as? MLNShapeSource else { return }
+            s.shape = try? MLNShape(data: data, encoding: String.Encoding.utf8.rawValue)
+        }
+
+        func update() {
+            guard style != nil, let map else { return }
+            if parent.recordedTrack != nil {
+                if drawnTrack < 0 { drawnTrack = 0; hideForReplay() }
+            } else {
+                drawData()
+                drawRoute()
+                drawRecording()
+            }
+            drawOwnship()
+            applyOptions()
+            follow(map)
+        }
+
+        private func hideForReplay() {
+            set("track", GeoJSON.collection([GeoJSON.line((parent.recordedTrack ?? []).map(\.coordinate))]))
+        }
+
+        private func drawOwnship() {
+            let fix = parent.recordedTrack == nil ? (model.positionState == .stale ? nil : model.fix) : parent.recordedPosition
+            set("ownship", GeoJSON.collection(fix.map { [GeoJSON.point($0.coordinate, ["track": $0.track ?? 0])] } ?? []))
+        }
+
+        private func drawData() {
+            guard drawnVersion != model.mapDataVersion else { return }
+            drawnVersion = model.mapDataVersion
+            let countries = model.downloads.countries, version = drawnVersion
+            Task {
+                let layers = await Task.detached { () -> [(String, Data)] in
+                    [("world", WorldData.airportFeatures(excluding: Set(countries.filter { !$0.airports.isEmpty }.map(\.country)))),
+                     ("airports", GeoJSON.collection(countries.flatMap(\.airports).map {
+                         GeoJSON.point($0.coordinate, ["label": $0.ident, "icon": MapIcons.icon(for: $0)]) })),
+                     ("airspaces", GeoJSON.collection(countries.flatMap(\.airspaces).filter(\.isShownOnMap).map { a in
+                         GeoJSON.feature("Polygon", a.rings.map { $0.map(GeoJSON.position) },
+                                         ["style": a.style.rawValue, "label": "\(a.typeLabel) \(a.name)  \(a.lower.label)–\(a.upper.label)"]) })),
+                     ("navaids", GeoJSON.collection(countries.flatMap(\.navaids).map { GeoJSON.point($0.coordinate, ["label": $0.ident]) })),
+                     ("points", GeoJSON.collection(countries.flatMap(\.reportingPoints).map { GeoJSON.point($0.coordinate, ["label": $0.name]) })),
+                     ("obstacles", GeoJSON.collection(countries.flatMap(\.obstacles).map {
+                         GeoJSON.point($0.coordinate, ["label": $0.elevationFt.map { e in "" + String(Int(e)) } ?? ""]) }))]
+                }.value
+                guard version == drawnVersion else { return }
+                for (name, data) in layers { set(name, data) }
+            }
+        }
+
+        private func drawRoute() {
+            let points = model.plan.waypoints, n = model.navigator
+            let key: [AnyHashable] = [points, n]
+            guard key != drawnRoute else { return }
+            drawnRoute = key
+            var lines: [[String: Any]] = []
+            for i in points.indices.dropFirst() where i != n.target {
+                lines.append(GeoJSON.line(Geo.path(points[i - 1].coordinate, points[i].coordinate), ["active": false]))
+            }
+            if points.indices.contains(n.target), let start = n.legStart(points) {
+                lines.append(GeoJSON.line(Geo.path(start, points[n.target].coordinate), ["active": true]))
+            }
+            set("route", GeoJSON.collection(lines))
+            set("stops", GeoJSON.collection(points.map { GeoJSON.point($0.coordinate, ["label": $0.ident]) }))
+        }
+
+        private func drawRecording() {
+            let count = model.recording?.points.count ?? 0
+            guard count != drawnTrack else { return }
+            drawnTrack = count
+            set("track", GeoJSON.collection(count > 1 ? [GeoJSON.line(model.recording!.points.map(\.coordinate))] : []))
+        }
+
+        private func applyOptions() {
+            guard drawnOptions != model.options, let style else { return }
+            if let old = drawnOptions, old.offlineOnly != model.options.offlineOnly { loadTiles() }
+            drawnOptions = model.options
+            let o = model.options
+            for (prefix, on) in [("airspace-", o.airspaces), ("navaids", o.navaids), ("points", o.reportingPoints), ("obstacles", o.obstacles), ("relief", o.relief)] {
+                for layer in style.layers where layer.identifier.hasPrefix(prefix) { layer.isVisible = on }
+            }
+        }
+
+        private func follow(_ map: MLNMapView) {
+            guard parent.recordedTrack == nil else { return }
+            defer { wasFollowing = parent.isFollowing }
+            guard parent.isFollowing, let fix = model.fix else {
+                if !model.options.trackUp, map.direction != 0 { map.setDirection(0, animated: true) }
+                return
+            }
+            let direction = model.options.trackUp ? fix.track ?? map.direction : 0
+            // Track-up shows more of what lies ahead.
+            var insets = parent.insets
+            if model.options.trackUp { insets.top += (map.bounds.height - insets.top - insets.bottom) * 0.4 }
+            if map.contentInset != insets { map.setContentInset(insets, animated: false, completionHandler: nil) }
+            let zoom = wasFollowing ? map.zoomLevel : max(map.zoomLevel, 8.5)
+            map.setCenter(fix.coordinate.cl, zoomLevel: zoom, direction: direction, animated: true)
+        }
+
+        func show(_ box: BoundingBox) {
+            let bounds = MLNCoordinateBounds(sw: CLLocationCoordinate2D(latitude: box.south, longitude: box.west),
+                                             ne: CLLocationCoordinate2D(latitude: box.north, longitude: box.east))
+            map?.setVisibleCoordinateBounds(bounds, edgePadding: UIEdgeInsets(top: 50, left: 50, bottom: 50, right: 50), animated: false, completionHandler: nil)
+        }
+
+        /// Searches the data itself, not the drawn symbols, so hidden labels are found too.
+        @objc func tapped(_ gesture: UITapGestureRecognizer) {
+            guard let map, parent.recordedTrack == nil else { return }
+            let p = gesture.location(in: map)
+            let c = Coordinate(map.convert(p, toCoordinateFrom: map)), edge = Coordinate(map.convert(CGPoint(x: p.x + 28, y: p.y), toCoordinateFrom: map))
+            let radius = Geo.distance(c, edge), box = BoundingBox(around: c, radiusNM: radius)
+            var found: [Waypoint] = model.plan.waypoints.filter { box.contains($0.coordinate) }
+            for country in model.downloads.countries {
+                found += country.airports.lazy.filter { box.contains($0.coordinate) }.map(\.waypoint)
+                if model.options.navaids { found += country.navaids.lazy.filter { box.contains($0.coordinate) }.map(\.waypoint) }
+                if model.options.reportingPoints { found += country.reportingPoints.lazy.filter { box.contains($0.coordinate) }.map(\.waypoint) }
+            }
+            found += model.world.waypoints.lazy.filter { box.contains($0.coordinate) }.map { $0 }
+            var unique: [Waypoint] = []
+            for w in found.sorted(by: { Geo.distance($0.coordinate, c) < Geo.distance($1.coordinate, c) }) where unique.count < 8 {
+                if !unique.contains(where: { $0.ident == w.ident && Geo.distance($0.coordinate, w.coordinate) < 3 }) { unique.append(w) }
+            }
+            let airspaces = model.options.airspaces ? model.downloads.countries.flatMap(\.airspaces).filter { $0.isShownOnMap && $0.contains(c) } : []
+            parent.onSelect(MapSelection(coordinate: c, waypoints: unique, airspaces: airspaces.sorted { $0.lowerFt < $1.lowerFt }))
+        }
+    }
+}
+
+extension Coordinate {
+    var cl: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: latitude, longitude: longitude) }
+    init(_ c: CLLocationCoordinate2D) { self.init(c.latitude, c.longitude) }
+}

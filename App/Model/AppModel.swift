@@ -1,0 +1,437 @@
+import FlightCore
+import Foundation
+import Observation
+import UIKit
+
+enum AppTab: String { case map, vision, plan, briefing, more }
+
+struct StoredAircraft: Codable, Identifiable, Hashable {
+    var id: UUID
+    var aircraft: Aircraft
+    init(_ aircraft: Aircraft) { id = aircraft.id; self.aircraft = aircraft }
+    var restored: Aircraft { var a = aircraft; a.id = id; return a }
+}
+
+struct MapOptions: Codable, Hashable {
+    var trackUp = false
+    var airspaces = true, navaids = true, reportingPoints = true, obstacles = true, relief = true
+    var offlineOnly = false
+}
+
+enum PositionState { case off, denied, searching, stale, poor, good, simulated }
+
+@MainActor @Observable
+final class AppModel {
+    // MARK: Stored state
+    var aircraft: [Aircraft] = [] { didSet { Storage.save(aircraft.map(StoredAircraft.init), "aircraft.json"); recompute() } }
+    var selectedAircraftID: UUID? { didSet { defaults.set(selectedAircraftID?.uuidString, forKey: "aircraft"); recompute() } }
+    var plan = FlightPlan() { didSet { planChanged(from: oldValue) } }
+    var savedPlans: [FlightPlan] = [] { didSet { Storage.save(savedPlans, "plans.json") } }
+    var logs: [TrackLog] = []
+    var fields: [DataFieldKind] = [] { didSet { defaults.set(fields.map(\.rawValue), forKey: "fields") } }
+    var options = MapOptions() { didSet { Storage.save(options, "options.json") } }
+
+    // MARK: Live state
+    var tab = AppTab.map
+    private(set) var now = Date()
+    private(set) var result: PlanResult?
+    private(set) var problem: PlanProblem?
+    private(set) var navigator = Navigator()
+    private(set) var fuel: FuelEstimator?
+    private(set) var fix: Fix?
+    private(set) var verticalSpeed: Double?
+    private(set) var takeoff: Date?
+    private(set) var recording: TrackLog?
+    private(set) var terrainAlert = TerrainAlert.none
+    private(set) var isAttitudePlausible = true
+    private(set) var world = WorldData()
+    private(set) var index = NavIndex()
+    /// Changes when airports, airspaces or other map data must be redrawn.
+    private(set) var mapDataVersion = 0
+
+    // MARK: Simulation
+    private(set) var simulator: FlightSimulator?
+    private(set) var simulatedMinute = 0.0
+    var simulationSpeed = 1.0
+    @ObservationIgnored private var simulationStart = Date()
+    @ObservationIgnored private var simulationTick = Date()
+
+    let location = LocationService()
+    let weather = WeatherStore()
+    let notams = NotamStore()
+    let downloads = DownloadManager()
+    let terrain = TerrainStore()
+
+    @ObservationIgnored private let defaults = UserDefaults.standard
+    @ObservationIgnored private var detector = FlightDetector()
+    @ObservationIgnored private var monitor = AttitudeMonitor()
+    @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var alertAirports: [Coordinate] = []
+    @ObservationIgnored private var alertCenter: Coordinate?
+
+    static let defaultFields: [DataFieldKind] = [.groundSpeed, .altitude, .nextDistance, .nextEte, .destinationEta, .fuelRemaining, .track, .verticalSpeed]
+
+    init() {
+        aircraft = (Storage.load([StoredAircraft].self, "aircraft.json") ?? []).map(\.restored)
+        selectedAircraftID = defaults.string(forKey: "aircraft").flatMap(UUID.init(uuidString:)) ?? aircraft.first?.id
+        plan = Storage.load(FlightPlan.self, "plan.json") ?? FlightPlan(departureTime: Self.nextQuarterHour)
+        savedPlans = Storage.load([FlightPlan].self, "plans.json") ?? []
+        options = Storage.load(MapOptions.self, "options.json") ?? MapOptions()
+        let stored = (defaults.stringArray(forKey: "fields") ?? []).compactMap(DataFieldKind.init(rawValue:))
+        fields = stored.count == Self.defaultFields.count ? stored : Self.defaultFields
+        recompute()
+        location.onFix = { [weak self] in self?.receive($0) }
+        downloads.onChange = { [weak self] in self?.rebuildIndex() }
+    }
+
+    static var nextQuarterHour: Date { Date(timeIntervalSince1970: (Date().timeIntervalSince1970 / 900).rounded(.up) * 900 + 1800) }
+
+    func start() async {
+        guard timer == nil else { return }
+        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+        UIApplication.shared.isIdleTimerDisabled = true
+        if !Demo.isOn { location.start() }
+        world = await Task.detached { WorldData.load() }.value
+        logs = await Task.detached { Self.loadLogs() }.value
+        await downloads.loadCountries()
+        await buildIndex()
+        if Demo.isOn { Demo.apply(to: self) }
+    }
+
+    // MARK: Aircraft
+
+    var currentAircraft: Aircraft? { aircraft.first { $0.id == selectedAircraftID } ?? aircraft.first }
+
+    func save(_ a: Aircraft) {
+        if let i = aircraft.firstIndex(where: { $0.id == a.id }) { aircraft[i] = a } else { aircraft.append(a) }
+        if selectedAircraftID == nil || currentAircraft == nil { selectedAircraftID = a.id }
+    }
+
+    // MARK: Plan
+
+    private func planChanged(from old: FlightPlan) {
+        guard plan != old else { return }
+        Storage.save(plan, "plan.json")
+        if plan.waypoints.map(\.id) != old.waypoints.map(\.id) { navigator.reset() }
+        recompute()
+    }
+
+    private func recompute() {
+        result = nil
+        problem = nil
+        do { result = try PlanCalculator.compute(plan, aircraft: currentAircraft ?? Aircraft()) } catch { problem = error as? PlanProblem }
+    }
+
+    /// Replaces the route with typed text. Unknown points are returned as notes and left out.
+    func applyRoute(_ text: String) -> [RouteNote] {
+        let parsed = RouteParser.parse(text, lookup: index, date: plan.departureTime)
+        var p = plan
+        if parsed.waypoints.isEmpty { return parsed.notes }
+        p.waypoints = parsed.waypoints
+        if let v = parsed.cruiseTas { p.cruiseTas = v.rounded() }
+        if let v = parsed.altitudeFt { p.cruiseAltitudeFt = v.rounded() }
+        plan = p
+        return parsed.notes
+    }
+
+    func append(_ w: Waypoint) {
+        var w = w
+        w.id = UUID()
+        plan.waypoints.append(w)
+    }
+
+    /// Flies straight to a point. Points outside the plan become the active leg from here on.
+    func directTo(_ w: Waypoint) {
+        if let i = plan.waypoints.firstIndex(where: { $0.id == w.id || ($0.ident == w.ident && Geo.distance($0.coordinate, w.coordinate) < 1) }) {
+            navigator.direct(to: i, from: fix?.coordinate)
+        } else {
+            var target = w
+            target.id = UUID()
+            if plan.waypoints.isEmpty || !plan.isFlyable {
+                if let c = fix?.coordinate, plan.waypoints.isEmpty {
+                    plan.waypoints = [Waypoint(kind: .map, ident: "PPOS", coordinate: c), target]
+                } else { plan.waypoints.append(target) }
+                navigator.direct(to: plan.waypoints.count - 1, from: fix?.coordinate)
+            } else {
+                let i = min(navigator.target, plan.waypoints.count - 1)
+                plan.waypoints.insert(target, at: i)
+                navigator.direct(to: i, from: fix?.coordinate)
+            }
+        }
+        tab = .map
+    }
+
+    var progress: Progress? { fix.flatMap { Progress(fix: $0, plan: plan, navigator: navigator) } }
+
+    // MARK: Position
+
+    var positionState: PositionState {
+        if simulator != nil { return .simulated }
+        if location.authorization == .denied || location.authorization == .restricted { return .denied }
+        guard let fix else { return location.authorization == .notDetermined ? .off : .searching }
+        if now.timeIntervalSince(fix.time) > 5 { return .stale }
+        return fix.horizontalAccuracyM > 50 || fix.verticalAccuracyM < 0 || fix.verticalAccuracyM > 50 ? .poor : .good
+    }
+
+    var isPositionUsable: Bool { positionState == .good || positionState == .simulated }
+
+    var snapshot: FlightSnapshot {
+        var s = FlightSnapshot(now: simulator == nil ? now : fix?.time ?? now)
+        if positionState != .stale {
+            s.fix = fix
+            s.progress = progress
+            s.verticalSpeed = verticalSpeed
+            s.terrainFt = fix.flatMap { terrain.elevationFt($0.coordinate) }
+        }
+        s.magneticHeading = simulator == nil ? location.magneticHeading : nil
+        s.fuelRemaining = fuel?.remaining ?? (plan.blockFuel > 0 ? plan.blockFuel : nil)
+        s.fuelUnit = currentAircraft?.fuel.unit ?? .liters
+        s.cruiseFlow = currentAircraft?.performance.cruise.flow ?? 0
+        s.takeoff = takeoff
+        return s
+    }
+
+    /// Fuel at the destination would be below the reserve.
+    var isFuelLow: Bool {
+        guard let a = currentAircraft else { return false }
+        if takeoff != nil, case .fuel(let left, _)? = snapshot.value(.fuelAtDestination) {
+            return left < a.fuel.reserveMinutes / 60 * a.performance.cruise.flow
+        }
+        return plan.blockFuel > 0 && result.map { !$0.isFuelSufficient } == true
+    }
+
+    private func tick() {
+        now = Date()
+        if let simulator {
+            simulatedMinute = min(simulator.duration, simulatedMinute + now.timeIntervalSince(simulationTick) / 60 * simulationSpeed)
+            simulationTick = now
+            if let f = simulator.fix(at: simulatedMinute, start: simulationStart) { process(f) }
+        }
+        if positionState == .stale { terrainAlert = .none; verticalSpeed = nil }
+    }
+
+    private func receive(_ f: Fix) {
+        if simulator == nil { process(f) }
+    }
+
+    private func process(_ f: Fix) {
+        if let last = fix {
+            let dt = f.time.timeIntervalSince(last.time)
+            if dt > 0, dt < 30 {
+                let raw = (f.altitudeFt - last.altitudeFt) / dt * 60
+                verticalSpeed = verticalSpeed.map { $0 + (raw - $0) * min(1, dt * 0.3) } ?? raw
+            } else if dt != 0 { verticalSpeed = nil }
+        }
+        fix = f
+        navigator.update(position: f.coordinate, waypoints: plan.waypoints)
+        if let bank = simulator == nil ? location.attitude?.bank : nil { isAttitudePlausible = monitor.isPlausible(fix: f, bank: bank) }
+        switch detector.update(f) {
+        case .takeoff: beginFlight(f)
+        case .landing: endFlight()
+        case nil: break
+        }
+        if let a = currentAircraft { fuel?.update(f, performance: a.performance) }
+        if recording != nil, recording?.points.last.map({ f.time.timeIntervalSince($0.time) >= 2 }) ?? true { recording?.points.append(f) }
+        updateTerrainAlert(f)
+    }
+
+    private func updateTerrainAlert(_ f: Fix) {
+        guard isPositionUsable else { terrainAlert = .none; return }
+        if alertCenter.map({ Geo.distance($0, f.coordinate) > 5 }) ?? true {
+            alertCenter = f.coordinate
+            let box = BoundingBox(around: f.coordinate, radiusNM: 12)
+            alertAirports = (downloads.countries.flatMap { $0.airports.map(\.coordinate) }
+                + world.waypoints.lazy.filter { $0.kind == .airport }.map(\.coordinate)).filter(box.contains)
+            terrain.prefetch(around: f.coordinate, radiusNM: 25)
+        }
+        let new = TerrainAlert.evaluate(fix: f, verticalSpeed: verticalSpeed ?? 0, airports: alertAirports) { terrain.elevationFt($0) }
+        if new > terrainAlert { UINotificationFeedbackGenerator().notificationOccurred(new == .warning ? .error : .warning) }
+        terrainAlert = new
+    }
+
+    // MARK: Flight and log
+
+    private func beginFlight(_ f: Fix) {
+        takeoff = f.time
+        fuel = plan.blockFuel > 0 ? FuelEstimator(block: plan.blockFuel, taxi: currentAircraft?.fuel.taxi ?? 0) : nil
+        recording = TrackLog(title: plan.title, aircraft: currentAircraft?.identity.registration ?? "", points: [f])
+        if simulator == nil { location.setBackground(true) }
+    }
+
+    /// Simulated flights are never saved to the log.
+    private func endFlight() {
+        if simulator == nil, let log = recording, log.duration > 60 {
+            logs.insert(log, at: 0)
+            Task.detached { Storage.save(log, "logs/\(log.id.uuidString).json") }
+        }
+        recording = nil
+        location.setBackground(false)
+    }
+
+    func stopRecording() {
+        endFlight()
+        takeoff = nil
+        fuel = nil
+        detector = FlightDetector()
+    }
+
+    func deleteLogs(_ ids: Set<UUID>) {
+        logs.removeAll { ids.contains($0.id) }
+        ids.forEach { Storage.delete("logs/\($0.uuidString).json") }
+    }
+
+    nonisolated private static func loadLogs() -> [TrackLog] {
+        let files = (try? FileManager.default.contentsOfDirectory(at: Storage.folder("logs"), includingPropertiesForKeys: nil)) ?? []
+        return files.compactMap { Storage.load(TrackLog.self, "logs/" + $0.lastPathComponent) }
+            .sorted { ($0.start ?? .distantPast) > ($1.start ?? .distantPast) }
+    }
+
+    // MARK: Simulation
+
+    func startSimulation(at minute: Double = 0) {
+        guard let result else { return }
+        if simulator == nil { stopRecording() }
+        fix = nil
+        verticalSpeed = nil
+        navigator.reset()
+        simulator = FlightSimulator(plan: plan, result: result)
+        simulatedMinute = 0
+        simulationStart = Date().addingTimeInterval(-minute * 60)
+        // Replay the part before `minute` so fuel, log and sequencing match.
+        var m = 0.0
+        while m < minute, let f = simulator?.fix(at: m, start: simulationStart) {
+            process(f)
+            m += 1 / 12
+        }
+        simulatedMinute = minute
+        simulationTick = Date()
+        tick()
+    }
+
+    func stopSimulation() {
+        simulator = nil
+        recording = nil
+        takeoff = nil
+        fuel = nil
+        detector = FlightDetector()
+        fix = location.fix
+        verticalSpeed = nil
+        terrainAlert = .none
+        navigator.reset()
+    }
+
+    /// Smooth viewpoint for the 3D display between position updates.
+    func viewpoint(at date: Date) -> (fix: Fix, attitude: Attitude?)? {
+        if let simulator {
+            let minute = min(simulator.duration, simulatedMinute + date.timeIntervalSince(simulationTick) / 60 * simulationSpeed)
+            guard let f = simulator.fix(at: minute, start: simulationStart) else { return nil }
+            return (f, simulator.attitude(at: minute))
+        }
+        guard var f = fix else { return nil }
+        let dt = min(2, max(0, date.timeIntervalSince(f.time)))
+        if let gs = f.groundSpeed, let track = f.track { f.coordinate = Geo.destination(f.coordinate, bearing: track, distance: gs * dt / 3600) }
+        f.altitudeFt += (verticalSpeed ?? 0) * dt / 60
+        return (f, location.attitude)
+    }
+
+    // MARK: Navigation data
+
+    func rebuildIndex() { Task { await buildIndex() } }
+
+    private func buildIndex() async {
+        let waypoints = world.waypoints, countries = downloads.countries
+        index = await Task.detached { NavIndex(world: waypoints, countries: countries) }.value
+        alertCenter = nil
+        mapDataVersion += 1
+    }
+
+    func airport(_ w: Waypoint) -> Airport? {
+        downloads.countries.lazy.flatMap(\.airports).first { $0.icao == w.ident || ($0.name == w.ident && Geo.distance($0.coordinate, w.coordinate) < 1) }
+    }
+
+    func country(at c: Coordinate) -> WorldData.Country? { world.countries.first { $0.contains(c) } }
+
+    /// Countries along the route without detailed data.
+    var missingCountries: [WorldData.Country] {
+        var out: [WorldData.Country] = []
+        for (a, b) in zip(plan.waypoints, plan.waypoints.dropFirst()) {
+            for c in Geo.path(a.coordinate, b.coordinate, stepNM: 40) {
+                if let country = country(at: c), downloads.records[country.id] == nil, !out.contains(where: { $0.id == country.id }) { out.append(country) }
+            }
+        }
+        return out
+    }
+
+    var briefingAirports: [Waypoint] {
+        var seen = Set<String>()
+        return plan.waypoints.filter { $0.kind == .airport && seen.insert($0.ident).inserted }
+    }
+
+    /// Period NOTAMs are checked for: two hours around the planned flight.
+    var briefingWindow: (from: Date, to: Date) {
+        let start = max(plan.departureTime, Date().addingTimeInterval(-7200))
+        return (start.addingTimeInterval(-3600), start.addingTimeInterval((result?.minutes ?? 0) * 60 + 7200))
+    }
+
+    func refreshBriefing(_ extra: [Waypoint] = []) async {
+        let airports = briefingAirports + extra, window = briefingWindow
+        async let w: Void = weather.refresh(airports)
+        async let n: Void = notams.refresh(airports.map(\.ident), from: window.from, to: window.to)
+        _ = await (w, n)
+    }
+}
+
+/// Launch arguments used by the UI tests. They fly a simulated route over real terrain.
+@MainActor
+enum Demo {
+    static let isOn = ProcessInfo.processInfo.arguments.contains("-demo")
+
+    static func apply(to model: AppModel) {
+        var a = Aircraft()
+        a.identity.registration = "D-XMPL"
+        a.identity.icaoType = "C172"
+        a.identity.model = "Demo"
+        a.identity.colors = "White, blue stripe"
+        a.identity.homeBase = "EDDS"
+        a.equipment.comNav = "SDFG"
+        a.equipment.transponder = "S"
+        a.performance.cruiseTas = 115
+        a.performance.ceilingFt = 14000
+        a.performance.climb.iasKt = 78
+        a.performance.climb.rateFpm = 600
+        a.performance.climb.flow = 48
+        a.performance.cruise.flow = 34
+        a.performance.descent.rateFpm = 500
+        a.performance.descent.flow = 24
+        a.fuel.usable = 201
+        a.fuel.taxi = 4
+        a.fuel.reserveMinutes = 45
+        a.safety.radio.elt = true
+        a.safety.other.extinguisher = true
+        model.aircraft = [a]
+        model.selectedAircraftID = a.id
+        model.savedPlans = []
+        model.fields = AppModel.defaultFields
+        var p = FlightPlan(departureTime: AppModel.nextQuarterHour)
+        p.cruiseAltitudeFt = 9500
+        p.windFrom = 280
+        p.windSpeed = 14
+        p.blockFuel = UserDefaults.standard.object(forKey: "fuel") == nil ? 120 : UserDefaults.standard.double(forKey: "fuel")
+        model.plan = p
+        if UserDefaults.standard.string(forKey: "route") != "" { _ = model.applyRoute(UserDefaults.standard.string(forKey: "route") ?? "EDDS KPT LOWI") }
+        if let tab = UserDefaults.standard.string(forKey: "tab").flatMap(AppTab.init(rawValue:)) { model.tab = tab }
+        let minute = UserDefaults.standard.double(forKey: "minute")
+        if minute > 0 { model.startSimulation(at: minute) }
+        model.logs = UserDefaults.standard.bool(forKey: "log") ? [demoLog(model)] : []
+    }
+
+    private static func demoLog(_ model: AppModel) -> TrackLog {
+        var log = TrackLog(title: "SIM " + model.plan.title, aircraft: "D-XMPL")
+        guard let r = model.result else { return log }
+        let s = FlightSimulator(plan: model.plan, result: r), start = Date().addingTimeInterval(-7200)
+        log.points = stride(from: 0, to: s.duration, by: 0.1).compactMap { s.fix(at: $0, start: start) }
+        return log
+    }
+}

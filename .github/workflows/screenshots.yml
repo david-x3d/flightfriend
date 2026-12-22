@@ -1,9 +1,6 @@
 name: Screenshots
 
 on:
-  push:
-    branches: [main]
-    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
 permissions:
@@ -15,8 +12,13 @@ concurrency:
 
 jobs:
   render:
+    strategy:
+      matrix:
+        device: ["iPad (Air|Pro).* 11", "iPhone 17 Pro$"]
+      max-parallel: 2
+      fail-fast: false
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 45
     env:
       BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.example.flightfriend' }}
     steps:
@@ -27,14 +29,14 @@ jobs:
         run: |
           brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
           xcodegen generate
-      - name: Boot iPad simulator
+      - name: Boot simulator
         run: |
           xcrun simctl list devices available
           udid=$(xcrun simctl list devices available -j | python3 -c '
           import json, re, sys
           pads = [d for _, group in sorted(json.load(sys.stdin)["devices"].items()) for d in group
-                  if re.match(r"iPad (Air|Pro) 11", d["name"])]
-          print(pads[-1]["udid"])')
+                  if re.match(sys.argv[1], d["name"])]
+          print(pads[-1]["udid"])' "${{ matrix.device }}")
           echo "UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid"
@@ -55,16 +57,11 @@ jobs:
               2>&1 | tee -a build.log | grep -E "error:|warning: .*App/|Test Case|\*\*|failed"
           }
           build build-for-testing
-          while read -r clock test; do
-            xcrun simctl status_bar "$UDID" override --time "$clock" --batteryState charged --batteryLevel 100 --wifiBars 3
-            build test-without-building -only-testing:"FlightfriendUITests/ScreenshotTests/$test" < /dev/null
-          done <<'RUNS'
-          10:45 testBeforeDeparture
-          11:23 testInFlight
-          11:50 testAfterLanding
-          RUNS
+          xcrun simctl status_bar "$UDID" override --batteryState charged --batteryLevel 100 --wifiBars 3
+          build test-without-building
           # Simulator captures keep the portrait framebuffer; turn them upright.
-          for f in shots/*.png; do
+          for f in shots/ipad-*.png; do
+            [ -e "$f" ] || continue
             if [ "$(sips -g pixelHeight "$f" | awk '/pixelHeight/{print $2}')" -gt "$(sips -g pixelWidth "$f" | awk '/pixelWidth/{print $2}')" ]; then
               sips -r 270 "$f" > /dev/null
             fi
@@ -73,12 +70,21 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screenshots
+          name: screenshots-${{ strategy.job-index }}
           path: shots
           if-no-files-found: error
+  publish:
+    needs: render
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: screenshots-*
+          path: shots
+          merge-multiple: true
       # A single-commit branch keeps binaries out of the main history.
       - name: Publish to the screenshots branch
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -1,20 +1,139 @@
+<img src="App/Resources/Assets.xcassets/AppIcon.appiconset/icon.png" width="96" alt="flightfriend icon">
+
 # flightfriend
 
-A personal electronic flight bag for iPad and iPhone, written in SwiftUI.
+A personal electronic flight bag for iPad and iPhone: moving map, 3D terrain view, flight planning with wind and fuel, weather and NOTAM briefing, aircraft profiles and track logs. The app follows the system language in German and English. Aviation abbreviations stay English.
 
-**Status: phase 1, design mockup.** Every screen runs on one fictional demo flight, marked "DEMO DATA" in the app. Live GPS, openAIP, weather and calculations follow in phase 2.
+![Moving map](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-01-map.png)
 
-## Build
+| 3D view | Fuel |
+|---|---|
+| ![3D view](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-03-3d.png) | ![Fuel](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-07-fuel.png) |
+| **Airport briefing** | **Track log** |
+| ![Airport](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-09-airport.png) | ![Track log](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-13-log.png) |
 
-Requires Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+GitHub Actions renders these images from the real app on a simulated flight, marked SIM. Map, terrain and weather are live data. The aircraft is a made-up profile.
+
+## Features
+
+- **Moving map:** position, track, route and recorded path, north up or track up. Airspaces with lower and upper limits, navaids, reporting points and obstacles. Tap anywhere to see what is there.
+- **Data fields:** tap any of the eight fields to choose from 26 values, such as GS, TRK, HDG, ALT, VS, height above ground, distance, bearing, ETE and ETA to the next waypoint or destination, and fuel at the destination.
+- **3D view:** terrain from real elevation data with runways and obstacles. Terrain at your altitude turns red, terrain less than 1000 ft below turns amber. The view shows INVALID when GPS is missing or inaccurate, or when attitude is unset or disagrees with GPS.
+- **Flight plan:** type or paste a route, search, or tap the map. Direct-To, save and load, true and magnetic course (World Magnetic Model 2025), wind correction and GS per leg.
+- **Time and fuel:** ETE, ETA in UTC and local time, taxi, climb, cruise, descent, reserve, fuel remaining and endurance, with a warning when fuel falls below the reserve. In flight, fuel is calculated from the profile, not measured.
+- **Briefing:** METAR and TAF with their age, NOTAMs sorted by importance, and airport notices such as closed runways, PPR, no fuel listed, or your fuel grade not listed.
+- **Downloads:** a coarse world map with about 19,000 airports and 11,000 navaids is built in. Detailed data, terrain and maps are downloaded per country and work offline.
+- **Track logs:** recording starts at takeoff. Replay with altitude and speed charts, export as GPX.
+- **Aircraft profiles:** create, edit, and import or export as JSON through the Files app. Import errors name the exact field.
+- **Route simulation:** fly any plan on the ground at up to 60 times normal speed.
+
+### Route formats
+
+| Format | Example |
+|---|---|
+| Waypoints | `EDDL DKB MUN KFT LTAI` |
+| With DCT | `EDDL DCT DKB DCT MUN DCT EDDL` |
+| Airways (flown direct, with a note) | `EDDL DKB UL607 MUN LTAI` |
+| Decimal coordinates | `EDDL N51.35/E8.65 N50.25/E11.0 EDDL` |
+| ICAO coordinates | `EDDL 5121N00839E 50N011E EDDL` |
+| Radial and distance | `EDDL DKB090025 EDDL` |
+| Speed and altitude | `N0110A045 EDDL DKB MUN` |
+| Runways | `EDDL/23L DKB LTAI/36C` |
+| Commas, line breaks, lowercase | `eddl, dkb, mun, ltai` |
+
+Idents that exist more than once resolve to the combination with the shortest route. Points that cannot be found are listed and left out.
+
+## Setup
+
+The app needs iOS or iPadOS 18.
+
+1. **openAIP key:** create a free account at [openaip.net](https://www.openaip.net), create an API client and enter its key under More > Settings. It provides airport details, airspaces, navaids and obstacles.
+2. **NOTAMs (optional):** create an [autorouter](https://www.autorouter.aero) account, ask their support for API access, then enter the login under More > Settings.
+3. **Downloads:** under More > Downloads, choose the countries you fly in.
+
+Keys and passwords are stored in the device keychain. METAR, TAF and the world map work without an account.
+
+## Build the IPA
+
+1. Fork the repository, or push to `main`.
+2. To set your own bundle ID, add a repository variable named `BUNDLE_ID` under Settings > Secrets and variables > Actions. The default is `com.example.flightfriend`.
+3. Open Actions > Build, choose the latest run and download `flightfriend-unsigned-ipa`.
+4. Unzip it and sign `flightfriend-unsigned.ipa` with your own certificate, for example with Sideloadly, AltStore or `codesign` and your provisioning profile. The bundle ID must match your profile.
+
+To build locally with Xcode 26:
 
 ```sh
+brew install xcodegen
 xcodegen generate
 open Flightfriend.xcodeproj
 ```
 
-Set your bundle ID in `Config/App.xcconfig`, or as the `BUNDLE_ID` repository variable for GitHub Actions.
+Set `BUNDLE_ID` in `Config/App.xcconfig`. The calculations are a separate Swift package and also run on Linux:
 
-## Screenshots
+```sh
+swift test --package-path Packages/FlightCore
+```
 
-The `Screenshots` workflow renders all design states in the iPad simulator and uploads them as the `screenshots` artifact.
+The Screenshots workflow is started by hand and updates the images above.
+
+## Aircraft JSON
+
+Fuel values use the unit in `einheit`, either `L` or `USG`. `flugzeug.kennung`, `leistung` and `fuel` are required. The other groups are optional.
+
+```json
+{
+  "schema_version": 1,
+  "flugzeug": {
+    "kennung": "D-XMPL",
+    "icao_typ": "C172",
+    "hersteller_modell": "Example 172",
+    "farbe_markierungen": "White, blue stripe",
+    "wake_category": "L",
+    "heimatplatz": "EDDS",
+    "halter": "Example Flying Club",
+    "mode_s_hex": "3C0000"
+  },
+  "ausruestung": {
+    "com_nav_icao_10a": "SDFG",
+    "transponder_icao_10b": "S",
+    "pbn": "",
+    "bemerkungen_item_18": ""
+  },
+  "leistung": {
+    "tas_reise_kt": 115,
+    "dienstgipfelhoehe_ft": 14000,
+    "steigen": { "ias_kt": 78, "rate_fpm": 600, "verbrauch_h": 48 },
+    "reise": { "verbrauch_h": 34 },
+    "sinken": { "rate_fpm": 500, "verbrauch_h": 24 }
+  },
+  "fuel": {
+    "sorte": "AVGAS 100LL",
+    "einheit": "L",
+    "nutzbar": 201,
+    "taxi": 4,
+    "reserve_min": 45
+  },
+  "sicherheit_item_19": {
+    "notfunk": { "uhf_243": false, "vhf_121_5": true, "elt": true },
+    "survival": { "polar": false, "desert": false, "maritime": false, "jungle": false },
+    "schwimmwesten": { "vorhanden": true, "licht": true, "fluorescein": false, "uhf": false, "vhf": false },
+    "dinghies": { "anzahl": 0, "plaetze": 0, "abgedeckt": false, "farbe": "" },
+    "weitere": { "feuerloescher": true, "erste_hilfe": true, "sauerstoff": false, "rettungsschirm": false }
+  }
+}
+```
+
+## Data sources
+
+| Data | Source | License |
+|---|---|---|
+| Airports, airspaces, navaids, obstacles | [openAIP](https://www.openaip.net) | CC BY-NC 4.0 |
+| Built-in airports and navaids | [OurAirports](https://ourairports.com/data/) | Public domain |
+| Built-in world map | [Natural Earth](https://www.naturalearthdata.com) | Public domain |
+| Detailed map | [OpenStreetMap](https://www.openstreetmap.org/copyright) through [OpenFreeMap](https://openfreemap.org) and OpenMapTiles | ODbL 1.0, CC BY 4.0 |
+| Elevation | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | [Per source](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
+| METAR, TAF | [NOAA Aviation Weather Center](https://aviationweather.gov) | Public domain |
+| NOTAM | [autorouter](https://www.autorouter.aero), EUROCONTROL EAD | Provider terms |
+| Magnetic variation | [World Magnetic Model 2025](https://www.ncei.noaa.gov/products/world-magnetic-model) | Public domain |
+| Map renderer | [MapLibre Native](https://maplibre.org) | BSD 2-Clause |
+| Map font | [Noto Sans](https://fonts.google.com/noto) | SIL OFL 1.1 |
