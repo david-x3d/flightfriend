@@ -57,6 +57,12 @@ enum Fmt {
     static func mass(_ value: Double, _ unit: MassUnit) -> String { inUnit(value, Units.now.massScale(unit)) }
     /// Rounds up, because "0 kg too heavy" would look fine.
     static func excessMass(_ value: Double, _ unit: MassUnit) -> String { let s = Units.now.massScale(unit); return number(s.show(value).rounded(.up)) + " " + s.symbol }
+    /// Temperature and dew point.
+    static func temperatures(_ m: Metar) -> String {
+        let unit = Units.now.temperature
+        func one(_ v: Double?) -> String { v.map { number(unit.show($0)) } ?? "–" }
+        return one(m.temperature) + " / " + one(m.dewPoint) + " " + unit.rawValue
+    }
     static func pressure(_ hPa: Double) -> String {
         let s = Units.now.pressure.scale
         return (s.digits == 0 ? String(Int(hPa)) : number(s.show(hPa), s.digits)) + " " + s.symbol

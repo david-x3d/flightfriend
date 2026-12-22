@@ -140,15 +140,15 @@ final class AppModel {
     }
 
     /// Replaces the route with typed text. Unknown points are returned as notes and left out.
-    func applyRoute(_ text: String) -> [RouteNote] {
+    func applyRoute(_ text: String) -> ParsedRoute {
         let parsed = RouteParser.parse(text, lookup: index, date: plan.departureTime)
         var p = plan
-        if parsed.waypoints.isEmpty { return parsed.notes }
+        if parsed.waypoints.isEmpty { return parsed }
         p.waypoints = parsed.waypoints
         if let v = parsed.cruiseTas { p.cruiseTas = v.rounded() }
         if let v = parsed.altitudeFt { p.cruiseAltitudeFt = v.rounded() }
         plan = p
-        return parsed.notes
+        return parsed
     }
 
     func append(_ w: Waypoint) {

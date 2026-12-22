@@ -82,6 +82,7 @@ private struct RoutePage: View {
     @Environment(AppModel.self) private var model
     @State private var text = ""
     @State private var notes: [RouteNote] = []
+    @State private var toast: Toast?
     @State private var isSearching = false
     @State private var isShowingFormats = false
     @FocusState private var isTyping: Bool
@@ -104,8 +105,12 @@ private struct RoutePage: View {
                     .font(.body.monospaced()).lineLimit(2...6).autocorrectionDisabled().textInputAutocapitalization(.characters)
                     .focused($isTyping).accessibilityIdentifier("route-text")
                 Button("plan_apply", systemImage: "arrow.down.doc") {
-                    notes = model.applyRoute(text)
+                    let route = model.applyRoute(text), missing = route.notes.filter { $0.kind == .unknown || $0.kind == .invalidRadial }
+                    notes = route.notes
                     isTyping = false
+                    if route.waypoints.isEmpty { toast = Toast(text: L("plan_not_applied"), symbol: "xmark.circle.fill", color: Ink.warning) }
+                    else if missing.isEmpty { toast = Toast(text: L("plan_applied")) }
+                    else { toast = Toast(text: L("plan_partly_applied", missing.map(\.token).joined(separator: ", ")), symbol: "exclamationmark.triangle.fill", color: Ink.caution) }
                 }
                 .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty).accessibilityIdentifier("route-apply")
                 ForEach(notes, id: \.self) { note in
@@ -158,6 +163,7 @@ private struct RoutePage: View {
         }
         .readableWidth()
         .scrollDismissesKeyboard(.interactively)
+        .toast($toast)
         .onAppear { text = RouteParser.text(for: model.plan) }
         .onChange(of: model.plan.waypoints) { if !isTyping && !notes.contains(where: { $0.kind == .unknown }) { text = RouteParser.text(for: model.plan) } }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { EditButton() } }

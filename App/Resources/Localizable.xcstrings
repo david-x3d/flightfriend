@@ -1956,6 +1956,23 @@
         }
       }
     },
+    "common_hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausblenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide"
+          }
+        }
+      }
+    },
     "common_name": {
       "extractionState": "manual",
       "localizations": {
@@ -5764,6 +5781,23 @@
         }
       }
     },
+    "plan_applied": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route übernommen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route applied"
+          }
+        }
+      }
+    },
     "plan_apply": {
       "extractionState": "manual",
       "localizations": {
@@ -5964,6 +5998,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "None saved yet"
+          }
+        }
+      }
+    },
+    "plan_not_applied": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Punkt erkannt, Route unverändert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No point recognized, route unchanged"
+          }
+        }
+      }
+    },
+    "plan_partly_applied": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route übernommen, ohne %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route applied without %@"
           }
         }
       }

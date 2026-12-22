@@ -6,15 +6,14 @@ struct BriefingScreen: View {
     @Environment(AppModel.self) private var model
     @State private var extra: [Waypoint] = []
     @State private var isSearching = false
+    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         NavigationStack {
             CardPage {
                 if let error = model.weather.error { Card { Notice(text: L("wx_failed", error), symbol: "wifi.exclamationmark", color: Ink.caution) } }
                 if let error = model.notams.error { Card { Notice(text: L("notam_failed", error), symbol: "wifi.exclamationmark", color: Ink.caution) } }
-                if !model.notams.hasLogin {
-                    LinkCard(text: L("notam_setup"), symbol: "person.badge.key") { SettingsScreen() }
-                }
+                NotamSetup()
                 if !model.briefingAirports.isEmpty { OfflineCard() }
                 section("brief_route", model.briefingAirports)
                 section("brief_other", extra)
@@ -51,13 +50,25 @@ struct BriefingScreen: View {
         if !airports.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Text(title).font(.title3.weight(.bold)).padding(.leading, 6).accessibilityAddTraits(.isHeader)
-                CardGrid(minimum: 380) {
+                Card {
+                    if width != .compact { BriefingRow.header }
                     ForEach(airports) { a in
-                        NavigationLink { AirportScreen(waypoint: a) } label: { BriefingCard(waypoint: a) }
+                        if a.id != airports.first?.id || width != .compact { Divider() }
+                        NavigationLink { AirportScreen(waypoint: a) } label: { BriefingRow(waypoint: a, isWide: width != .compact) }
                             .buttonStyle(PressableStyle()).accessibilityIdentifier("airport-\(a.ident)")
                     }
                 }
             }
+        }
+    }
+}
+
+/// Offers the NOTAM login until the user closes it.
+private struct NotamSetup: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        if !model.notams.hasLogin, !model.notams.isSetupHidden {
+            LinkCard(text: L("notam_setup"), symbol: "person.badge.key", destination: { SettingsScreen() }, onClose: { withAnimation(.snappy) { model.notams.isSetupHidden = true } })
         }
     }
 }
@@ -67,41 +78,108 @@ struct LinkCard<Destination: View>: View {
     let text: String
     let symbol: String
     @ViewBuilder let destination: () -> Destination
+    /// Adds a button that hides the card.
+    var onClose: (() -> Void)?
     var body: some View {
-        NavigationLink(destination: destination) {
-            Card { HStack { Notice(text: text, symbol: symbol, color: Ink.touch).multilineTextAlignment(.leading); Spacer(); Image(systemName: "chevron.right").foregroundStyle(Ink.muted) } }
-        }.buttonStyle(PressableStyle())
+        Card {
+            HStack(spacing: 8) {
+                NavigationLink(destination: destination) {
+                    HStack { Notice(text: text, symbol: symbol, color: Ink.touch).multilineTextAlignment(.leading); Spacer(); Image(systemName: "chevron.right").foregroundStyle(Ink.muted) }
+                        .contentShape(.rect)
+                }.buttonStyle(PressableStyle())
+                if let onClose {
+                    Button("common_hide", systemImage: "xmark", action: onClose).labelStyle(.iconOnly).buttonStyle(.plain)
+                        .foregroundStyle(Ink.muted).frame(width: 44, height: 44).contentShape(.rect).padding(.vertical, -10).padding(.trailing, -10)
+                }
+            }
+        }
     }
 }
 
-private struct BriefingCard: View {
+/// One airport as a line of the weather table, with the original report below it.
+private struct BriefingRow: View {
     @Environment(AppModel.self) private var model
     let waypoint: Waypoint
+    let isWide: Bool
+
+    private static let nameWidth: CGFloat = 190
+
+    static var header: some View {
+        HStack(spacing: 14) {
+            Color.clear.frame(width: nameWidth, height: 1)
+            ForEach(["WIND", "VIS", "CLOUD", "QNH", "T / DP"], id: \.self) { column(Text(verbatim: $0).font(.caption.weight(.semibold)).foregroundStyle(Ink.muted)) }
+            Image(systemName: "chevron.right").hidden()
+        }.accessibilityHidden(true)
+    }
+
+    private static func column(_ content: some View) -> some View { content.frame(maxWidth: .infinity, alignment: .leading) }
+
     var body: some View {
-        let report = model.weather.report(for: waypoint.ident), metar = report?.decoded, window = model.briefingWindow
-        let critical = model.notams.notams(waypoint.ident, from: window.from, to: window.to).filter(\.category.isCritical)
-        let airport = model.airport(waypoint)
-        let notices = airport.map { AirportNotice.notices(for: $0, fuelGrade: model.currentAircraft?.fuel.grade).filter(\.isCritical) } ?? []
-        Card {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 10) {
-                        Text(verbatim: waypoint.ident).font(.title.weight(.bold))
-                        if let c = metar?.category { Chip(text: c.rawValue, color: c.color) }
-                    }
-                    Text(verbatim: waypoint.name).font(.subheadline).foregroundStyle(Ink.muted).lineLimit(1)
+        let report = model.weather.report(for: waypoint.ident), metar = report?.decoded
+        VStack(alignment: .leading, spacing: 10) {
+            if isWide {
+                HStack(alignment: .firstTextBaseline, spacing: 14) {
+                    name(metar).frame(width: Self.nameWidth, alignment: .leading)
+                    if let metar { ForEach(values(metar), id: \.0) { label, value in Self.column(cell(value).accessibilityLabel(Text(verbatim: label + " " + value))) } } else { missing }
+                    chevron
                 }
-                Spacer()
-                if let t = report?.metarTime { AgeLabel(date: t, limit: 90) }
+            } else {
+                HStack(alignment: .firstTextBaseline) { name(metar); Spacer(); chevron }
+                if let metar {
+                    Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
+                        ForEach(values(metar), id: \.0) { label, value in
+                            GridRow { Text(verbatim: label).font(.caption.weight(.semibold)).foregroundStyle(Ink.muted); cell(value) }
+                        }
+                    }
+                } else { missing }
             }
-            if let metar {
-                if let s = report?.station, s != waypoint.ident { Text(verbatim: L("wx_nearest", s)).font(.subheadline).foregroundStyle(Ink.caution) }
-                WeatherPanel(metar: metar, runways: airport?.runways ?? [])
-            } else if model.weather.isLoading { ProgressView().frame(maxWidth: .infinity, minHeight: 90) }
-            else { Text("wx_none").font(.subheadline).foregroundStyle(Ink.muted) }
-            ForEach(critical.prefix(3)) { Notice(text: $0.category.title + " · " + $0.id, symbol: $0.category.symbol, color: Ink.warning).font(.subheadline) }
-            ForEach(notices, id: \.self) { Notice(text: $0.title, symbol: $0.symbol, color: Ink.caution).font(.subheadline) }
+            if let report, let raw = report.metar {
+                HStack(alignment: .firstTextBaseline, spacing: 14) {
+                    Text(verbatim: raw).font(.footnote.monospaced()).foregroundStyle(Ink.muted).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                    if let t = report.metarTime { AgeLabel(date: t, limit: 90).fixedSize() }
+                }
+                if report.station != waypoint.ident { Notice(text: L("wx_nearest", report.station), symbol: "mappin.and.ellipse", color: Ink.caution).font(.subheadline) }
+            }
+            notices
         }
+        .padding(.vertical, 6).contentShape(.rect)
+    }
+
+    private var chevron: some View { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Ink.muted) }
+
+    @ViewBuilder private var missing: some View {
+        if model.weather.isLoading { ProgressView().frame(maxWidth: .infinity) }
+        else { Text("wx_none").foregroundStyle(Ink.muted).frame(maxWidth: .infinity, alignment: .leading) }
+    }
+
+    private func name(_ metar: Metar?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(verbatim: waypoint.ident).font(.title2.weight(.bold))
+                if let c = metar?.category { Text(verbatim: c.rawValue).font(.headline).foregroundStyle(c.color) }
+            }
+            Text(verbatim: waypoint.name).font(.subheadline).foregroundStyle(Ink.muted)
+        }.lineLimit(1).minimumScaleFactor(0.8)
+    }
+
+    private func cell(_ value: String) -> some View {
+        Text(verbatim: value).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Ink.text).multilineTextAlignment(.leading).lineLimit(3).minimumScaleFactor(0.75)
+    }
+
+    /// Weather such as rain or fog stands with the visibility it causes, cloud layers one below the other.
+    private func values(_ m: Metar) -> [(String, String)] {
+        let clouds = m.isCavok ? "–" : m.cloudText?.replacingOccurrences(of: ", ", with: "\n") ?? "–"
+        let visibility = m.isCavok ? "CAVOK" : m.visibilityText ?? "–"
+        return [("WIND", m.windText ?? "–"), ("VIS", m.weather.isEmpty ? visibility : visibility + "\n" + m.weather.joined(separator: " ")), ("CLOUD", clouds),
+                ("QNH", m.qnhHpa.map { Fmt.pressure($0) } ?? "–"), ("T / DP", Fmt.temperatures(m))]
+    }
+
+    @ViewBuilder private var notices: some View {
+        let window = model.briefingWindow
+        let critical = model.notams.notams(waypoint.ident, from: window.from, to: window.to).filter(\.category.isCritical)
+        let airport = model.airport(waypoint).map { AirportNotice.notices(for: $0, fuelGrade: model.currentAircraft?.fuel.grade).filter(\.isCritical) } ?? []
+        ForEach(critical.prefix(3)) { Notice(text: $0.category.title + " · " + $0.id, symbol: $0.category.symbol, color: Ink.warning).font(.subheadline) }
+        ForEach(airport, id: \.self) { Notice(text: $0.title, symbol: $0.symbol, color: Ink.caution).font(.subheadline) }
     }
 }
 
@@ -109,7 +187,6 @@ private struct BriefingCard: View {
 struct WeatherPanel: View {
     let metar: Metar
     var runways: [Runway] = []
-    private func temperature(_ celsius: Double?) -> String { celsius.map { Fmt.number(Units.now.temperature.show($0)) } ?? "–" }
     var body: some View {
         HStack(spacing: 18) {
             WindDial(direction: metar.windVariable ? nil : metar.windDirection, speed: metar.windSpeed, gust: metar.gust, runways: runways).frame(width: 112, height: 112)
@@ -120,7 +197,7 @@ struct WeatherPanel: View {
                 }
                 HStack(alignment: .top) {
                     Stat(label: "QNH", value: metar.qnhHpa.map { Fmt.pressure($0) } ?? "–")
-                    Stat(label: "T / DP", value: temperature(metar.temperature) + " / " + temperature(metar.dewPoint) + " " + Units.now.temperature.rawValue)
+                    Stat(label: "T / DP", value: Fmt.temperatures(metar))
                 }
                 if !metar.isCavok, let clouds = metar.cloudText { Label { Text(verbatim: clouds) } icon: { Image(systemName: "cloud.fill") }.font(.subheadline).monospacedDigit().foregroundStyle(Ink.text) }
                 if !metar.weather.isEmpty { Label { Text(verbatim: metar.weather.joined(separator: " ")) } icon: { Image(systemName: "cloud.fog.fill") }.font(.subheadline).foregroundStyle(Ink.caution) }
@@ -233,7 +310,7 @@ struct AirportScreen: View {
     }
 
     @ViewBuilder private var notams: some View {
-        if !model.notams.hasLogin { LinkCard(text: L("notam_setup"), symbol: "person.badge.key") { SettingsScreen() } } else { Card {
+        if !model.notams.hasLogin { NotamSetup() } else { Card {
             Text(verbatim: "NOTAM").font(.headline)
             if let entry = model.notams.entries[waypoint.ident] {
                 let window = model.briefingWindow, list = model.notams.notams(waypoint.ident, from: window.from, to: window.to)

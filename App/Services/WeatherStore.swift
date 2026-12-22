@@ -59,6 +59,8 @@ final class NotamStore {
     private(set) var isLoading = false
     private(set) var error: String?
     private(set) var hasLogin = false
+    /// The user does not want NOTAMs. Entering a login in the settings still turns them on.
+    var isSetupHidden = Storage.defaults.bool(forKey: "notamSetupHidden") { didSet { Storage.defaults.set(isSetupHidden, forKey: "notamSetupHidden") } }
     @ObservationIgnored private var token: (value: String, expires: Date)?
 
     init() {

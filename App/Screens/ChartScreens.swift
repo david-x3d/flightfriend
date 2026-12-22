@@ -120,7 +120,7 @@ struct OfflineCard: View {
                 item("offline_map", s.isLoadingCountries ? L("offline_loading") : s.missingCountries.isEmpty ? L("offline_ready") : s.missingCountries.map(\.name).joined(separator: ", "),
                      isReady: s.missingCountries.isEmpty && !s.isLoadingCountries)
                 item("offline_weather", s.weather.map { Fmt.age($0, now: model.now) } ?? L("offline_missing"), isReady: s.weather != nil)
-                item("offline_notam", model.notams.hasLogin ? s.notams.map { Fmt.age($0, now: model.now) } ?? L("offline_missing") : L("offline_no_login"), isReady: s.notams != nil)
+                if model.notams.hasLogin || !model.notams.isSetupHidden { item("offline_notam", model.notams.hasLogin ? s.notams.map { Fmt.age($0, now: model.now) } ?? L("offline_missing") : L("offline_no_login"), isReady: s.notams != nil) }
                 item("charts_title", model.notams.hasLogin ? L(s.charts ? "offline_ready" : "offline_missing") : L("offline_no_login"), isReady: s.charts)
             }
             Button {
