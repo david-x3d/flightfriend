@@ -130,6 +130,7 @@ struct SourcesScreen: View {
         ("Natural Earth", "Public Domain", "https://www.naturalearthdata.com"), ("NOAA Aviation Weather Center", "Public Domain", "https://aviationweather.gov"),
         ("autorouter / EUROCONTROL EAD", "autorouter.aero", "https://www.autorouter.aero"), ("World Magnetic Model 2025", "Public Domain", "https://www.ncei.noaa.gov/products/world-magnetic-model"),
         ("MapLibre Native", "BSD 2-Clause", "https://maplibre.org"), ("Noto Sans", "SIL OFL 1.1", "https://fonts.google.com/noto"),
+        ("timezone-boundary-builder", "ODbL 1.0", "https://github.com/evansiroky/timezone-boundary-builder"),
     ]
     var body: some View {
         List(sources, id: \.0) { name, license, url in

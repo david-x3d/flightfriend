@@ -6,7 +6,7 @@ public enum DataFieldKind: String, Codable, CaseIterable, Identifiable, Sendable
     case nextIdent, nextDistance, nextBearing, desiredTrack, crossTrack, nextEte, nextEta
     case destinationIdent, destinationDistance, destinationBearing, destinationEte, destinationEta, destinationEtaLocal
     case fuelRemaining, fuelAtDestination, endurance
-    case timeUtc, timeLocal, flightTime, gpsAccuracy
+    case timeUtc, timeLocal, timeDeparture, timeDestination, flightTime, gpsAccuracy
 
     public var id: String { rawValue }
 
@@ -19,7 +19,7 @@ public enum DataFieldKind: String, Codable, CaseIterable, Identifiable, Sendable
             case .next: [.nextIdent, .nextDistance, .nextBearing, .desiredTrack, .crossTrack, .nextEte, .nextEta]
             case .destination: [.destinationIdent, .destinationDistance, .destinationBearing, .destinationEte, .destinationEta, .destinationEtaLocal]
             case .fuel: [.fuelRemaining, .fuelAtDestination, .endurance]
-            case .time: [.timeUtc, .timeLocal, .flightTime]
+            case .time: [.timeUtc, .timeDeparture, .timeDestination, .timeLocal, .flightTime]
             }
         }
     }
@@ -27,7 +27,7 @@ public enum DataFieldKind: String, Codable, CaseIterable, Identifiable, Sendable
 
 public enum DataFieldValue: Hashable, Sendable {
     case knots(Double), feet(Double), feetPerMinute(Double), nauticalMiles(Double), meters(Double)
-    case degreesMagnetic(Double), duration(minutes: Double), utc(Date), local(Date), fuel(Double, FuelUnit), ident(String)
+    case degreesMagnetic(Double), duration(minutes: Double), utc(Date), local(Date), zoned(Date, TimeZone), fuel(Double, FuelUnit), ident(String)
     case offset(Double)
 }
 
@@ -41,6 +41,8 @@ public struct FlightSnapshot: Sendable {
     public var fuelUnit = FuelUnit.liters
     public var cruiseFlow = 0.0
     public var takeoff: Date?
+    public var departureZone: TimeZone?
+    public var destinationZone: TimeZone?
     public var now: Date
 
     public init(now: Date) { self.now = now }
@@ -81,6 +83,8 @@ public struct FlightSnapshot: Sendable {
             return .duration(minutes: fuelRemaining / cruiseFlow * 60)
         case .timeUtc: return .utc(now)
         case .timeLocal: return .local(now)
+        case .timeDeparture: return departureZone.map { .zoned(now, $0) }
+        case .timeDestination: return destinationZone.map { .zoned(now, $0) }
         case .flightTime: return takeoff.map { .duration(minutes: now.timeIntervalSince($0) / 60) }
         }
     }

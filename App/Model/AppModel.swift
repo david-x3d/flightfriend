@@ -218,7 +218,19 @@ final class AppModel {
         s.fuelUnit = currentAircraft?.fuel.unit ?? .liters
         s.cruiseFlow = currentAircraft?.performance.cruise.flow ?? 0
         s.takeoff = takeoff
+        s.departureZone = plan.waypoints.first.flatMap(zone)
+        s.destinationZone = plan.waypoints.last.flatMap(zone)
         return s
+    }
+
+    @ObservationIgnored private var zones: [Waypoint: TimeZone?] = [:]
+    /// Looking up the country takes a while, so every point is only looked up once.
+    private func zone(_ w: Waypoint) -> TimeZone? {
+        if let known = zones[w] { return known }
+        guard !world.countries.isEmpty else { return nil }
+        let zone = world.zones.zone(ident: w.kind == .airport ? w.ident : nil, country: country(at: w.coordinate)?.id)
+        zones[w] = .some(zone)
+        return zone
     }
 
     /// Fuel at the destination would be below the reserve.

@@ -74,3 +74,21 @@ final class RouteTerrainTests: XCTestCase {
         XCTAssertFalse(Terrain.tiles(along: [a], radiusNM: 10).isEmpty); XCTAssertTrue(Terrain.tiles(along: [], radiusNM: 10).isEmpty)
     }
 }
+
+final class AirportZoneTests: XCTestCase {
+    func testLocalTimeAtDepartureAndDestination() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../App/Resources/World/zones.tsv")
+        let zones = AirportZones(try String(contentsOf: file, encoding: .utf8))
+        let winter = Date(timeIntervalSince1970: 1_798_000_000), summer = winter.addingTimeInterval(182 * 86400)
+        func hours(_ ident: String?, _ country: String?, _ d: Date) -> Double? { zones.zone(ident: ident, country: country).map { Double($0.secondsFromGMT(for: d)) / 3600 } }
+        XCTAssertEqual(hours("EDDS", nil, winter), 1); XCTAssertEqual(hours("EDDS", nil, summer), 2)
+        XCTAssertEqual(hours("EGLL", nil, winter), 0); XCTAssertEqual(hours("LTAI", nil, winter), 3)
+        XCTAssertEqual(hours("GCTS", nil, winter), 0); XCTAssertEqual(hours("KJFK", nil, winter), -5); XCTAssertEqual(hours("VIDP", nil, summer), 5.5)
+        // Unlisted airfields: only where one time holds for the whole country.
+        XCTAssertEqual(hours("XXXX", "AT", winter), 1); XCTAssertNil(hours("XXXX", "US", winter)); XCTAssertNil(hours(nil, nil, winter))
+        var s = FlightSnapshot(now: winter)
+        XCTAssertNil(s.value(.timeDestination))
+        s.destinationZone = zones.zone(ident: "KJFK", country: nil)
+        XCTAssertEqual(s.value(.timeDestination), .zoned(winter, TimeZone(identifier: "America/New_York")!))
+    }
+}

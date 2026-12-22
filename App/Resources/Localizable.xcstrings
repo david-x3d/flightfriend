@@ -2993,6 +2993,40 @@
         }
       }
     },
+    "field_timeDeparture": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIME DEPT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIME DEPT"
+          }
+        }
+      }
+    },
+    "field_timeDestination": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIME DEST"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIME DEST"
+          }
+        }
+      }
+    },
     "field_timeLocal": {
       "extractionState": "manual",
       "localizations": {
@@ -3520,19 +3554,53 @@
         }
       }
     },
+    "fieldinfo_timeDeparture": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ortszeit am Abflugort"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local time at the departure"
+          }
+        }
+      }
+    },
+    "fieldinfo_timeDestination": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ortszeit am Ziel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local time at the destination"
+          }
+        }
+      }
+    },
     "fieldinfo_timeLocal": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ortszeit"
+            "value": "Ortszeit am Gerät"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Local time"
+            "value": "Local time of the device"
           }
         }
       }

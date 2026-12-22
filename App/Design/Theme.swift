@@ -84,7 +84,11 @@ enum Fmt {
         return f
     }()
     static func utc(_ date: Date) -> String { zulu.string(from: date) }
-    static func local(_ date: Date) -> String { date.formatted(date: .omitted, time: .shortened) }
+    static func local(_ date: Date, _ zone: TimeZone = .current) -> String {
+        var style = Date.FormatStyle(date: .omitted, time: .shortened)
+        style.timeZone = zone
+        return date.formatted(style)
+    }
     static func day(_ date: Date) -> String { date.formatted(date: .abbreviated, time: .omitted) }
     static func fuel(_ value: Double, _ unit: FuelUnit) -> String { inUnit(value, Units.now.fuelScale(unit)) }
     static func age(_ date: Date, now: Date = Date()) -> String {
@@ -123,6 +127,7 @@ extension DataFieldValue {
         case .duration(let m): return (Fmt.duration(minutes: m), "h")
         case .utc(let d): return (Fmt.utc(d), "")
         case .local(let d): return (Fmt.local(d), "LT")
+        case .zoned(let d, let zone): return (Fmt.local(d, zone), "LT")
         case .fuel(let v, let unit): return plain(v, u.fuelScale(unit))
         case .ident(let s): return (s, "")
         case .offset(let v): return (Fmt.number(abs(u.distance.scale.show(v)), 2), u.distance.rawValue + (abs(v) < 0.005 ? "" : v > 0 ? " R" : " L"))

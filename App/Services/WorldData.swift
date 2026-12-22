@@ -19,6 +19,7 @@ struct WorldData: Sendable {
     var countries: [Country] = []
     /// Lines of the bundled runway list by airport. They are read when an airport is opened.
     var runwayLines: [Substring: [Substring]] = [:]
+    var zones = AirportZones()
     /// GeoJSON of the bundled airports, used where no detailed data is downloaded.
     var airportShapes = Data()
 
@@ -28,6 +29,7 @@ struct WorldData: Sendable {
         let airports = text("airports.tsv")
         world.waypoints = NavIndex.world(airports: airports, navaids: text("navaids.tsv"))
         world.countries = countries()
+        world.zones = AirportZones(text("zones.tsv"))
         world.runwayLines = Dictionary(grouping: text("runways.tsv").split(separator: "\n")) { $0.prefix { $0 != "\t" } }
         return world
     }
