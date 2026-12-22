@@ -48,7 +48,7 @@ struct VisionCamera {
 }
 
 final class VisionRenderer: NSObject, MTKViewDelegate {
-    struct Uniforms { var matrix: simd_float4x4; var eye: SIMD4<Float>; var params: SIMD4<Float> }
+    struct Uniforms { var matrix: simd_float4x4; var eye: SIMD4<Float>; var params: SIMD4<Float>; var inverse: simd_float4x4 }
     struct Mesh: @unchecked Sendable {
         var frame: LocalFrame
         var version: Int
@@ -61,7 +61,7 @@ final class VisionRenderer: NSObject, MTKViewDelegate {
     }
 
     private let device: MTLDevice, queue: MTLCommandQueue
-    private let terrainState, shapeState: MTLRenderPipelineState
+    private let terrainState, shapeState, skyState: MTLRenderPipelineState
     private let depth: MTLDepthStencilState
     private let model: AppModel
     private var mesh: Mesh?
@@ -93,9 +93,11 @@ final class VisionRenderer: NSObject, MTKViewDelegate {
         ds.depthCompareFunction = .lessEqual
         ds.isDepthWriteEnabled = true
         guard let t = pipeline("terrain_vertex", "terrain_fragment"), let s = pipeline("shape_vertex", "shape_fragment"),
+              let sky = pipeline("sky_vertex", "sky_fragment"),
               let depth = device.makeDepthStencilState(descriptor: ds) else { return nil }
         terrainState = t
         shapeState = s
+        skyState = sky
         self.depth = depth
         super.init()
     }
@@ -113,8 +115,11 @@ final class VisionRenderer: NSObject, MTKViewDelegate {
             let altitude = fix.altitudeFt * 0.3048
             let camera = VisionCamera(position: mesh.frame.point(fix.coordinate, altitude), track: fix.track ?? 0,
                                       attitude: attitude ?? Attitude(pitch: 0, bank: 0), aspect: Float(view.drawableSize.width / view.drawableSize.height))
-            var u = Uniforms(matrix: camera.matrix, eye: SIMD4(camera.position, 1), params: SIMD4(Float(altitude), (fix.groundSpeed ?? 0) > 40 ? 1 : 0, 0, 85_000))
+            var u = Uniforms(matrix: camera.matrix, eye: SIMD4(camera.position, 1), params: SIMD4(0, 0, 0, 85_000), inverse: camera.matrix.inverse)
             encoder.setDepthStencilState(depth)
+            encoder.setRenderPipelineState(skyState)
+            encoder.setFragmentBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
             encoder.setRenderPipelineState(terrainState)
             encoder.setVertexBuffer(mesh.vertices, offset: 0, index: 0)
             encoder.setVertexBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)

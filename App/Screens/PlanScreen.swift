@@ -20,8 +20,7 @@ struct PlanScreen: View {
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 10) {
-                    Picker("tab_plan", selection: $page) { ForEach(Page.allCases) { Text(verbatim: L("planpage_\($0.rawValue)")).tag($0) } }
-                        .pickerStyle(.segmented).controlSize(.large).frame(maxWidth: 620).glass(.capsule)
+                    PageBar(page: $page).frame(maxWidth: 620)
                 }
                 .padding(.horizontal, 16).padding(.vertical, 8).frame(maxWidth: .infinity)
             }
@@ -37,6 +36,24 @@ struct PlanScreen: View {
             .sheet(isPresented: $isShowingSaved) { SavedPlans().glassSheet(full: true) }
             .onAppear { if let p = UserDefaults.standard.string(forKey: "page").flatMap(Page.init(rawValue:)), Demo.isOn { page = p } }
         }
+    }
+}
+
+/// Looks like the tab bar above it. The system's segmented control is a lighter gray.
+private struct PageBar: View {
+    @Binding var page: PlanScreen.Page
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(PlanScreen.Page.allCases) { p in
+                Button { withAnimation(.snappy) { page = p } } label: {
+                    Text(verbatim: L("planpage_\(p.rawValue)")).font(.body.weight(p == page ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
+                        .foregroundStyle(Ink.text).frame(maxWidth: .infinity, minHeight: 44)
+                        .background(.white.opacity(p == page ? 0.16 : 0), in: .capsule).contentShape(.capsule)
+                }
+                .buttonStyle(.plain).accessibilityAddTraits(p == page ? .isSelected : [])
+            }
+        }
+        .padding(4).glass(.capsule)
     }
 }
 
@@ -145,7 +162,7 @@ private struct RoutePage: View {
         .onChange(of: model.plan.waypoints) { if !isTyping && !notes.contains(where: { $0.kind == .unknown }) { text = RouteParser.text(for: model.plan) } }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { EditButton() } }
         .sheet(isPresented: $isSearching) { WaypointSearch(title: "plan_add_waypoint") { model.append($0); isSearching = false }.glassSheet(full: true) }
-        .sheet(isPresented: $isShowingFormats) { RouteFormats { text = $0; isShowingFormats = false }.glassSheet() }
+        .sheet(isPresented: $isShowingFormats) { RouteFormats { text = $0; isShowingFormats = false }.glassSheet(full: true) }
     }
 
     private func role(_ i: Int) -> String? {
@@ -198,7 +215,7 @@ private struct RouteFormats: View {
             .glassPage()
             .navigationTitle("plan_formats").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("common_done") { dismiss() } }
-        }.presentationDetents([.medium, .large])
+        }
     }
 }
 

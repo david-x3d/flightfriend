@@ -6665,40 +6665,6 @@
         }
       }
     },
-    "svt_legend_amber": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weniger als 1000 ft darunter"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Less than 1000 ft below"
-          }
-        }
-      }
-    },
-    "svt_legend_red": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gelände auf Flughöhe"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terrain at your altitude"
-          }
-        }
-      }
-    },
     "svt_level": {
       "extractionState": "manual",
       "localizations": {

@@ -20,7 +20,6 @@ struct VisionScreen: View {
                     MapAlerts(isVision: true).padding(.top, 84)
                     Spacer()
                     HStack(alignment: .bottom) {
-                        Legend()
                         Spacer()
                         if model.simulator == nil, model.hasReceiverAttitude { Chip(text: "AHRS", color: Ink.ok) }
                         else if model.simulator == nil { Button("svt_level") { model.location.setLevel() }.glassButton(prominent: true).controlSize(.large) }
@@ -44,22 +43,6 @@ struct VisionScreen: View {
         }
         if !model.hasReceiverAttitude, !model.location.isLevelSet || model.location.attitude == nil { return .notLevel }
         return model.isAttitudePlausible ? nil : .unreliableAttitude
-    }
-}
-
-private struct Legend: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            row(Ink.warning, "svt_legend_red")
-            row(Ink.caution, "svt_legend_amber")
-        }
-        .font(.caption.weight(.semibold)).padding(10).glass(.rect(cornerRadius: 14), tint: .black.opacity(0.4))
-    }
-    private func row(_ color: Color, _ text: LocalizedStringKey) -> some View {
-        HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 3).fill(color).frame(width: 16, height: 12)
-            Text(text).foregroundStyle(.white)
-        }
     }
 }
 
