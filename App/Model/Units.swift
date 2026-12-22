@@ -35,12 +35,23 @@ extension NumberField {
 }
 
 struct UnitsScreen: View {
+    private func preset(_ title: LocalizedStringKey, _ symbol: String, _ settings: UnitSettings) -> some View {
+        let isActive = Units.shared.settings == settings
+        return Button { Units.shared.settings = settings } label: {
+            HStack {
+                Label(title, systemImage: symbol)
+                Spacer()
+                if isActive { Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Ink.ok) }
+            }.contentShape(.rect)
+        }.accessibilityAddTraits(isActive ? .isSelected : [])
+    }
+
     var body: some View {
         @Bindable var units = Units.shared
         Form { Group {
             Section {
-                Button("unit_preset_aviation", systemImage: "airplane") { units.settings = .aviation }.disabled(units.settings == .aviation)
-                Button("unit_preset_metric", systemImage: "ruler") { units.settings = .metric }.disabled(units.settings == .metric)
+                preset("unit_preset_aviation", "airplane", .aviation)
+                preset("unit_preset_metric", "ruler", .metric)
             }
             Section {
                 picker("unit_speed", $units.settings.speed, UnitSettings.Speed.forFlight)

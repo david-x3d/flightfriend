@@ -166,7 +166,9 @@ private struct FlightDisplay: View {
         let w: CGFloat = 82, h = min(340, size.height * 0.55)
         let box = CGRect(x: onRight ? size.width - w - 10 : 10, y: (size.height - h) / 2, width: w, height: h)
         c.fill(Path(roundedRect: box, cornerRadius: 10), with: .color(.black.opacity(0.5)))
-        c.draw(text(label, 12, Ink.muted), at: CGPoint(x: box.midX, y: box.minY - 12))
+        // On its own plate: the sky behind it is too bright for small text.
+        c.fill(Path(roundedRect: CGRect(x: box.minX, y: box.minY - 26, width: w, height: 22), cornerRadius: 7), with: .color(.black.opacity(0.5)))
+        c.draw(text(label, 13), at: CGPoint(x: box.midX, y: box.minY - 15))
         if let value {
             var inner = c
             inner.clip(to: Path(roundedRect: box, cornerRadius: 10))

@@ -104,7 +104,7 @@ struct BalancePage: View {
             }
         }
         .chartXScale(domain: arms.min()! - armPad...arms.max()! + armPad).chartYScale(domain: masses.min()! - massPad...masses.max()! + massPad)
-        .chartXAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let d = v.as(Double.self) { Text(verbatim: Fmt.number(d, b.armUnit == "M" ? 2 : 0) + " " + b.armUnit.lowercased()) } } } }
+        .chartXAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel(anchor: .top, collisionResolution: .disabled) { if let d = v.as(Double.self) { Text(verbatim: Fmt.number(d, b.armUnit == "M" ? 2 : 0) + " " + b.armUnit.lowercased()) } } } }
         .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let d = v.as(Double.self) { Text(verbatim: Fmt.number(d) + " " + mass.symbol) } } } }
         .accessibilityLabel(Text("wb_title"))
     }

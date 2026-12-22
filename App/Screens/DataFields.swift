@@ -18,7 +18,7 @@ struct DataFieldBar: View {
                 GridRow {
                     ForEach(0..<(count / rows), id: \.self) { column in
                         let i = row * (count / rows) + column
-                        Button { editing = Slot(id: i) } label: { cell(model.fields[i], snapshot) }.buttonStyle(.plain)
+                        Button { editing = Slot(id: i) } label: { cell(model.fields[i], snapshot, isLast: column == count / rows - 1) }.buttonStyle(.plain)
                     }
                 }
             }
@@ -28,7 +28,7 @@ struct DataFieldBar: View {
         .task { if Demo.sheet == "field" { try? await Task.sleep(for: .seconds(4)); editing = Slot(id: 0) } }
     }
 
-    private func cell(_ kind: DataFieldKind, _ s: FlightSnapshot) -> some View {
+    private func cell(_ kind: DataFieldKind, _ s: FlightSnapshot, isLast: Bool) -> some View {
         let parts = s.value(kind)?.parts
         return VStack(spacing: 1) {
             Text(verbatim: kind.label).font(.caption.weight(.semibold)).foregroundStyle(Ink.muted)
@@ -41,7 +41,7 @@ struct DataFieldBar: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(.horizontal, 4).padding(.vertical, 7)
         .frame(maxWidth: .infinity, minHeight: 54)
-        .overlay(alignment: .trailing) { Rectangle().fill(.white.opacity(0.12)).frame(width: 1).padding(.vertical, 10) }
+        .overlay(alignment: .trailing) { Rectangle().fill(.white.opacity(isLast ? 0 : 0.12)).frame(width: 1).padding(.vertical, 10) }
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: kind.explanation))

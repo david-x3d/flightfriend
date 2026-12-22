@@ -37,7 +37,7 @@ extension View {
 
     /// Every sheet uses this, so all of them look the same and open at full size.
     func glassSheet() -> some View {
-        environment(\.isInSheet, true).presentationSizing(.page).presentationCornerRadius(32).presentationBackground { SheetGlass() }
+        clipShape(.rect(cornerRadius: 32, style: .continuous)).environment(\.isInSheet, true).presentationSizing(.page).presentationCornerRadius(32).presentationBackground { SheetGlass() }
     }
 }
 

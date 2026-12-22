@@ -147,6 +147,7 @@ private struct RoutePage: View {
         .scrollDismissesKeyboard(.interactively)
         .toast($toast)
         .onAppear { text = RouteParser.text(for: model.plan) }
+        .task { if Demo.sheet == "formats" { try? await Task.sleep(for: .seconds(3)); isShowingFormats = true } }
         .onChange(of: model.plan.waypoints) { if !isTyping && !notes.contains(where: { $0.kind == .unknown }) { text = RouteParser.text(for: model.plan) } }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { EditButton() } }
         .sheet(isPresented: $isSearching) { WaypointSearch(title: "plan_add_waypoint") { model.append($0); isSearching = false }.glassSheet() }
