@@ -2,6 +2,7 @@ import CoreLocation
 import CoreMotion
 import FlightCore
 import Observation
+import os
 import UIKit
 
 /// GPS, compass and attitude from the device.
@@ -22,6 +23,7 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     @ObservationIgnored private var leveling = AutoLevel()
     @ObservationIgnored private var motionUsers = 0
     @ObservationIgnored private var isWanted = false
+    @ObservationIgnored private var headingAccuracy = -2.0
     @ObservationIgnored private var hold = CompassHold()
     @ObservationIgnored private var lastMotion: TimeInterval?
 
@@ -106,6 +108,10 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateHeading heading: CLHeading) {
+        if heading.headingAccuracy != headingAccuracy {
+            headingAccuracy = heading.headingAccuracy
+            Logger(subsystem: "flightfriend", category: "compass").notice("heading accuracy \(heading.headingAccuracy, privacy: .public)")
+        }
         magneticHeading = heading.headingAccuracy >= 0 && heading.headingAccuracy < 30 ? heading.magneticHeading : nil
     }
 

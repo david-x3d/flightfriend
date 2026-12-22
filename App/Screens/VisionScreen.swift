@@ -205,7 +205,10 @@ private struct FlightDisplay: View {
     private func heading(_ c: GraphicsContext, _ size: CGSize) {
         let w = min(520, size.width - 24), box = CGRect(x: (size.width - w) / 2, y: 10, width: w, height: 40), pixels: CGFloat = 5
         c.fill(Path(roundedRect: box, cornerRadius: 10), with: .color(.black.opacity(0.5)))
-        guard let track = view.direction.map({ Geo.normalize($0 - variation) }) else { return }
+        guard let track = view.direction.map({ Geo.normalize($0 - variation) }) else {
+            c.draw(text("HDG – –", 20), at: CGPoint(x: box.midX, y: box.midY))
+            return
+        }
         let plate = CGRect(x: box.minX, y: box.maxY + 4, width: 44, height: 22)
         c.fill(Path(roundedRect: plate, cornerRadius: 7), with: .color(.black.opacity(0.5)))
         c.draw(text(view.isTrack ? "TRK" : "HDG", 13), at: CGPoint(x: plate.midX, y: plate.midY))

@@ -125,7 +125,10 @@ final class VisionRenderer: NSObject, MTKViewDelegate {
         let fix = eye.fix
         rebuildIfNeeded(fix)
         if let mesh, view.drawableSize.height > 0 {
-            let altitude = fix.altitudeFt * 0.3048
+            // GPS altitude is often a few meters below the ground of the elevation model. The eye stays above
+            // it, otherwise a parked aircraft looks at the terrain from below. The altitude tape is not changed.
+            let ground = model.terrain.elevationM(fix.coordinate).map { max(0, $0) + 15 }
+            let altitude = max(fix.altitudeFt * 0.3048, ground ?? -.infinity)
             let camera = VisionCamera(position: mesh.frame.point(fix.coordinate, altitude), track: eye.direction ?? 0,
                                       attitude: eye.attitude ?? Attitude(pitch: 0, bank: 0), aspect: Float(view.drawableSize.width / view.drawableSize.height))
             var u = Uniforms(matrix: camera.matrix, eye: SIMD4(camera.position, 1), params: SIMD4(0, 0, 0, 85_000), inverse: camera.matrix.inverse)
