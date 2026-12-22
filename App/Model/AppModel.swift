@@ -254,7 +254,7 @@ final class AppModel {
             if !traffic.isEmpty { traffic = [] }
             return
         }
-        let before = traffic.first?.threat ?? .none
+        let before = traffic.first?.threat ?? Traffic.Threat.none
         traffic = receiver.traffic(around: isPositionUsable ? fix?.coordinate : nil, ownAddress: currentAircraft?.identity.modeSAddress, now: now)
         if let top = traffic.first?.threat, top == .close, before < .close { UINotificationFeedbackGenerator().notificationOccurred(.error) }
     }
