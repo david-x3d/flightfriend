@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 struct MoreScreen: View {
     @Environment(AppModel.self) private var model
-    enum Destination: String, Hashable { case aircraft, logs, downloads, settings, sources }
+    enum Destination: String, Hashable { case aircraft, logs, downloads, settings, sources, units }
     @Environment(\.horizontalSizeClass) private var width
     @State private var path: [Destination] = []
     @State private var hasKey = false
@@ -29,6 +29,7 @@ struct MoreScreen: View {
                 case .downloads: DownloadsScreen()
                 case .settings: SettingsScreen()
                 case .sources: SourcesScreen()
+                case .units: UnitsScreen()
                 }
             }
             .onAppear { if Demo.isOn, path.isEmpty, let d = UserDefaults.standard.string(forKey: "open").flatMap(Destination.init(rawValue:)) { path = [d] } }
@@ -72,6 +73,7 @@ struct SettingsScreen: View {
     var body: some View {
         @Bindable var model = model
         Form { Group {
+            Section { NavigationLink { UnitsScreen() } label: { Label("unit_title", systemImage: "ruler") } }
             Section {
                 SecureField("set_openaip_key", text: $key).textContentType(.password).autocorrectionDisabled().textInputAutocapitalization(.never)
                     .onChange(of: key) { Keychain.write(key, .openAIP) }

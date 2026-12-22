@@ -39,7 +39,28 @@ enum Fmt {
         let v = (value * pow(10, Double(digits))).rounded() == 0 ? 0 : value // no "-0"
         return v.formatted(.number.precision(.fractionLength(digits)))
     }
-    static func distance(_ nm: Double) -> String { number(nm, abs(nm) < 100 ? 1 : 0) }
+    // Values come in the internal unit and leave in the chosen one, with its symbol.
+    static func distanceParts(_ nm: Double) -> (value: String, unit: String) {
+        let s = Units.now.distance.scale, v = s.show(nm)
+        return (number(v, abs(v) < 100 ? 1 : 0), s.symbol)
+    }
+    static func dist(_ nm: Double) -> String { let p = distanceParts(nm); return p.value + " " + p.unit }
+    static func inUnit(_ value: Double, _ s: UnitScale) -> String { number(s.show(value), s.digits) + " " + s.symbol }
+    static func speed(_ knots: Double) -> String { inUnit(knots, Units.now.speed.scale) }
+    static func wind(_ knots: Double) -> String { inUnit(knots, Units.now.wind.scale) }
+    static func windNumber(_ knots: Double) -> String { let s = Units.now.wind.scale; return number(s.show(knots), s.digits) }
+    static func altitude(_ feet: Double) -> String { inUnit(feet, Units.now.altitude.scale) }
+    static func verticalSpeed(_ fpm: Double) -> (value: String, unit: String) {
+        let s = Units.now.verticalSpeed.scale
+        return (s.digits == 0 ? number((fpm / 50).rounded() * 50) : number(s.show(fpm), s.digits), s.symbol)
+    }
+    static func mass(_ value: Double, _ unit: MassUnit) -> String { inUnit(value, Units.now.massScale(unit)) }
+    /// Rounds up, because "0 kg too heavy" would look fine.
+    static func excessMass(_ value: Double, _ unit: MassUnit) -> String { let s = Units.now.massScale(unit); return number(s.show(value).rounded(.up)) + " " + s.symbol }
+    static func pressure(_ hPa: Double) -> String {
+        let s = Units.now.pressure.scale
+        return (s.digits == 0 ? String(Int(hPa)) : number(s.show(hPa), s.digits)) + " " + s.symbol
+    }
     static func course(_ degrees: Double) -> String {
         let d = Int(degrees.rounded()) % 360
         return String(format: "%03d°", d == 0 ? 360 : d)
@@ -59,7 +80,7 @@ enum Fmt {
     static func utc(_ date: Date) -> String { zulu.string(from: date) }
     static func local(_ date: Date) -> String { date.formatted(date: .omitted, time: .shortened) }
     static func day(_ date: Date) -> String { date.formatted(date: .abbreviated, time: .omitted) }
-    static func fuel(_ value: Double, _ unit: FuelUnit) -> String { number(value, unit == .liters ? 0 : 1) + " " + unit.rawValue }
+    static func fuel(_ value: Double, _ unit: FuelUnit) -> String { inUnit(value, Units.now.fuelScale(unit)) }
     static func age(_ date: Date, now: Date = Date()) -> String {
         let m = Int(max(0, now.timeIntervalSince(date)) / 60)
         if m < 90 { return L("age_minutes", "\(m)") }
@@ -82,19 +103,23 @@ extension DataFieldKind {
 
 extension DataFieldValue {
     var parts: (value: String, unit: String) {
+        let u = Units.now
+        func plain(_ v: Double, _ s: UnitScale) -> (String, String) { (Fmt.number(s.show(v), s.digits), s.symbol) }
         switch self {
-        case .knots(let v): (Fmt.number(v), "kt")
-        case .feet(let v): (Fmt.number((v / 10).rounded() * 10), "ft")
-        case .feetPerMinute(let v): (Fmt.number((v / 50).rounded() * 50), "fpm")
-        case .nauticalMiles(let v): (Fmt.distance(v), "NM")
-        case .meters(let v): (Fmt.number(v), "m")
-        case .degreesMagnetic(let v): (Fmt.course(v), "M")
-        case .duration(let m): (Fmt.duration(minutes: m), "h")
-        case .utc(let d): (Fmt.utc(d), "")
-        case .local(let d): (Fmt.local(d), "LT")
-        case .fuel(let v, let u): (Fmt.number(v, u == .liters ? 0 : 1), u.rawValue)
-        case .ident(let s): (s, "")
-        case .offset(let v): (Fmt.number(abs(v), 2), abs(v) < 0.005 ? "NM" : v > 0 ? "NM R" : "NM L")
+        case .knots(let v): return plain(v, u.speed.scale)
+        case .feet(let v):
+            let step = u.altitude == .feet ? 10.0 : 5
+            return (Fmt.number((u.altitude.scale.show(v) / step).rounded() * step), u.altitude.rawValue)
+        case .feetPerMinute(let v): return Fmt.verticalSpeed(v)
+        case .nauticalMiles(let v): return Fmt.distanceParts(v)
+        case .meters(let v): return plain(v, u.runway.scale)
+        case .degreesMagnetic(let v): return (Fmt.course(v), "M")
+        case .duration(let m): return (Fmt.duration(minutes: m), "h")
+        case .utc(let d): return (Fmt.utc(d), "")
+        case .local(let d): return (Fmt.local(d), "LT")
+        case .fuel(let v, let unit): return plain(v, u.fuelScale(unit))
+        case .ident(let s): return (s, "")
+        case .offset(let v): return (Fmt.number(abs(u.distance.scale.show(v)), 2), u.distance.rawValue + (abs(v) < 0.005 ? "" : v > 0 ? " R" : " L"))
         }
     }
 }

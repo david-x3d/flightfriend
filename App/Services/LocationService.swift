@@ -11,12 +11,12 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
     private(set) var magneticHeading: Double?
     private(set) var authorization: CLAuthorizationStatus = .notDetermined
     private(set) var attitude: Attitude?
-    private(set) var isLevelSet = false
 
     @ObservationIgnored var onFix: ((Fix) -> Void)?
     @ObservationIgnored private let manager = CLLocationManager()
     @ObservationIgnored private let motion = CMMotionManager()
-    @ObservationIgnored private var reference: AttitudeReference?
+    @ObservationIgnored private var leveling = AutoLevel()
+    @ObservationIgnored private var motionUsers = 0
 
     override init() {
         super.init()
@@ -39,29 +39,36 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
         manager.showsBackgroundLocationIndicator = on
     }
 
+    /// The 3D view can be on two pages. Motion stops when the last one is gone.
     func startMotion() {
+        motionUsers += 1
         guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive else { return }
         motion.deviceMotionUpdateInterval = 1 / 30
         motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
             guard let g = data?.gravity else { return }
-            MainActor.assumeIsolated { self?.attitude = self?.reference?.attitude(gravity: SIMD3(g.x, g.y, g.z)) }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.attitude = self.leveling.update(gravity: SIMD3(g.x, g.y, g.z), screenUp: Self.screenUp, time: Date())
+            }
         }
     }
 
-    func stopMotion() { motion.stopDeviceMotionUpdates() }
+    func stopMotion() {
+        motionUsers = max(0, motionUsers - 1)
+        if motionUsers == 0 { motion.stopDeviceMotionUpdates() }
+    }
 
-    /// Takes the present mounting position as wings level, nose level.
-    func setLevel() {
-        guard let g = motion.deviceMotion?.gravity else { return }
-        let orientation = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.interfaceOrientation
-        let up: SIMD3<Double> = switch orientation {
+    /// GPS tells the level reference when the aircraft flies straight.
+    func updateLevel(_ fix: Fix, verticalSpeed: Double?) { leveling.update(fix: fix, verticalSpeed: verticalSpeed) }
+
+    /// Top edge of the interface in device axes.
+    private static var screenUp: SIMD3<Double> {
+        switch (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.interfaceOrientation {
         case .landscapeLeft: SIMD3(1, 0, 0)
         case .landscapeRight: SIMD3(-1, 0, 0)
         case .portraitUpsideDown: SIMD3(0, -1, 0)
         default: SIMD3(0, 1, 0)
         }
-        reference = AttitudeReference(gravity: SIMD3(g.x, g.y, g.z), screenUp: up)
-        isLevelSet = reference != nil
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

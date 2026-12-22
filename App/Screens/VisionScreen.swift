@@ -3,6 +3,8 @@ import SwiftUI
 
 struct VisionScreen: View {
     @Environment(AppModel.self) private var model
+    /// Next to the map, which then shows the alerts for both.
+    var isSplit = false
 
     var body: some View {
         ZStack {
@@ -17,13 +19,12 @@ struct VisionScreen: View {
                 }
                 .allowsHitTesting(false).accessibilityElement().accessibilityLabel(Text("tab_vision"))
                 VStack {
-                    MapAlerts(isVision: true).padding(.top, 84)
+                    if !isSplit { MapAlerts(isVision: true).padding(.top, 84) }
                     Spacer()
                     HStack(alignment: .bottom) {
                         Spacer()
                         if model.simulator == nil, model.hasReceiverAttitude { Chip(text: "AHRS", color: Ink.ok) }
-                        else if model.simulator == nil { Button("svt_level") { model.location.setLevel() }.glassButton(prominent: true).controlSize(.large) }
-                        else { Chip(text: "SIM", color: Ink.caution) }
+                        else if model.simulator != nil { Chip(text: "SIM", color: Ink.caution) }
                     }.padding(14)
                 }
             }
@@ -41,7 +42,7 @@ struct VisionScreen: View {
         case .poor: return .poorPosition
         default: return .noPosition
         }
-        if !model.hasReceiverAttitude, !model.location.isLevelSet || model.location.attitude == nil { return .notLevel }
+        if !model.hasReceiverAttitude, model.location.attitude == nil { return .notLevel }
         return model.isAttitudePlausible ? nil : .unreliableAttitude
     }
 }
@@ -61,10 +62,7 @@ private struct InvalidView: View {
             VStack(spacing: 14) {
                 Text("svt_invalid").font(.largeTitle.weight(.heavy)).foregroundStyle(Ink.warning)
                 Text(message).font(.title3).multilineTextAlignment(.center)
-                if reason == .notLevel || reason == .unreliableAttitude {
-                    Text("svt_level_help").font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    Button("svt_level") { model.location.setLevel() }.glassButton(prominent: true).controlSize(.large)
-                }
+                if reason == .notLevel || reason == .unreliableAttitude { Text("svt_level_help").font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center) }
                 if model.result != nil {
                     Button("sim_start", systemImage: "play.fill") { model.startSimulation() }.glassButton().controlSize(.large)
                 }
@@ -90,12 +88,13 @@ private struct FlightDisplay: View {
     let progress: RouteProgress?
 
     var body: some View {
+        let u = Units.now
         Canvas { c, size in
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
             let scale = size.height / 2 / tan(Double(VisionCamera.verticalFOV) / 2) // points per unit tangent
             attitudeLayer(c, center, scale)
-            tape(c, size, value: fix.groundSpeed, step: 10, pixels: 3.4, onRight: false, label: "GS kt")
-            tape(c, size, value: fix.altitudeFt, step: 100, pixels: 0.34, onRight: true, label: "ALT ft")
+            tape(c, size, value: fix.groundSpeed.map(u.speed.scale.show), step: u.speed == .kilometers ? 20 : 10, pixels: 3.4 / u.speed.scale.factor, onRight: false, label: "GS " + u.speed.rawValue)
+            tape(c, size, value: u.altitude.scale.show(fix.altitudeFt), step: u.altitude == .feet ? 100 : 50, pixels: 0.34 / u.altitude.scale.factor, onRight: true, label: "ALT " + u.altitude.rawValue)
             heading(c, size)
         }
     }
@@ -110,8 +109,8 @@ private struct FlightDisplay: View {
     }
 
     private func attitudeLayer(_ c: GraphicsContext, _ center: CGPoint, _ scale: Double) {
-        // Everything stays between the tapes, also on a narrow phone.
-        let radius = min(158, center.x - 104)
+        // Everything stays between the tapes and below the heading, also in a small view.
+        let radius = max(40, min(158, center.x - 104, center.y - 88))
         var ladder = c
         ladder.clip(to: Path(CGRect(x: center.x - radius, y: center.y - radius + 18, width: radius * 2, height: radius * 2 - 36)))
         ladder.translateBy(x: center.x, y: center.y)
@@ -186,8 +185,8 @@ private struct FlightDisplay: View {
         c.stroke(Path(roundedRect: pointer, cornerRadius: 6), with: .color(.white), lineWidth: 2)
         c.draw(text(value.map { String(Int(($0 / (onRight ? 10 : 1)).rounded()) * (onRight ? 10 : 1)) } ?? "– –", 23), at: CGPoint(x: pointer.midX, y: pointer.midY))
         if onRight {
-            let vs = Int((verticalSpeed / 50).rounded()) * 50
-            c.draw(text((vs > 0 ? "+" : "") + "\(vs) fpm", 14), at: CGPoint(x: box.midX, y: box.maxY + 14))
+            let vs = Fmt.verticalSpeed(verticalSpeed)
+            c.draw(text((verticalSpeed >= 25 ? "+" : "") + vs.value + " " + vs.unit, 14), at: CGPoint(x: box.midX, y: box.maxY + 14))
         }
     }
 
@@ -218,7 +217,7 @@ private struct FlightDisplay: View {
         c.stroke(Path(roundedRect: pointer, cornerRadius: 6), with: .color(.white), lineWidth: 2)
         c.draw(text(Fmt.course(track), 20), at: CGPoint(x: pointer.midX, y: pointer.midY))
         if let progress {
-            c.draw(text("\(progress.next.ident)  \(Fmt.distance(progress.next.distance)) NM", 15, Ink.route), at: CGPoint(x: box.midX, y: box.maxY + 14))
+            c.draw(text("\(progress.next.ident)  \(Fmt.dist(progress.next.distance))", 15, Ink.route), at: CGPoint(x: box.midX, y: box.maxY + 14))
         }
     }
 }

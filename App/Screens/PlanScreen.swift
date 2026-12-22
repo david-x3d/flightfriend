@@ -33,7 +33,7 @@ struct PlanScreen: View {
                     } else { Button("sim_stop", systemImage: "stop.fill") { model.stopSimulation() } }
                 }
             }
-            .sheet(isPresented: $isShowingSaved) { SavedPlans().glassSheet(full: true) }
+            .sheet(isPresented: $isShowingSaved) { SavedPlans().glassSheet() }
             .onAppear { if let p = UserDefaults.standard.string(forKey: "page").flatMap(Page.init(rawValue:)), Demo.isOn { page = p } }
         }
     }
@@ -66,7 +66,7 @@ private struct RouteHero: View {
         Card {
             RouteStrip(result: result)
             HStack(alignment: .top, spacing: 10) {
-                Stat(label: "DIST", value: Fmt.distance(result.distance) + " NM")
+                Stat(label: "DIST", value: Fmt.dist(result.distance))
                 Stat(label: "ETE", value: Fmt.duration(minutes: result.minutes) + " h")
                 VStack(alignment: .leading, spacing: 1) {
                     Stat(label: "ETA", value: Fmt.utc(eta))
@@ -148,11 +148,11 @@ private struct RoutePage: View {
                 }
                 DatePicker("plan_departure", selection: $model.plan.departureTime)
                 ValueRow(title: "plan_departure_utc", value: Fmt.utc(model.plan.departureTime))
-                NumberField(title: "plan_altitude", unit: "ft", value: $model.plan.cruiseAltitudeFt)
-                NumberField(title: "plan_tas", unit: "kt", value: Binding(get: { model.plan.cruiseTas ?? model.currentAircraft?.performance.cruiseTas ?? 0 }, set: {
+                NumberField(title: "plan_altitude", scale: Units.now.altitude.scale, value: $model.plan.cruiseAltitudeFt)
+                NumberField(title: "plan_tas", scale: Units.now.speed.scale, value: Binding(get: { model.plan.cruiseTas ?? model.currentAircraft?.performance.cruiseTas ?? 0 }, set: {
                     model.plan.cruiseTas = $0 > 0 && $0 != model.currentAircraft?.performance.cruiseTas ? $0 : nil }))
                 NumberField(title: "plan_wind_from", unit: "°T", value: $model.plan.windFrom)
-                NumberField(title: "plan_wind_speed", unit: "kt", value: $model.plan.windSpeed)
+                NumberField(title: "plan_wind_speed", scale: Units.now.wind.scale, value: $model.plan.windSpeed)
             }
             }.glassRows()
         }
@@ -161,14 +161,14 @@ private struct RoutePage: View {
         .onAppear { text = RouteParser.text(for: model.plan) }
         .onChange(of: model.plan.waypoints) { if !isTyping && !notes.contains(where: { $0.kind == .unknown }) { text = RouteParser.text(for: model.plan) } }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { EditButton() } }
-        .sheet(isPresented: $isSearching) { WaypointSearch(title: "plan_add_waypoint") { model.append($0); isSearching = false }.glassSheet(full: true) }
-        .sheet(isPresented: $isShowingFormats) { RouteFormats { text = $0; isShowingFormats = false }.glassSheet(full: true) }
+        .sheet(isPresented: $isSearching) { WaypointSearch(title: "plan_add_waypoint") { model.append($0); isSearching = false }.glassSheet() }
+        .sheet(isPresented: $isShowingFormats) { RouteFormats { text = $0; isShowingFormats = false }.glassSheet() }
     }
 
     private func role(_ i: Int) -> String? {
         if i == 0 { return L("plan_from") }
         guard let legs = model.result?.legs, legs.indices.contains(i - 1) else { return nil }
-        return Fmt.course(legs[i - 1].magneticCourse) + " · " + Fmt.distance(legs[i - 1].distance) + " NM"
+        return Fmt.course(legs[i - 1].magneticCourse) + " · " + Fmt.dist(legs[i - 1].distance)
     }
 }
 
@@ -181,7 +181,7 @@ struct ProblemRow: View {
         case .tooFewWaypoints: Notice(text: L("problem_waypoints"), symbol: "point.topleft.down.to.point.bottomright.curvepath", color: Ink.muted)
         case .noSpeed:
             Button { isAdding = true } label: { Notice(text: L("problem_aircraft"), symbol: "airplane", color: Ink.touch) }
-                .sheet(isPresented: $isAdding) { AircraftEditor(aircraft: model.currentAircraft ?? Aircraft()).glassSheet(full: true) }
+                .sheet(isPresented: $isAdding) { AircraftEditor(aircraft: model.currentAircraft ?? Aircraft()).glassSheet() }
         case .windTooStrong(let ident): Notice(text: L("problem_wind", ident), symbol: "wind", color: Ink.warning)
         case .aboveCeiling: Notice(text: L("problem_ceiling"), symbol: "arrow.up.to.line", color: Ink.warning)
         }
@@ -239,7 +239,7 @@ private struct LegsPage: View {
             HStack {
                 Text(verbatim: leg.from.ident + " → " + leg.to.ident).font(.title3.weight(.bold)).foregroundStyle(isActive ? Ink.route : Ink.text)
                 Spacer()
-                Text(verbatim: Fmt.distance(leg.distance) + " NM").font(.headline).monospacedDigit().foregroundStyle(Ink.muted)
+                Text(verbatim: Fmt.dist(leg.distance)).font(.headline).monospacedDigit().foregroundStyle(Ink.muted)
             }
             HStack(spacing: 18) {
                 HeadingDial(heading: leg.magneticHeading, color: isActive ? Ink.route : Ink.touch)
@@ -250,7 +250,7 @@ private struct LegsPage: View {
                         Stat(label: "WCA", value: (leg.windCorrection >= 0.5 ? "+" : "") + Fmt.number(leg.windCorrection) + "°")
                     }
                     GridRow {
-                        Stat(label: "GS", value: Fmt.number(leg.groundSpeed) + " kt")
+                        Stat(label: "GS", value: Fmt.speed(leg.groundSpeed))
                         Stat(label: "ETE", value: Fmt.duration(minutes: leg.minutes) + " h")
                         Stat(label: "FUEL", value: Fmt.fuel(leg.fuel, model.currentAircraft?.fuel.unit ?? .liters))
                     }
@@ -273,7 +273,7 @@ private struct FuelPage: View {
             let unit = a.fuel.unit
             CardPage {
                 Card(highlight: model.plan.blockFuel > 0 && !r.isFuelSufficient ? Ink.warning : nil) {
-                    NumberField(title: "fuel_block", unit: unit.rawValue, value: $model.plan.blockFuel, digits: 1).font(.title3.weight(.semibold)).frame(minHeight: 44)
+                    NumberField(title: "fuel_block", scale: Units.now.fuelScale(unit), value: $model.plan.blockFuel, digits: 1).font(.title3.weight(.semibold)).frame(minHeight: 44)
                     if model.plan.blockFuel > 0 {
                         TankBar(result: r, block: model.plan.blockFuel, capacity: a.fuel.usable)
                         HStack(alignment: .top) {
@@ -284,7 +284,7 @@ private struct FuelPage: View {
                     }
                     status(r, a)
                     HStack(spacing: 12) {
-                        step(-5, "minus"); step(5, "plus")
+                        step(-5, "minus", unit); step(5, "plus", unit)
                         Button { model.plan.blockFuel = a.fuel.usable } label: { Label("fuel_fill", systemImage: "fuelpump.fill").lineLimit(1).frame(maxWidth: .infinity, minHeight: 32) }.glassButton()
                     }.controlSize(.large)
                 }
@@ -318,9 +318,10 @@ private struct FuelPage: View {
         } else { List { Group { if let problem = model.problem { ProblemRow(problem: problem) } }.glassRows() }.readableWidth() }
     }
 
-    private func step(_ amount: Double, _ symbol: String) -> some View {
-        Button { model.plan.blockFuel = max(0, model.plan.blockFuel + amount) } label: { Image(systemName: symbol).font(.title3.weight(.semibold)).frame(width: 34, height: 32) }
-            .glassButton().buttonRepeatBehavior(.enabled).accessibilityLabel(Text(verbatim: (amount > 0 ? "+" : "") + Fmt.number(amount) + " " + (model.currentAircraft?.fuel.unit.rawValue ?? "")))
+    private func step(_ amount: Double, _ symbol: String, _ unit: FuelUnit) -> some View {
+        let scale = Units.now.fuelScale(unit)
+        return Button { model.plan.blockFuel = max(0, model.plan.blockFuel + scale.base(amount)) } label: { Image(systemName: symbol).font(.title3.weight(.semibold)).frame(width: 34, height: 32) }
+            .glassButton().buttonRepeatBehavior(.enabled).accessibilityLabel(Text(verbatim: (amount > 0 ? "+" : "") + Fmt.number(amount) + " " + scale.symbol))
     }
 
     @ViewBuilder private func status(_ r: PlanResult, _ a: Aircraft) -> some View {
@@ -334,17 +335,18 @@ private struct FuelPage: View {
     }
 
     private func chart(_ r: PlanResult, _ unit: FuelUnit) -> some View {
-        Chart {
+        let scale = Units.now.fuelScale(unit)
+        return Chart {
             ForEach(r.profile, id: \.minute) { p in
-                AreaMark(x: .value("ETE", p.minute), y: .value("Fuel", max(0, p.fuel))).foregroundStyle(Ink.data.opacity(0.22))
-                LineMark(x: .value("ETE", p.minute), y: .value("Fuel", max(0, p.fuel))).foregroundStyle(Ink.text).lineStyle(StrokeStyle(lineWidth: 2.5))
+                AreaMark(x: .value("ETE", p.minute), y: .value("Fuel", scale.show(max(0, p.fuel)))).foregroundStyle(Ink.data.opacity(0.22))
+                LineMark(x: .value("ETE", p.minute), y: .value("Fuel", scale.show(max(0, p.fuel)))).foregroundStyle(Ink.text).lineStyle(StrokeStyle(lineWidth: 2.5))
             }
-            RuleMark(y: .value("Reserve", r.reserve)).foregroundStyle(Ink.caution).lineStyle(StrokeStyle(lineWidth: 2, dash: [6, 4]))
+            RuleMark(y: .value("Reserve", scale.show(r.reserve))).foregroundStyle(Ink.caution).lineStyle(StrokeStyle(lineWidth: 2, dash: [6, 4]))
                 .annotation(position: .top, alignment: .leading) { Text("fuel_reserve").font(.caption.weight(.semibold)).foregroundStyle(Ink.caution) }
         }
         .chartXScale(domain: 0...max(1, r.minutes))
         .chartXAxis { AxisMarks(preset: .aligned) { v in AxisGridLine(); AxisValueLabel { if let m = v.as(Double.self) { Text(verbatim: Fmt.duration(minutes: m)) } } } }
-        .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let f = v.as(Double.self) { Text(verbatim: Fmt.number(f) + " " + unit.rawValue) } } } }
+        .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let f = v.as(Double.self) { Text(verbatim: Fmt.number(f) + " " + scale.symbol) } } } }
     }
 }
 

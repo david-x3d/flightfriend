@@ -30,6 +30,7 @@ struct AircraftList: View {
     @State private var isImporting = false
     @State private var exporting: Aircraft?
     @State private var issues: [ImportIssue] = []
+    @State private var isShowingFormat = false
 
     var body: some View {
         CardPage {
@@ -44,12 +45,19 @@ struct AircraftList: View {
             }
         }
         .navigationTitle("more_aircraft").navigationBarTitleDisplayMode(.inline)
-        .task { if Demo.sheet == "editor" { try? await Task.sleep(for: .seconds(2)); editing = model.currentAircraft } }
+        .task {
+            guard let name = Demo.sheet else { return }
+            try? await Task.sleep(for: .seconds(2))
+            if name == "editor" { editing = model.currentAircraft }
+            if name == "format" { isShowingFormat = true }
+        }
         .toolbar {
+            Button("json_title", systemImage: "questionmark.circle") { isShowingFormat = true }
             Button("ac_import", systemImage: "square.and.arrow.down") { isImporting = true }
             Button("ac_add", systemImage: "plus") { editing = Aircraft() }
         }
-        .sheet(item: $editing) { AircraftEditor(aircraft: $0).glassSheet(full: true) }
+        .sheet(isPresented: $isShowingFormat) { AircraftFormatHelp().glassSheet() }
+        .sheet(item: $editing) { AircraftEditor(aircraft: $0).glassSheet() }
         .sheet(isPresented: Binding(get: { !issues.isEmpty }, set: { if !$0 { issues = [] } })) { ImportIssues(issues: issues).glassSheet() }
         .fileImporter(isPresented: $isImporting, allowedContentTypes: [.json]) { load($0) }
         .fileExporter(isPresented: Binding(get: { exporting != nil }, set: { if !$0 { exporting = nil } }), document: exporting.map(AircraftDocument.init), contentType: .json,
@@ -57,7 +65,7 @@ struct AircraftList: View {
     }
 
     private func card(_ a: Aircraft) -> some View {
-        let isCurrent = model.currentAircraft?.id == a.id, flow = a.performance.cruise.flow
+        let isCurrent = model.currentAircraft?.id == a.id, flow = a.performance.cruise.flow, fuel = Units.now.fuelScale(a.fuel.unit)
         let hours = flow > 0 ? max(0, a.fuel.usable - a.fuel.taxi - flow * a.fuel.reserveMinutes / 60) / flow : 0
         return Card {
             HStack(alignment: .firstTextBaseline) {
@@ -69,9 +77,9 @@ struct AircraftList: View {
                 if isCurrent { Label("ac_selected", systemImage: "checkmark").font(.subheadline.weight(.semibold)).foregroundStyle(Ink.ok) }
             }
             HStack(alignment: .top, spacing: 28) {
-                specs([("TAS", Fmt.number(a.performance.cruiseTas) + " kt"), ("FUEL", Fmt.fuel(a.fuel.usable, a.fuel.unit)), ("FLOW", Fmt.number(flow, 1) + " " + a.fuel.unit.rawValue + "/h")])
-                specs([("RANGE", Fmt.number(hours * a.performance.cruiseTas) + " NM"), ("ENDUR", Fmt.duration(minutes: hours * 60) + " h"),
-                       ("CEIL", a.performance.ceilingFt > 0 ? Fmt.number(a.performance.ceilingFt) + " ft" : "–")])
+                specs([("TAS", Fmt.speed(a.performance.cruiseTas)), ("FUEL", Fmt.fuel(a.fuel.usable, a.fuel.unit)), ("FLOW", Fmt.number(fuel.show(flow), 1) + " " + fuel.symbol + "/h")])
+                specs([("RANGE", Fmt.dist(hours * a.performance.cruiseTas)), ("ENDUR", Fmt.duration(minutes: hours * 60) + " h"),
+                       ("CEIL", a.performance.ceilingFt > 0 ? Fmt.altitude(a.performance.ceilingFt) : "–")])
             }
             Text("ac_range_note").font(.footnote).foregroundStyle(Ink.muted)
             HStack(spacing: 12) {
@@ -123,7 +131,7 @@ private struct ImportIssues: View {
             .glassPage()
             .navigationTitle("ac_import").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("common_done") { dismiss() } }
-        }.presentationDetents([.medium, .large])
+        }
     }
 }
 
@@ -182,8 +190,11 @@ struct AircraftEditor: View {
     @State var aircraft: Aircraft
     @State private var isConfirmingDiscard = false
     @State private var original: Aircraft?
+    @State private var isShowingFormat = false
 
+    /// Fuel stays in the unit of the profile, which is chosen on this page.
     private var unit: String { aircraft.fuel.unit.rawValue }
+    private var units: UnitSettings { Units.now }
     private var isComplete: Bool {
         let p = aircraft.performance
         return !aircraft.identity.registration.trimmingCharacters(in: .whitespaces).isEmpty && p.cruiseTas > 0 && p.climb.iasKt > 0 && p.climb.rateFpm > 0
@@ -204,13 +215,13 @@ struct AircraftEditor: View {
                     TextRow(title: "ac_mode_s", text: $aircraft.identity.modeS, capitals: true)
                 }
                 Section {
-                    NumberField(title: "ac_tas", unit: "kt", value: $aircraft.performance.cruiseTas)
+                    NumberField(title: "ac_tas", scale: units.speed.scale, value: $aircraft.performance.cruiseTas)
                     NumberField(title: "ac_cruise_flow", unit: unit + "/h", value: $aircraft.performance.cruise.flow, digits: 1)
-                    NumberField(title: "ac_ceiling", unit: "ft", value: $aircraft.performance.ceilingFt)
-                    NumberField(title: "ac_climb_ias", unit: "kt", value: $aircraft.performance.climb.iasKt)
-                    NumberField(title: "ac_climb_rate", unit: "fpm", value: $aircraft.performance.climb.rateFpm)
+                    NumberField(title: "ac_ceiling", scale: units.altitude.scale, value: $aircraft.performance.ceilingFt)
+                    NumberField(title: "ac_climb_ias", scale: units.speed.scale, value: $aircraft.performance.climb.iasKt)
+                    NumberField(title: "ac_climb_rate", scale: units.verticalSpeed.scale, value: $aircraft.performance.climb.rateFpm)
                     NumberField(title: "ac_climb_flow", unit: unit + "/h", value: $aircraft.performance.climb.flow, digits: 1)
-                    NumberField(title: "ac_descent_rate", unit: "fpm", value: $aircraft.performance.descent.rateFpm)
+                    NumberField(title: "ac_descent_rate", scale: units.verticalSpeed.scale, value: $aircraft.performance.descent.rateFpm)
                     NumberField(title: "ac_descent_flow", unit: unit + "/h", value: $aircraft.performance.descent.flow, digits: 1)
                 } header: { Text("ac_performance") } footer: { if !isComplete { Text("ac_required") } }
                 Section("ac_fuel") {
@@ -267,8 +278,10 @@ struct AircraftEditor: View {
             .navigationTitle(aircraft.identity.registration.isEmpty ? L("ac_new") : aircraft.identity.registration).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("common_cancel") { if original == aircraft { dismiss() } else { isConfirmingDiscard = true } } }
+                ToolbarItem(placement: .topBarTrailing) { Button("json_title", systemImage: "questionmark.circle") { isShowingFormat = true } }
                 ToolbarItem(placement: .confirmationAction) { Button("common_save") { model.save(aircraft); dismiss() }.disabled(!isComplete) }
             }
+            .sheet(isPresented: $isShowingFormat) { AircraftFormatHelp().glassSheet() }
             .confirmationDialog("ac_discard_question", isPresented: $isConfirmingDiscard, titleVisibility: .visible) { Button("ac_discard", role: .destructive) { dismiss() } }
             .interactiveDismissDisabled(original != nil && original != aircraft)
             .onAppear { if original == nil { original = aircraft } }

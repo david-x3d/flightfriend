@@ -5,12 +5,14 @@ import SwiftUI
 struct DataFieldBar: View {
     @Environment(AppModel.self) private var model
     let count: Int
+    /// For a bar that has only half of the screen.
+    var twoRows = false
     @State private var editing: Slot?
     struct Slot: Identifiable { let id: Int }
 
     var body: some View {
         let snapshot = model.snapshot
-        let rows = count > 4 && count % 4 == 0 && UIDevice.current.userInterfaceIdiom == .phone ? 2 : 1
+        let rows = count > 4 && count % 4 == 0 && (twoRows || UIDevice.current.userInterfaceIdiom == .phone) ? 2 : 1
         Grid(horizontalSpacing: 0, verticalSpacing: 0) {
             ForEach(0..<rows, id: \.self) { row in
                 GridRow {
@@ -21,7 +23,7 @@ struct DataFieldBar: View {
                 }
             }
         }
-        .glass(.rect(cornerRadius: 22), tint: Ink.bg.opacity(0.25), interactive: true)
+        .glass(.rect(cornerRadius: 22), tint: Ink.bg.opacity(0.55), interactive: true)
         .sheet(item: $editing) { slot in FieldPicker(slot: slot.id).glassSheet() }
         .task { if Demo.sheet == "field" { try? await Task.sleep(for: .seconds(4)); editing = Slot(id: 0) } }
     }
@@ -98,6 +100,5 @@ struct FieldPicker: View {
                 ToolbarItem(placement: .primaryAction) { Button("map_reset_fields", systemImage: "arrow.counterclockwise") { model.fields = AppModel.defaultFields; dismiss() } }
             }
         }
-        .presentationDetents([.medium, .large])
     }
 }

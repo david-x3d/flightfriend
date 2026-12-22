@@ -339,6 +339,57 @@ final class ReadmeTests: XCTestCase {
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../README.md")
         let text = try String(contentsOf: file, encoding: .utf8)
         let start = try XCTUnwrap(text.range(of: "```json\n")), end = try XCTUnwrap(text.range(of: "```", range: start.upperBound..<text.endIndex))
-        XCTAssertEqual(try AircraftFile.parse(Data(text[start.upperBound..<end.lowerBound].utf8)).identity.registration, "D-XMPL")
+        let example = String(text[start.upperBound..<end.lowerBound])
+        XCTAssertEqual(try AircraftFile.parse(Data(example.utf8)).identity.registration, "D-XMPL")
+        XCTAssertEqual(example.trimmingCharacters(in: .newlines), AircraftFormat.example)
+    }
+}
+
+final class AircraftFormatTests: XCTestCase {
+    private typealias Object = [String: Any]
+
+    /// Returns the object with the value at the path replaced, or removed for nil. "[]" means the first entry.
+    private func changed(_ o: Object, _ path: [String], to value: Any?) -> Object {
+        var o = o
+        if path.count == 1 { o[path[0]] = value; return o }
+        let rest = Array(path.dropFirst())
+        if path[0].hasSuffix("[]") {
+            let key = String(path[0].dropLast(2))
+            var list = o[key] as! [Object]
+            list[0] = changed(list[0], rest, to: value)
+            o[key] = list
+        } else { o[path[0]] = changed(o[path[0]] as! Object, rest, to: value) }
+        return o
+    }
+
+    private func issues(_ o: Object) throws -> [ImportIssue] {
+        do { _ = try AircraftFile.parse(JSONSerialization.data(withJSONObject: o)); return [] } catch let e as AircraftImportError { return e.issues }
+    }
+
+    private func keys(_ value: Any, _ path: String = "") -> Set<String> {
+        if let o = value as? Object { return Set(o.flatMap { keys($1, path.isEmpty ? $0 : path + "." + $0) }) }
+        if let list = value as? [Object] { return Set(list.flatMap { keys($0, path + "[]") }) }
+        return [path]
+    }
+
+    /// Every rule in the help must be the rule of the importer.
+    func testHelpMatchesImporter() throws {
+        let example = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(AircraftFormat.example.utf8)) as? Object)
+        XCTAssertEqual(try issues(example), [])
+        let all = AircraftFormat.blocks.flatMap { b in b.fields.map { (b.path + "." + $0.key, $0) } }
+        XCTAssertEqual(Set(all.map(\.0)).union(["schema_version"]), keys(example))
+        for (path, f) in all {
+            let parts = path.split(separator: ".").map(String.init)
+            func kinds(_ v: Any?) throws -> [ImportIssue.Kind] { try issues(changed(example, parts, to: v)).map(\.kind) }
+            XCTAssertEqual(try kinds(nil), f.need == .optional ? [] : [.missing], path)
+            let wrong: Any = f.type == .text ? 5 : "x"
+            XCTAssertEqual(try kinds(wrong), [.wrongType(expected: f.type, found: "\(wrong)")], path)
+            if let r = f.range {
+                let tooHigh: [ImportIssue.Kind] = [.outOfRange(min: r.lowerBound, max: r.upperBound)]
+                XCTAssertEqual(try kinds(r.upperBound + 1), tooHigh, path)
+                XCTAssertEqual(try kinds(r.lowerBound - 1), tooHigh, path)
+            } else { XCTAssertTrue(f.type == .text || f.type == .yesNo, path) }
+            if !f.options.isEmpty { XCTAssertEqual(try kinds("?"), [.notAllowed(options: f.options)], path) }
+        }
     }
 }

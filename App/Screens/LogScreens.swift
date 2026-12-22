@@ -38,8 +38,8 @@ private struct LogCard: View {
             TrackShape(points: log.points).stroke(Ink.route, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)).frame(height: 90).padding(.vertical, 6).accessibilityHidden(true)
             HStack {
                 Stat(label: "TIME", value: Fmt.duration(minutes: log.duration / 60) + " h")
-                Stat(label: "DIST", value: Fmt.distance(log.distance) + " NM")
-                Stat(label: "MAX ALT", value: log.maxAltitudeFt.map { Fmt.number($0) + " ft" } ?? "–")
+                Stat(label: "DIST", value: Fmt.dist(log.distance))
+                Stat(label: "MAX ALT", value: log.maxAltitudeFt.map { Fmt.altitude($0) } ?? "–")
             }
         }
     }
@@ -78,19 +78,19 @@ struct LogDetail: View {
     private var time: Date { (log.start ?? Date()).addingTimeInterval(seconds) }
 
     var body: some View {
-        let fix = log.fix(at: time)
+        let fix = log.fix(at: time), altitude = Units.now.altitude.scale, speed = Units.now.speed.scale
         VStack(spacing: 0) {
             MapView(isFollowing: .constant(false), onSelect: { _ in }, insets: .zero, recordedTrack: log.points, recordedPosition: fix)
                 .frame(minHeight: 200)
             VStack(spacing: 12) {
                 HStack {
                     value("UTC", Fmt.utc(time))
-                    value("GS", fix?.groundSpeed.map { Fmt.number($0) + " kt" } ?? "–")
-                    value("ALT", fix.map { Fmt.number($0.altitudeFt) + " ft" } ?? "–")
-                    value("MAX ALT", log.maxAltitudeFt.map { Fmt.number($0) + " ft" } ?? "–")
+                    value("GS", fix?.groundSpeed.map { Fmt.speed($0) } ?? "–")
+                    value("ALT", fix.map { Fmt.altitude($0.altitudeFt) } ?? "–")
+                    value("MAX ALT", log.maxAltitudeFt.map { Fmt.altitude($0) } ?? "–")
                 }
-                chart("ALT ft", Ink.data) { $0.altitudeFt }.frame(height: 120)
-                chart("GS kt", Ink.ok) { $0.groundSpeed ?? 0 }.frame(height: 90)
+                chart("ALT " + altitude.symbol, Ink.data) { altitude.show($0.altitudeFt) }.frame(height: 120)
+                chart("GS " + speed.symbol, Ink.ok) { speed.show($0.groundSpeed ?? 0) }.frame(height: 90)
                 HStack(spacing: 14) {
                     Button { if seconds >= log.duration { seconds = 0 }; isPlaying.toggle() } label: {
                         Image(systemName: isPlaying ? "pause.fill" : "play.fill").font(.title2).frame(width: 48, height: 48)

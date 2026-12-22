@@ -22,7 +22,9 @@ GitHub Actions renders these images from the real app on a simulated flight, mar
 
 - **Moving map:** position, track, route and recorded path, north up or track up. Airspaces with lower and upper limits, navaids, reporting points and obstacles. Tap or hold anywhere to see what is there, fly Direct-To or add the point to the route.
 - **Data fields:** tap any of the eight fields to choose from 26 values, such as GS, TRK, HDG, ALT, VS, height above ground, distance, bearing, ETE and ETA to the next waypoint or destination, and fuel at the destination.
-- **3D view:** terrain from real elevation data with runways and obstacles. Terrain is drawn in natural colors, and a banner warns when terrain is close. The view shows INVALID when GPS is missing or inaccurate, or when attitude is unset or disagrees with GPS.
+- **3D view:** terrain from real elevation data with runways and obstacles. Terrain is drawn in natural colors, and a banner warns when terrain is close. The horizon levels itself, on the ground and in straight flight, so there is nothing to set. The view shows INVALID when GPS is missing or inaccurate, or when attitude is not known yet or disagrees with GPS.
+- **Split screen:** map and 3D view side by side on iPad, with the button at the bottom right of the map.
+- **Units:** choose speed, distance, altitude, climb rate, wind, visibility, pressure, temperature, runway length, fuel and mass units separately, or switch everything between aviation and metric.
 - **ADS-B receiver:** Stratux and other portable receivers that send GDL 90 on UDP port 4000. Traffic appears on the map with relative altitude, turns amber within 3 NM and 1000 ft, and red with a banner within 1 NM and 500 ft. The receiver can also supply GPS for an iPad without its own, and attitude for the 3D view.
 - **Flight plan:** type or paste a route, search, or tap the map. Direct-To, save and load, true and magnetic course (World Magnetic Model 2025), wind correction and GS per leg. A vertical profile shows the planned altitude over the real terrain and points out where less than 1000 ft remain or the route runs into terrain.
 - **Time and fuel:** ETE, ETA in UTC and local time, taxi, climb, cruise, descent, reserve, fuel remaining and endurance, with a warning when fuel falls below the reserve. In flight, fuel is calculated from the profile, not measured.
@@ -33,7 +35,7 @@ GitHub Actions renders these images from the real app on a simulated flight, mar
 - **Offline preparation:** one button loads map data, weather, NOTAMs and airport charts for the planned flight and shows what is on the device.
 - **Downloads:** a coarse world map with about 19,000 airports and 11,000 navaids is built in. Detailed data, terrain and maps are downloaded per country and work offline.
 - **Track logs:** recording starts at takeoff. Replay with altitude and speed charts, export as GPX.
-- **Aircraft profiles:** create, edit, and import or export as JSON through the Files app. Import errors name the exact field.
+- **Aircraft profiles:** create, edit, and import or export as JSON through the Files app. Import errors name the exact field. The question mark button explains the format and copies it with an example.
 - **Design:** Liquid Glass on iOS 26, a similar material look on iOS 18.
 - **Route simulation:** fly any plan on the ground at up to 60 times normal speed.
 

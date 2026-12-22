@@ -14,25 +14,26 @@ struct ProfileCard: View {
     static func isUseful(_ r: PlanResult) -> Bool { r.distance > 1 && r.distance <= 500 }
 
     var body: some View {
+        let along = Units.now.distance.scale, height = Units.now.altitude.scale
         Card(title: "plan_profile", symbol: "mountain.2") {
             Chart {
                 ForEach(points.filter { $0.ground != nil }) { p in
-                    AreaMark(x: .value("NM", p.distance), y: .value("ft", max(0, p.ground ?? 0)))
+                    AreaMark(x: .value("Distance", along.show(p.distance)), y: .value("Altitude", height.show(max(0, p.ground ?? 0))))
                         .foregroundStyle(Color(hex: 0x6B5F49))
                 }
                 if let hit = clearance.impact {
-                    RuleMark(x: .value("NM", hit)).foregroundStyle(Ink.warning).lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                    RuleMark(x: .value("Distance", along.show(hit))).foregroundStyle(Ink.warning).lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
                 }
                 ForEach(points) { p in
-                    LineMark(x: .value("NM", p.distance), y: .value("ft", p.altitude)).foregroundStyle(Ink.route).lineStyle(StrokeStyle(lineWidth: 3))
+                    LineMark(x: .value("Distance", along.show(p.distance)), y: .value("Altitude", height.show(p.altitude))).foregroundStyle(Ink.route).lineStyle(StrokeStyle(lineWidth: 3))
                 }
             }
-            .chartXScale(domain: 0...max(1, result.distance))
-            .chartXAxis { AxisMarks(preset: .aligned) { v in AxisGridLine(); AxisValueLabel { if let d = v.as(Double.self) { Text(verbatim: Fmt.number(d) + " NM") } } } }
-            .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let a = v.as(Double.self) { Text(verbatim: Fmt.number(a) + " ft") } } } }
+            .chartXScale(domain: 0...max(1, along.show(result.distance)))
+            .chartXAxis { AxisMarks(preset: .aligned) { v in AxisGridLine(); AxisValueLabel { if let d = v.as(Double.self) { Text(verbatim: Fmt.number(d) + " " + along.symbol) } } } }
+            .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let a = v.as(Double.self) { Text(verbatim: Fmt.number(a) + " " + height.symbol) } } } }
             .frame(height: 170)
-            if let hit = clearance.impact { Notice(text: L("plan_profile_impact", Fmt.number(hit)), symbol: "exclamationmark.octagon.fill", color: Ink.warning).font(.subheadline) }
-            if let low = clearance.low, low < clearance.impact ?? .infinity { Notice(text: L("plan_profile_low", Fmt.number(low)), symbol: "exclamationmark.triangle.fill", color: Ink.caution).font(.subheadline) }
+            if let hit = clearance.impact { Notice(text: L("plan_profile_impact", Fmt.dist(hit)), symbol: "exclamationmark.octagon.fill", color: Ink.warning).font(.subheadline) }
+            if let low = clearance.low, low < clearance.impact ?? .infinity { Notice(text: L("plan_profile_low", Fmt.altitude(1000), Fmt.dist(low)), symbol: "exclamationmark.triangle.fill", color: Ink.caution).font(.subheadline) }
             if points.contains(where: { $0.ground == nil }) {
                 if isLoading { ProgressView() } else { Notice(text: L("plan_profile_gap"), symbol: "wifi.exclamationmark", color: Ink.caution).font(.subheadline) }
             }

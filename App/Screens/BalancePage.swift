@@ -19,14 +19,15 @@ struct BalancePage: View {
                 }.glassPage()
             }
         }
-        .sheet(item: $editing) { AircraftEditor(aircraft: $0).glassSheet(full: true) }
+        .sheet(item: $editing) { AircraftEditor(aircraft: $0).glassSheet() }
     }
 
     private func page(_ a: Aircraft, _ b: WeightBalance) -> some View {
         let loads = b.stations.indices.map(load), takeoffFuel = max(0, model.plan.blockFuel - a.fuel.taxi)
         // Without a route the landing point is shown with empty tanks.
         let landingFuel = model.result.map { max(0, $0.landing) } ?? 0
-        let r = b.compute(loads: loads, takeoffFuel: takeoffFuel, landingFuel: landingFuel, fuelUnit: a.fuel.unit), unit = b.massUnit.label
+        let r = b.compute(loads: loads, takeoffFuel: takeoffFuel, landingFuel: landingFuel, fuelUnit: a.fuel.unit)
+        let mass = Units.now.massScale(b.massUnit)
         return CardPage {
             CardGrid(minimum: 380) {
                 Card(title: "wb_loads", symbol: "person.2") {
@@ -34,12 +35,12 @@ struct BalancePage: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(verbatim: s.name)
-                                if s.maximum > 0 { Text(verbatim: "max " + Fmt.number(s.maximum) + " " + unit).font(.subheadline).foregroundStyle(load(i) > s.maximum ? Ink.warning : Ink.muted) }
+                                if s.maximum > 0 { Text(verbatim: "max " + Fmt.mass(s.maximum, b.massUnit)).font(.subheadline).foregroundStyle(load(i) > s.maximum ? Ink.warning : Ink.muted) }
                             }
                             Spacer()
-                            TextField(value: binding(i), format: .number.precision(.fractionLength(0...1))) { Text(verbatim: s.name) }
+                            TextField(value: binding(i).shown(in: mass, digits: 1), format: .number.precision(.fractionLength(0...1))) { Text(verbatim: s.name) }
                                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing).font(.title3.weight(.semibold)).monospacedDigit().frame(maxWidth: 110)
-                            Text(verbatim: unit).foregroundStyle(Ink.muted)
+                            Text(verbatim: mass.symbol).foregroundStyle(Ink.muted)
                         }.frame(minHeight: 44)
                         Divider()
                     }
@@ -53,13 +54,13 @@ struct BalancePage: View {
                             HStack {
                                 Text(verbatim: L("wbphase_\(p.rawValue)")).foregroundStyle(Ink.muted)
                                 Spacer()
-                                Text(verbatim: Fmt.number(point.mass) + " " + unit + "   " + Fmt.number(point.arm, armDigits(b)) + " " + b.armUnit.lowercased())
+                                Text(verbatim: Fmt.mass(point.mass, b.massUnit) + "   " + Fmt.number(point.arm, armDigits(b)) + " " + b.armUnit.lowercased())
                                     .fontWeight(.semibold).monospacedDigit().foregroundStyle(point.isInside ? Ink.text : Ink.warning)
                             }
                         }
                     }
                     if r.isPermitted { Notice(text: L("wb_ok"), symbol: "checkmark.circle.fill", color: Ink.ok) }
-                    ForEach(r.problems, id: \.self) { Notice(text: message($0, unit), symbol: "exclamationmark.triangle.fill", color: Ink.warning) }
+                    ForEach(r.problems, id: \.self) { Notice(text: message($0, b.massUnit), symbol: "exclamationmark.triangle.fill", color: Ink.warning) }
                 }
             }
         }
@@ -78,32 +79,33 @@ struct BalancePage: View {
 
     private func armDigits(_ b: WeightBalance) -> Int { b.armUnit == "M" ? 3 : 1 }
 
-    private func message(_ p: WeightBalance.Problem, _ unit: String) -> String {
+    private func message(_ p: WeightBalance.Problem, _ unit: MassUnit) -> String {
         switch p {
-        case .takeoffMass(let over): L("wb_over_takeoff", Fmt.number(over.rounded(.up)) + " " + unit)
-        case .landingMass(let over): L("wb_over_landing", Fmt.number(over.rounded(.up)) + " " + unit)
-        case .stationOver(let name, let over): L("wb_over_station", name, Fmt.number(over.rounded(.up)) + " " + unit)
+        case .takeoffMass(let over): L("wb_over_takeoff", Fmt.excessMass(over, unit))
+        case .landingMass(let over): L("wb_over_landing", Fmt.excessMass(over, unit))
+        case .stationOver(let name, let over): L("wb_over_station", name, Fmt.excessMass(over, unit))
         case .balance(let phase): L("wb_outside", L("wbphase_\(phase.rawValue)"))
         case .balanceEnRoute: L("wb_outside_en_route")
         }
     }
 
     private func chart(_ b: WeightBalance, _ r: WeightBalance.Result) -> some View {
+        let mass = Units.now.massScale(b.massUnit)
         let corners = b.envelope + b.envelope.prefix(1), path = [WeightBalance.Phase.takeoff, .landing, .zeroFuel].compactMap { r.points[$0] }
-        let arms = b.envelope.map(\.arm) + path.map(\.arm), masses = b.envelope.map(\.mass) + path.map(\.mass)
+        let arms = b.envelope.map(\.arm) + path.map(\.arm), masses = (b.envelope.map(\.mass) + path.map(\.mass)).map(mass.show)
         let armPad = max(0.001, (arms.max()! - arms.min()!) * 0.08), massPad = max(1, (masses.max()! - masses.min()!) * 0.08)
         return Chart {
             ForEach(Array(corners.enumerated()), id: \.offset) { _, c in
-                LineMark(x: .value("CG", c.arm), y: .value("Mass", c.mass), series: .value("Line", "envelope")).foregroundStyle(Ink.muted).lineStyle(StrokeStyle(lineWidth: 2))
+                LineMark(x: .value("CG", c.arm), y: .value("Mass", mass.show(c.mass)), series: .value("Line", "envelope")).foregroundStyle(Ink.muted).lineStyle(StrokeStyle(lineWidth: 2))
             }
             ForEach(Array(path.enumerated()), id: \.offset) { _, p in
-                LineMark(x: .value("CG", p.arm), y: .value("Mass", p.mass), series: .value("Line", "flight")).foregroundStyle(Ink.text).lineStyle(StrokeStyle(lineWidth: 2))
-                PointMark(x: .value("CG", p.arm), y: .value("Mass", p.mass)).foregroundStyle(p.isInside ? Ink.ok : Ink.warning).symbolSize(110)
+                LineMark(x: .value("CG", p.arm), y: .value("Mass", mass.show(p.mass)), series: .value("Line", "flight")).foregroundStyle(Ink.text).lineStyle(StrokeStyle(lineWidth: 2))
+                PointMark(x: .value("CG", p.arm), y: .value("Mass", mass.show(p.mass))).foregroundStyle(p.isInside ? Ink.ok : Ink.warning).symbolSize(110)
             }
         }
         .chartXScale(domain: arms.min()! - armPad...arms.max()! + armPad).chartYScale(domain: masses.min()! - massPad...masses.max()! + massPad)
         .chartXAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let d = v.as(Double.self) { Text(verbatim: Fmt.number(d, b.armUnit == "M" ? 2 : 0) + " " + b.armUnit.lowercased()) } } } }
-        .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let d = v.as(Double.self) { Text(verbatim: Fmt.number(d) + " " + b.massUnit.label) } } } }
+        .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let d = v.as(Double.self) { Text(verbatim: Fmt.number(d) + " " + mass.symbol) } } } }
         .accessibilityLabel(Text("wb_title"))
     }
 }

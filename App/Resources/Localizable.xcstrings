@@ -4047,6 +4047,278 @@
         }
       }
     },
+    "json_copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        }
+      }
+    },
+    "json_copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format kopieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy format"
+          }
+        }
+      }
+    },
+    "json_document": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flugzeugprofil für flightfriend: eine JSON-Datei in UTF-8 mit der Endung .json"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aircraft profile for flightfriend: one JSON file in UTF-8 with the extension .json"
+          }
+        }
+      }
+    },
+    "json_example": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beispiel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example"
+          }
+        }
+      }
+    },
+    "json_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So muss die Datei für den Import aussehen. Kopieren und Teilen nehmen Regeln, Felder und Beispiel zusammen mit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is what a file for import must look like. Copy and Share include the rules, all fields and the example."
+          }
+        }
+      }
+    },
+    "json_optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional"
+          }
+        }
+      }
+    },
+    "json_required": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pflicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Required"
+          }
+        }
+      }
+    },
+    "json_required_block": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pflicht, wenn der Block da ist"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Required if the block is present"
+          }
+        }
+      }
+    },
+    "json_rule_corners": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "grenzen braucht mindestens drei Eckpunkte, der Reihe nach rundherum."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "grenzen needs at least three corners, in order around the range."
+          }
+        }
+      }
+    },
+    "json_rule_names": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feldnamen genau so schreiben wie im Beispiel."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write field names exactly as in the example."
+          }
+        }
+      }
+    },
+    "json_rule_numbers": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlen ohne Anführungszeichen, mit Punkt statt Komma."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numbers without quotes, with a point as decimal separator."
+          }
+        }
+      }
+    },
+    "json_rule_optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbekannte optionale Felder weglassen. Der Block masse_schwerpunkt darf ganz fehlen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave out optional fields that are unknown. The block masse_schwerpunkt may be missing entirely."
+          }
+        }
+      }
+    },
+    "json_rule_units": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengen und Verbräuche in der Einheit aus fuel.einheit, Massen und Hebelarme in den Einheiten aus masse_schwerpunkt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel amounts and flows use the unit in fuel.einheit, masses and arms the units in masse_schwerpunkt."
+          }
+        }
+      }
+    },
+    "json_rule_values": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Beispielwerte durch die Werte aus dem Flughandbuch ersetzen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace all example values with the values from the flight manual."
+          }
+        }
+      }
+    },
+    "json_share": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        }
+      }
+    },
+    "json_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSON-Format"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSON format"
+          }
+        }
+      }
+    },
     "layer_airspaces": {
       "extractionState": "manual",
       "localizations": {
@@ -4485,6 +4757,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Selection"
+          }
+        }
+      }
+    },
+    "map_split": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte und 3D-Sicht nebeneinander"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map and 3D view together"
+          }
+        }
+      }
+    },
+    "map_split_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Karte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map only"
           }
         }
       }
@@ -5702,13 +6008,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Route führt ab %@ NM ins Gelände"
+            "value": "Die Route führt ab %@ ins Gelände"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The route runs into terrain from %@ NM"
+            "value": "The route runs into terrain from %@"
           }
         }
       }
@@ -5719,13 +6025,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weniger als 1000 ft über dem Gelände ab %@ NM"
+            "value": "Weniger als %1$@ über dem Gelände ab %2$@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Less than 1000 ft above the terrain from %@ NM"
+            "value": "Less than %1$@ above the terrain from %2$@"
           }
         }
       }
@@ -6665,36 +6971,19 @@
         }
       }
     },
-    "svt_level": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als waagerecht setzen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set level"
-          }
-        }
-      }
-    },
     "svt_level_help": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Befestige das Gerät und tippe im Geradeausflug oder am Boden auf „Als waagerecht setzen“."
+            "value": "Das geht von selbst: am Boden bei ruhigem Gerät, in der Luft im Geradeausflug."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mount the device, then tap Set level in straight and level flight or on the ground."
+            "value": "This happens by itself: on the ground when the device is still, in the air when flying straight."
           }
         }
       }
@@ -6722,13 +7011,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Fluglage ist noch nicht eingestellt."
+            "value": "Die Fluglage wird ermittelt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attitude is not set yet."
+            "value": "Finding the attitude."
           }
         }
       }
@@ -6831,6 +7120,278 @@
           "stringUnit": {
             "state": "translated",
             "value": "3D view"
+          }
+        }
+      }
+    },
+    "unit_altitude": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höhe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altitude"
+          }
+        }
+      }
+    },
+    "unit_as_aircraft": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie im Flugzeugprofil"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As in the aircraft profile"
+          }
+        }
+      }
+    },
+    "unit_distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distanz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance"
+          }
+        }
+      }
+    },
+    "unit_fuel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel"
+          }
+        }
+      }
+    },
+    "unit_mass": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mass"
+          }
+        }
+      }
+    },
+    "unit_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unverändert bleiben Flight Level, die Originaltexte von METAR, TAF und NOTAM sowie die relative Höhe beim Verkehr (in 100 ft)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flight levels, the original METAR, TAF and NOTAM texts, and the relative altitude of traffic (in 100 ft) stay as they are."
+          }
+        }
+      }
+    },
+    "unit_preset_aviation": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luftfahrt (kt, NM, ft)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviation (kt, NM, ft)"
+          }
+        }
+      }
+    },
+    "unit_preset_metric": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metrisch (km/h, km, m)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metric (km/h, km, m)"
+          }
+        }
+      }
+    },
+    "unit_pressure": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luftdruck"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressure"
+          }
+        }
+      }
+    },
+    "unit_runway": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pistenlänge und GPS-Genauigkeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runway length and GPS accuracy"
+          }
+        }
+      }
+    },
+    "unit_speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschwindigkeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed"
+          }
+        }
+      }
+    },
+    "unit_temperature": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperature"
+          }
+        }
+      }
+    },
+    "unit_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einheiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Units"
+          }
+        }
+      }
+    },
+    "unit_vertical": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steig- und Sinkrate"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Climb and descent rate"
+          }
+        }
+      }
+    },
+    "unit_visibility": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visibility"
+          }
+        }
+      }
+    },
+    "unit_wind": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind"
           }
         }
       }

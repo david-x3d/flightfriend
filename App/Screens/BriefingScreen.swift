@@ -42,7 +42,7 @@ struct BriefingScreen: View {
                     guard w.kind == .airport, !(extra + model.briefingAirports).contains(where: { $0.ident == w.ident }) else { return }
                     extra.append(w)
                     Task { await model.refreshBriefing(extra) }
-                }.glassSheet(full: true)
+                }.glassSheet()
             }
         }
     }
@@ -109,6 +109,7 @@ private struct BriefingCard: View {
 struct WeatherPanel: View {
     let metar: Metar
     var runways: [Runway] = []
+    private func temperature(_ celsius: Double?) -> String { celsius.map { Fmt.number(Units.now.temperature.show($0)) } ?? "–" }
     var body: some View {
         HStack(spacing: 18) {
             WindDial(direction: metar.windVariable ? nil : metar.windDirection, speed: metar.windSpeed, gust: metar.gust, runways: runways).frame(width: 112, height: 112)
@@ -118,8 +119,8 @@ struct WeatherPanel: View {
                     Stat(label: "VIS", value: metar.isCavok ? "CAVOK" : metar.visibilityText ?? "–")
                 }
                 HStack(alignment: .top) {
-                    Stat(label: "QNH", value: metar.qnhHpa.map { String(Int($0)) } ?? "–")
-                    Stat(label: "T / DP", value: (metar.temperature.map { Fmt.number($0) + "°" } ?? "–") + " / " + (metar.dewPoint.map { Fmt.number($0) + "°" } ?? "–"))
+                    Stat(label: "QNH", value: metar.qnhHpa.map { Fmt.pressure($0) } ?? "–")
+                    Stat(label: "T / DP", value: temperature(metar.temperature) + " / " + temperature(metar.dewPoint) + " " + Units.now.temperature.rawValue)
                 }
                 if !metar.isCavok, let clouds = metar.cloudText { Label { Text(verbatim: clouds) } icon: { Image(systemName: "cloud.fill") }.font(.subheadline).monospacedDigit().foregroundStyle(Ink.text) }
                 if !metar.weather.isEmpty { Label { Text(verbatim: metar.weather.joined(separator: " ")) } icon: { Image(systemName: "cloud.fog.fill") }.font(.subheadline).foregroundStyle(Ink.caution) }
@@ -144,14 +145,17 @@ extension Metar {
     var windText: String? {
         guard let windSpeed else { return nil }
         let from = windVariable ? "VRB" : windDirection.map { Fmt.course($0) } ?? "–"
-        return windSpeed < 0.5 ? L("wx_calm") : from + " " + Fmt.number(windSpeed) + (gust.map { " G " + Fmt.number($0) } ?? "") + " kt"
+        return windSpeed < 0.5 ? L("wx_calm") : from + " " + Fmt.windNumber(windSpeed) + (gust.map { " G " + Fmt.windNumber($0) } ?? "") + " " + Units.now.wind.rawValue
     }
     var visibilityText: String? {
-        visibilityM.map { (visibilityIsMinimum ? "≥ " : "") + ($0 >= 5000 ? Fmt.number($0 / 1000) + " km" : Fmt.number($0) + " m") }
+        guard let m = visibilityM else { return nil }
+        let prefix = visibilityIsMinimum ? "≥ " : "", miles = m / 1609.344
+        if Units.now.visibility == .miles { return prefix + Fmt.number(miles, miles < 5 ? 1 : 0) + " mi" }
+        return prefix + (m >= 5000 ? Fmt.number(m / 1000) + " km" : Fmt.number(m) + " m")
     }
     var cloudText: String? {
         if isCavok { return "CAVOK" }
-        let list = clouds.map { c in c.cover + (c.baseFt.map { "\u{00A0}" + Fmt.number($0) + "\u{00A0}ft" } ?? "") }
+        let list = clouds.map { c in c.cover + (c.baseFt.map { "\u{00A0}" + Fmt.altitude($0).replacingOccurrences(of: " ", with: "\u{00A0}") } ?? "") }
         return list.isEmpty ? nil : list.joined(separator: ", ")
     }
 }
@@ -167,7 +171,7 @@ struct AirportScreen: View {
             Card {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: waypoint.name).font(.title2.weight(.bold))
-                    if let e = waypoint.elevationFt { Text(verbatim: "ELEV " + Fmt.number(e) + " ft").foregroundStyle(Ink.muted).monospacedDigit() }
+                    if let e = waypoint.elevationFt { Text(verbatim: "ELEV " + Fmt.altitude(e)).foregroundStyle(Ink.muted).monospacedDigit() }
                 }
                 WaypointActions(waypoint: waypoint, onAction: onAction)
             }
@@ -268,7 +272,7 @@ struct AirportScreen: View {
         HStack {
             Text(verbatim: r.designator).font(.title2.weight(.bold)).monospacedDigit().frame(minWidth: 58, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
-                if let l = r.lengthM { Text(verbatim: Fmt.number(l) + (r.widthM.map { " × " + Fmt.number($0) } ?? "") + " m").font(.headline).monospacedDigit() }
+                if let l = r.lengthM { Text(verbatim: length(l, r.widthM)).font(.headline).monospacedDigit() }
                 Text(verbatim: r.isClosed ? L("notice_closed") : surface(r.surface)).font(.subheadline).foregroundStyle(r.isClosed ? Ink.warning : Ink.muted)
             }
             Spacer()
@@ -276,11 +280,16 @@ struct AirportScreen: View {
             if !r.isClosed, let h = r.trueHeading, let m = model.weather.report(for: waypoint.ident)?.decoded, !m.windVariable, let from = m.windDirection, let speed = m.windSpeed, speed >= 0.5 {
                 let w = Wind.components(heading: h, windFrom: from, windSpeed: speed)
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text(verbatim: (w.head >= 0 ? "HW " : "TW ") + Fmt.number(abs(w.head)) + " kt").foregroundStyle(w.head >= -0.5 ? Ink.ok : Ink.caution)
-                    Text(verbatim: "XW " + Fmt.number(abs(w.cross)) + (abs(w.cross) < 0.5 ? "" : w.cross > 0 ? " R" : " L")).foregroundStyle(Ink.muted)
+                    Text(verbatim: (w.head >= 0 ? "HW " : "TW ") + Fmt.wind(abs(w.head))).foregroundStyle(w.head >= -0.5 ? Ink.ok : Ink.caution)
+                    Text(verbatim: "XW " + Fmt.windNumber(abs(w.cross)) + (abs(w.cross) < 0.5 ? "" : w.cross > 0 ? " R" : " L")).foregroundStyle(Ink.muted)
                 }.font(.subheadline.weight(.semibold)).monospacedDigit()
             }
         }.accessibilityElement(children: .combine)
+    }
+
+    private func length(_ l: Double, _ width: Double?) -> String {
+        let s = Units.now.runway.scale
+        return Fmt.number(s.show(l)) + (width.map { " × " + Fmt.number(s.show($0)) } ?? "") + " " + s.symbol
     }
 
     private func surface(_ code: Int?) -> String {

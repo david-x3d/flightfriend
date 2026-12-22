@@ -8,14 +8,33 @@ struct MapScreen: View {
     @State private var selection: MapSelection?
     @State private var isShowingLayers = false
     @State private var isSearching = false
+    @AppStorage("splitView", store: Storage.defaults) private var isSplitOn = false
+    @State private var isWide = true
+
+    /// Two views need the room of an iPad.
+    private var canSplit: Bool { width == .regular }
+    private var isSplit: Bool { isSplitOn && canSplit }
 
     var body: some View {
-        MapView(isFollowing: $isFollowing, onSelect: { selection = $0 }, insets: UIEdgeInsets(top: 130, left: 0, bottom: 60, right: 0))
+        // Side by side in landscape, one above the other in portrait. The map keeps its identity when the layout changes.
+        let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+        layout {
+            map.frame(maxWidth: .infinity, maxHeight: .infinity)
+            if isSplit {
+                Rectangle().fill(.white.opacity(0.35)).frame(width: isWide ? 2 : nil, height: isWide ? nil : 2).ignoresSafeArea().accessibilityHidden(true)
+                VisionScreen(isSplit: true).frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isWide = $0 }
+    }
+
+    private var map: some View {
+        MapView(isFollowing: $isFollowing, onSelect: { selection = $0 }, insets: UIEdgeInsets(top: isSplit && isWide ? 190 : 130, left: 0, bottom: 60, right: 0))
             .ignoresSafeArea()
             .overlay(alignment: .top) {
                 VStack(spacing: 10) {
-                    DataFieldBar(count: 8)
-                    MapAlerts()
+                    DataFieldBar(count: 8, twoRows: isSplit && isWide)
+                    MapAlerts(isVision: isSplit)
                 }
                 .padding(.horizontal, 12).padding(.top, 6)
             }
@@ -32,10 +51,11 @@ struct MapScreen: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
                         selection = MapSelection(coordinate: w.coordinate, waypoints: [w], airspaces: [])
                     }
-                }.glassSheet(full: true)
+                }.glassSheet()
             }
             .task {
                 guard let name = Demo.sheet else { return }
+                isSplitOn = name == "split"
                 try? await Task.sleep(for: .seconds(4))
                 let point = Coordinate(47.95, 10.05)
                 switch name {
@@ -57,6 +77,9 @@ struct MapScreen: View {
                 isFollowing = true
             }
             button(isFollowing ? "location.fill" : "location", "map_center") { isFollowing = true }
+            if canSplit {
+                button(isSplit ? "rectangle" : isWide ? "rectangle.split.2x1" : "rectangle.split.1x2", isSplit ? "map_split_off" : "map_split") { isSplitOn.toggle() }
+            }
         } }
         .sensoryFeedback(.selection, trigger: model.options.trackUp)
     }
@@ -64,7 +87,7 @@ struct MapScreen: View {
     private func button(_ symbol: String, _ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.title3.weight(.semibold)).contentTransition(.symbolEffect(.replace)).frame(width: 56, height: 56).contentShape(.circle)
-                .glass(.circle, tint: Ink.bg.opacity(0.15), interactive: true)
+                .glass(.circle, tint: Ink.bg.opacity(0.4), interactive: true)
         }
         .buttonStyle(.plain).foregroundStyle(Ink.touch)
         .accessibilityLabel(Text(label))
@@ -114,7 +137,7 @@ extension MapAlerts {
             let hour = Int((Geo.normalize(bearing - track) / 30).rounded()) % 12
             parts.append(L("alert_traffic_clock", "\(hour == 0 ? 12 : hour)"))
         } else { parts.append(L("alert_traffic")) }
-        if let d = t.distanceNM { parts.append(Fmt.distance(d) + " NM") }
+        if let d = t.distanceNM { parts.append(Fmt.dist(d)) }
         parts.append(t.altitudeLabel.isEmpty ? L("alert_traffic_no_altitude") : t.altitudeLabel)
         return parts.joined(separator: ", ")
     }
@@ -134,7 +157,7 @@ struct SimulationBar: View {
             } label: { Text(verbatim: "\(Int(model.simulationSpeed))×").font(.headline).monospacedDigit().frame(minWidth: 44, minHeight: 44) }
             Button("sim_stop", systemImage: "stop.fill") { model.stopSimulation() }.labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
         }
-        .padding(.horizontal, 14).glass(.capsule, tint: Ink.bg.opacity(0.2))
+        .padding(.horizontal, 14).glass(.capsule, tint: Ink.bg.opacity(0.5))
     }
 }
 
@@ -171,7 +194,6 @@ struct LayerSheet: View {
             .navigationTitle("map_layers").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("common_done") { dismiss() } }
         }
-        .presentationDetents([.medium, .large])
     }
 }
 
@@ -189,15 +211,13 @@ struct MapSelectionSheet: View {
             }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("common_done") { dismiss() } } }
         }
-        .presentationDetents([.medium, .large])
-        .presentationBackgroundInteraction(.enabled(upThrough: .medium))
     }
 
     private var list: some View {
         CardPage {
             Card(title: "map_this_point", symbol: "mappin.and.ellipse") {
                 Text(verbatim: Fmt.coordinate(selection.coordinate)).font(.headline).monospacedDigit().textSelection(.enabled)
-                if let ft = model.terrain.elevationFt(selection.coordinate) { ValueRow(title: "map_ground", value: Fmt.number(ft) + " ft") }
+                if let ft = model.terrain.elevationFt(selection.coordinate) { ValueRow(title: "map_ground", value: Fmt.altitude(ft)) }
                 WaypointActions(waypoint: point) { dismiss() }
             }
             if !selection.waypoints.isEmpty {
@@ -241,9 +261,9 @@ struct AirspaceRow: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 1) {
-                Text(verbatim: airspace.upper.label)
+                Text(verbatim: airspace.upper.label(in: Units.now.altitude))
                 Divider().frame(width: 70)
-                Text(verbatim: airspace.lower.label)
+                Text(verbatim: airspace.lower.label(in: Units.now.altitude))
             }.font(.subheadline.weight(.semibold)).monospacedDigit().fixedSize()
         }
         .accessibilityElement(children: .combine)
@@ -335,5 +355,5 @@ struct WaypointSearch: View {
         }
     }
     private var reference: Coordinate? { model.plan.waypoints.last?.coordinate ?? model.fix?.coordinate }
-    private func distance(_ w: Waypoint) -> String? { reference.map { Fmt.distance(Geo.distance($0, w.coordinate)) + " NM" } }
+    private func distance(_ w: Waypoint) -> String? { reference.map { Fmt.dist(Geo.distance($0, w.coordinate)) } }
 }

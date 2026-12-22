@@ -276,6 +276,7 @@ final class AppModel {
         }
         fix = f
         navigator.update(position: f.coordinate, waypoints: plan.waypoints)
+        if simulator == nil { location.updateLevel(f, verticalSpeed: verticalSpeed) }
         if let bank = simulator == nil ? attitude?.bank : nil { isAttitudePlausible = monitor.isPlausible(fix: f, bank: bank) }
         switch detector.update(f) {
         case .takeoff: beginFlight(f)

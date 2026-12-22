@@ -47,7 +47,7 @@ struct MapView: UIViewRepresentable {
     func updateUIView(_ map: MLNMapView, context: Context) {
         context.coordinator.parent = self
         // Reading these here makes SwiftUI call this method when they change.
-        _ = (model.fix, model.plan, model.navigator, model.options, model.mapDataVersion, model.positionState, model.traffic, model.overlays.overlays)
+        _ = (model.fix, model.plan, model.navigator, model.options, model.mapDataVersion, model.positionState, model.traffic, model.overlays.overlays, Units.now)
         context.coordinator.update()
     }
 
@@ -58,6 +58,7 @@ struct MapView: UIViewRepresentable {
         private var style: MLNStyle?
         private var template: String?
         private var drawnVersion = -1
+        private var drawnAltitude: UnitSettings.Altitude?
         private var drawnRoute: [AnyHashable] = []
         private var drawnOptions: MapOptions?
         private var drawnTrack = -1
@@ -171,8 +172,10 @@ struct MapView: UIViewRepresentable {
         }
 
         private func drawData() {
-            guard drawnVersion != model.mapDataVersion else { return }
+            let unit = Units.now.altitude
+            guard drawnVersion != model.mapDataVersion || drawnAltitude != unit else { return }
             drawnVersion = model.mapDataVersion
+            drawnAltitude = unit
             let countries = model.downloads.countries, version = drawnVersion
             Task {
                 let layers = await Task.detached { () -> [(String, Data)] in
@@ -181,13 +184,13 @@ struct MapView: UIViewRepresentable {
                          GeoJSON.point($0.coordinate, ["label": $0.ident, "icon": MapIcons.icon(for: $0)]) })),
                      ("airspaces", GeoJSON.collection(countries.flatMap(\.airspaces).filter(\.isShownOnMap).map { a in
                          GeoJSON.feature("Polygon", a.rings.map { $0.map(GeoJSON.position) },
-                                         ["style": a.style.rawValue, "label": "\(a.typeLabel) \(a.name)  \(a.lower.label)–\(a.upper.label)"]) })),
+                                         ["style": a.style.rawValue, "label": "\(a.typeLabel) \(a.name)  \(a.lower.label(in: unit))–\(a.upper.label(in: unit))"]) })),
                      ("navaids", GeoJSON.collection(countries.flatMap(\.navaids).map { GeoJSON.point($0.coordinate, ["label": $0.ident]) })),
                      ("points", GeoJSON.collection(countries.flatMap(\.reportingPoints).map { GeoJSON.point($0.coordinate, ["label": $0.name]) })),
                      ("obstacles", GeoJSON.collection(countries.flatMap(\.obstacles).map {
-                         GeoJSON.point($0.coordinate, ["label": $0.elevationFt.map { e in "" + String(Int(e)) } ?? ""]) }))]
+                         GeoJSON.point($0.coordinate, ["label": $0.elevationFt.map { e in "" + String(Int(unit.scale.show(e))) + (unit == .meters ? " m" : "") } ?? ""]) }))]
                 }.value
-                guard version == drawnVersion else { return }
+                guard version == drawnVersion, unit == drawnAltitude else { return }
                 for (name, data) in layers { set(name, data) }
             }
         }

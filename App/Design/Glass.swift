@@ -30,14 +30,9 @@ extension View {
     /// Row fill for lists on glass.
     func glassRows() -> some View { listRowBackground(Rectangle().fill(.white.opacity(0.075))) }
 
-    /// Every sheet uses this, so all of them look the same. The system only gives glass to partly open
-    /// sheets on iPhone, so `full` sheets and all sheets on iPad bring their own.
-    @ViewBuilder func glassSheet(full: Bool = false) -> some View {
-        if #available(iOS 26.0, *), !full, UIDevice.current.userInterfaceIdiom == .phone {
-            environment(\.isInSheet, true)
-        } else {
-            environment(\.isInSheet, true).presentationCornerRadius(32).presentationBackground { SheetGlass() }
-        }
+    /// Every sheet uses this, so all of them look the same and open at full size.
+    func glassSheet() -> some View {
+        environment(\.isInSheet, true).presentationSizing(.page).presentationCornerRadius(32).presentationBackground { SheetGlass() }
     }
 }
 

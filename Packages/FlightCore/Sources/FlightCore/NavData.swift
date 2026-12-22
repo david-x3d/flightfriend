@@ -50,11 +50,14 @@ public struct AltitudeLimit: Codable, Hashable, Sendable {
     public init(value: Double, unit: Unit, datum: Datum) { self.value = value; self.unit = unit; self.datum = datum }
 
     /// Chart notation. Altitudes are feet MSL unless marked AGL.
-    public var label: String {
+    public var label: String { label(in: .feet) }
+
+    /// Metres carry their unit because charts are in feet. Flight levels stay as they are.
+    public func label(in shown: UnitSettings.Altitude) -> String {
         if unit == .flightLevel { return "FL " + String(Int(value)) }
         if datum == .ground && value == 0 { return "GND" }
-        let feet = Int((unit == .meter ? value / 0.3048 : value).rounded())
-        return "\(feet)" + (datum == .ground ? " AGL" : "")
+        let feet = unit == .meter ? value / 0.3048 : value
+        return "\(Int(shown.scale.show(feet).rounded()))" + (shown == .meters ? " m" : "") + (datum == .ground ? " AGL" : "")
     }
 }
 

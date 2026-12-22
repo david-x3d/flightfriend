@@ -101,8 +101,8 @@ struct WindDial: View {
                         .offset(y: -size * 0.35).rotationEffect(.degrees(direction))
                 }
                 VStack(spacing: -2) {
-                    Text(verbatim: speed.map { Fmt.number($0) } ?? "–").font(.system(size: size * 0.24, weight: .bold)).monospacedDigit()
-                    Text(verbatim: gust.map { "G" + Fmt.number($0) } ?? "kt").font(.system(size: size * 0.11, weight: .semibold)).foregroundStyle(gust == nil ? Ink.muted : Ink.caution)
+                    Text(verbatim: speed.map { Fmt.windNumber($0) } ?? "–").font(.system(size: size * 0.24, weight: .bold)).monospacedDigit()
+                    Text(verbatim: gust.map { "G" + Fmt.windNumber($0) } ?? Units.now.wind.rawValue).font(.system(size: size * 0.11, weight: .semibold)).foregroundStyle(gust == nil ? Ink.muted : Ink.caution)
                 }
                 .frame(width: size * 0.42, height: size * 0.42).background(.black.opacity(0.55), in: .circle)
             }

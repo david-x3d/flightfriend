@@ -7,8 +7,10 @@ import sys
 catalog = json.loads(pathlib.Path("App/Resources/Localizable.xcstrings").read_text())["strings"]
 prefixes = "|".join(sorted({key.split("_")[0] for key in catalog}))
 used, families, errors = set(), set(), []
-for file in pathlib.Path("App").rglob("*.swift"):
-    source = file.read_text()
+core = pathlib.Path("Packages/FlightCore/Sources/FlightCore")
+for file in [*pathlib.Path("App").rglob("*.swift"), core / "AircraftFormat.swift"]:
+    source = file.read_text().split('static let example')[0]
+    source = re.sub(r'\bField\("[^"]*", ', 'Field(', source)  # JSON keys look like string keys
     families |= set(re.findall(r'"([a-z]+_(?:[a-z]+_)?)\\\(', source))  # "field_\(kind)"
     used |= set(re.findall(rf'"((?:{prefixes})_[A-Za-z0-9_]+)"', source))
     for text in re.findall(r'\b(?:Text|Label|Button|Toggle|Section|Picker)\("([^"]*)"', source):
@@ -18,7 +20,7 @@ errors += [f"missing from catalog: {key}" for key in sorted(used - set(catalog))
 errors += [f"unused: {key}" for key in sorted(catalog) if key not in used and not any(key.startswith(f) for f in families)]
 # Every case of an enum that is used to build a key needs a string.
 enums = {"field_": "DataFieldKind", "fieldinfo_": "DataFieldKind"}
-source = pathlib.Path("Packages/FlightCore/Sources/FlightCore/DataField.swift").read_text().split("public var id")[0]
+source = (core / "DataField.swift").read_text().split("public var id")[0]
 cases = [c.strip() for line in re.findall(r"case (.+)", source) for c in line.split(",")]
 errors += [f"missing from catalog: {p}{c}" for p in enums for c in cases if p + c not in catalog]
 for key, entry in catalog.items():
