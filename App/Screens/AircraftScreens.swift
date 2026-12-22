@@ -1,14 +1,5 @@
 import FlightCore
 import SwiftUI
-import UniformTypeIdentifiers
-
-struct AircraftDocument: FileDocument {
-    static let readableContentTypes = [UTType.json]
-    var data: Data
-    init(_ a: Aircraft, _ language: AircraftLanguage) { data = (try? AircraftFile.export(a, language: language)) ?? Data() }
-    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
-}
 
 extension ImportIssue {
     var message: String {
@@ -28,9 +19,8 @@ struct AircraftList: View {
     @Environment(AppModel.self) private var model
     @State private var editing: Aircraft?
     @State private var isImporting = false
-    @State private var exporting: Aircraft?
-    @State private var language = AircraftLanguage.app
-    @State private var issues: [ImportIssue] = []
+    @State private var exportError: String?
+    @State private var toast: Toast?
     @State private var isShowingFormat = false
 
     var body: some View {
@@ -59,10 +49,9 @@ struct AircraftList: View {
         }
         .sheet(isPresented: $isShowingFormat) { AircraftFormatHelp().glassSheet() }
         .sheet(item: $editing) { AircraftEditor(aircraft: $0).glassSheet() }
-        .sheet(isPresented: Binding(get: { !issues.isEmpty }, set: { if !$0 { issues = [] } })) { ImportIssues(issues: issues).glassSheet() }
-        .fileImporter(isPresented: $isImporting, allowedContentTypes: [.json]) { load($0) }
-        .fileExporter(isPresented: Binding(get: { exporting != nil }, set: { if !$0 { exporting = nil } }), document: exporting.map { AircraftDocument($0, language) }, contentType: .json,
-                      defaultFilename: exporting?.identity.registration) { _ in exporting = nil }
+        .sheet(isPresented: $isImporting) { ImportSheet { toast = $0 }.glassSheet() }
+        .toast($toast)
+        .alert("export_failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) { Button("common_done") {} } message: { Text(verbatim: exportError ?? "") }
     }
 
     private func card(_ a: Aircraft) -> some View {
@@ -90,7 +79,7 @@ struct AircraftList: View {
                 Button { editing = a } label: { Text("ac_edit").lineLimit(1).frame(maxWidth: .infinity, minHeight: 32) }.glassButton().accessibilityIdentifier("aircraft-edit")
                 Menu {
                     ForEach(AircraftLanguage.allCases, id: \.self) { l in
-                        Button { language = l; exporting = a } label: { Label(L("ac_export_\(l.rawValue)"), systemImage: "square.and.arrow.up") }
+                        Button { export(a, l) } label: { Label(L("ac_export_\(l.rawValue)"), systemImage: "square.and.arrow.up") }
                     }
                     Button("common_delete", systemImage: "trash", role: .destructive) { model.aircraft.removeAll { $0.id == a.id } }
                 } label: { Image(systemName: "ellipsis").font(.title3.weight(.semibold)).frame(width: 34, height: 32) }
@@ -113,28 +102,9 @@ struct AircraftList: View {
         }
     }
 
-    private func load(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        do { editing = try AircraftFile.parse(try Data(contentsOf: url)) }
-        catch let e as AircraftImportError { issues = e.issues }
-        catch { issues = [ImportIssue.unreadableFile] }
-    }
-}
-
-private struct ImportIssues: View {
-    @Environment(\.dismiss) private var dismiss
-    let issues: [ImportIssue]
-    var body: some View {
-        NavigationStack {
-            List {
-                Section { ForEach(issues, id: \.self) { Notice(text: $0.message, symbol: "exclamationmark.triangle.fill", color: Ink.caution) } } header: { Text("import_failed") } footer: { Text("import_help") }.glassRows()
-            }
-            .glassPage()
-            .navigationTitle("ac_import").navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("common_done") { dismiss() } }
-        }
+    private func export(_ a: Aircraft, _ language: AircraftLanguage) {
+        do { try FilePicker.export(AircraftFile.export(a, language: language), name: a.identity.registration + ".json") { if case .failure(let e) = $0 { exportError = e.localizedDescription } } }
+        catch { exportError = error.localizedDescription }
     }
 }
 

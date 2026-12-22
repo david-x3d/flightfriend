@@ -79,10 +79,11 @@ final class ChartStore {
     }
 
     /// Adds PDF files of the user, for example from the free DFS AIP.
+    /// Takes over copies made by `FilePicker`.
     func add(_ files: [URL], airport: String) {
+        error = nil
         for file in files {
-            let scoped = file.startAccessingSecurityScopedResource()
-            defer { if scoped { file.stopAccessingSecurityScopedResource() } }
+            defer { try? FileManager.default.removeItem(at: file) }
             let c = AirportChart(id: UUID().uuidString, airport: airport, title: file.deletingPathExtension().lastPathComponent, category: .own)
             guard let data = try? Data(contentsOf: file), data.starts(with: Data("%PDF".utf8)), (try? data.write(to: url(c), options: .atomic)) != nil else {
                 error = L("charts_bad_file", file.lastPathComponent)
@@ -92,6 +93,8 @@ final class ChartStore {
         }
         save()
     }
+
+    func report(_ message: String) { error = message }
 
     func delete(_ c: AirportChart) {
         try? FileManager.default.removeItem(at: url(c))
@@ -123,16 +126,17 @@ final class OverlayStore {
 
     func url(_ o: Overlay) -> URL { folder.appendingPathComponent(o.file) }
 
-    /// These files can be several gigabytes, so copying runs in the background.
+    func report(_ message: String) { error = message }
+
+    /// Takes over a copy made by `FilePicker`. These files can be several gigabytes, so it is moved, not copied again.
     func add(_ file: URL) async {
         isAdding = true
         defer { isAdding = false }
         let o = Overlay(name: file.deletingPathExtension().lastPathComponent), target = url(o)
         let isGood = await Task.detached { () -> Bool in
-            let scoped = file.startAccessingSecurityScopedResource()
-            defer { if scoped { file.stopAccessingSecurityScopedResource() } }
+            defer { try? FileManager.default.removeItem(at: file) }
             guard let handle = try? FileHandle(forReadingFrom: file), let head = try? handle.read(upToCount: 15), head == Data("SQLite format 3".utf8) else { return false }
-            guard (try? FileManager.default.copyItem(at: file, to: target)) != nil else { return false }
+            guard (try? FileManager.default.moveItem(at: file, to: target)) != nil else { return false }
             if Self.hasImages(target) { return true }
             try? FileManager.default.removeItem(at: target)
             return false

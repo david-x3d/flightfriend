@@ -1,7 +1,7 @@
 import Foundation
 
 public struct Waypoint: Codable, Hashable, Identifiable, Sendable {
-    public enum Kind: String, Codable, Sendable { case airport, navaid, reportingPoint, coordinate, radial, map }
+    public enum Kind: String, Codable, Sendable { case airport, navaid, fix, reportingPoint, coordinate, radial, map }
     public var id = UUID()
     public var kind: Kind
     public var ident: String

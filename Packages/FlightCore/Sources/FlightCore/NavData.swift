@@ -325,19 +325,25 @@ public struct NavIndex: WaypointLookup, Sendable {
 
     public init() {}
 
-    public init(world: [Waypoint], countries: [CountryData]) {
+    /// `remembered` holds points from imported files and saved plans, so they also work as typed text.
+    public init(world: [Waypoint], countries: [CountryData], remembered: [Waypoint] = []) {
         for c in countries {
             for a in c.airports { add(a.waypoint, rank: a.icao == nil ? 2 : 0) }
             for n in c.navaids { add(n.waypoint, rank: 1) }
             for p in c.reportingPoints { add(p.waypoint, rank: 3) }
         }
         for w in world { add(w, rank: w.kind == .airport ? 4 : 5) }
+        remember(remembered)
+    }
+
+    public mutating func remember(_ waypoints: [Waypoint]) {
+        for w in waypoints where !w.ident.isEmpty && !w.ident.contains(" ") { add(w, rank: 6) }
     }
 
     private mutating func add(_ w: Waypoint, rank: Int) {
         let ident = w.ident.uppercased()
         // The world directory repeats downloaded points; keep the detailed one.
-        if rank >= 4, byIdent[ident]?.contains(where: { $0.kind == w.kind && Geo.distance($0.coordinate, w.coordinate) < 3 }) == true { return }
+        if rank >= 4, byIdent[ident]?.contains(where: { ($0.kind == w.kind || rank > 5) && Geo.distance($0.coordinate, w.coordinate) < 3 }) == true { return }
         byIdent[ident, default: []].append(w)
         searchable.append((Self.fold(ident + " " + w.name), w, rank))
     }

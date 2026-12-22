@@ -1,15 +1,12 @@
 import FlightCore
 import PDFKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Approach plates and other PDF charts of one airport.
 struct ChartsCard: View {
     @Environment(AppModel.self) private var model
     let airport: String
     @State private var viewing: AirportChart?
-    @State private var isPicking = false
-
     var body: some View {
         let store = model.charts, list = store.charts(airport), isLoading = store.loading.contains(airport)
         Card(title: "charts_title", symbol: "doc.text.image") {
@@ -36,13 +33,19 @@ struct ChartsCard: View {
                         Group { if isLoading { ProgressView() } else { Label("charts_load", systemImage: "arrow.down.circle").lineLimit(1) } }.frame(maxWidth: .infinity, minHeight: 32)
                     }.glassButton(prominent: true).disabled(isLoading)
                 }
-                Button { isPicking = true } label: { Label("charts_add", systemImage: "plus").lineLimit(1).frame(maxWidth: .infinity, minHeight: 32) }.glassButton()
+                Button { pick() } label: { Label("charts_add", systemImage: "plus").lineLimit(1).frame(maxWidth: .infinity, minHeight: 32) }.glassButton()
             }.controlSize(.large)
         }
-        .fileImporter(isPresented: $isPicking, allowedContentTypes: [.pdf], allowsMultipleSelection: true) {
-            if case .success(let files) = $0 { store.add(files, airport: airport) }
-        }
         .fullScreenCover(item: $viewing) { ChartViewer(chart: $0) }
+    }
+
+    private func pick() {
+        FilePicker.open(allowsMultiple: true) {
+            switch $0 {
+            case .success(let files): model.charts.add(files, airport: airport)
+            case .failure(let error): model.charts.report(error.localizedDescription)
+            }
+        }
     }
 
     private func row(_ c: AirportChart) -> some View {

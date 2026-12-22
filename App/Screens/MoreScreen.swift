@@ -1,6 +1,5 @@
 import FlightCore
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct MoreScreen: View {
     @Environment(AppModel.self) private var model
@@ -146,18 +145,23 @@ struct SourcesScreen: View {
 /// Chart files the user adds, for example from open flightmaps.
 private struct OverlaySection: View {
     @Environment(AppModel.self) private var model
-    @State private var isPicking = false
     var body: some View {
         Section {
             ForEach(model.overlays.overlays) { o in
                 Toggle(isOn: Binding(get: { o.isOn }, set: { _ in model.overlays.toggle(o) })) { Text(verbatim: o.name).lineLimit(2) }
                     .swipeActions { Button("common_delete", systemImage: "trash", role: .destructive) { model.overlays.delete(o) } }
             }
-            if model.overlays.isAdding { ProgressView() } else { Button("overlay_add", systemImage: "plus") { isPicking = true } }
+            if model.overlays.isAdding { ProgressView() } else { Button("overlay_add", systemImage: "plus") { pick() } }
             if let e = model.overlays.error { Notice(text: e, symbol: "exclamationmark.triangle.fill", color: Ink.caution).font(.subheadline) }
         } header: { Text("overlay_title") } footer: { Text("overlay_help") }
-        .fileImporter(isPresented: $isPicking, allowedContentTypes: [UTType(filenameExtension: "mbtiles") ?? .data, .data]) {
-            if case .success(let url) = $0 { Task { await model.overlays.add(url) } }
+    }
+
+    private func pick() {
+        FilePicker.open {
+            switch $0 {
+            case .success(let files): for file in files { Task { await model.overlays.add(file) } }
+            case .failure(let error): model.overlays.report(error.localizedDescription)
+            }
         }
     }
 }

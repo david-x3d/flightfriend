@@ -40,7 +40,8 @@ The images come from the app on an iPad during a simulated flight, marked SIM. M
 - **Ready for the flight:** one card in the briefing shows whether map, airspaces, terrain along the route, weather, NOTAMs and charts are on the device, how accurate GPS is and how full the battery is. One button loads what is missing.
 - **Downloads:** a coarse world map with about 19,000 airports and 11,000 navaids is built in. Detailed data, terrain and maps are downloaded per country and work offline.
 - **Track logs:** recording starts at takeoff and goes on with the screen locked. It is saved every 30 seconds, and the app picks the flight up again after a restart. Replay with altitude and speed charts, export as GPX.
-- **Aircraft profiles:** create, edit, and import or export as JSON through the Files app, with English or German field names. Import errors name the exact field. The question mark button explains the format and copies it with an example.
+- **Import:** paste waypoints, the contents of a Garmin `.fpl` file or aircraft JSON, choose a file, or put `.fpl` and `.json` files into the flightfriend folder in the Files app or from a computer. Works with any bundle ID and needs no iCloud or app group entitlements.
+- **Aircraft profiles:** create, edit, and import or export as JSON, with English or German field names. Import errors name the exact field. The question mark button explains the format and copies it with an example.
 - **Battery:** the 3D view draws 60 frames per second while the aircraft turns and 30 when it flies straight. Power saving starts by itself in Low Power Mode, below 20 % battery and when the device gets hot. The screen stays on in flight.
 - **Design:** Liquid Glass on iOS 26, a similar material look on iOS 18.
 - **Route simulation:** fly any plan on the ground at up to 60 times normal speed.

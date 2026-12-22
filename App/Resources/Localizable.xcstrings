@@ -2619,6 +2619,23 @@
         }
       }
     },
+    "export_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export fehlgeschlagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export failed"
+          }
+        }
+      }
+    },
     "field_altitude": {
       "extractionState": "manual",
       "localizations": {
@@ -3656,6 +3673,40 @@
         }
       }
     },
+    "file_no_window": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Dateiauswahl konnte nicht geöffnet werden. Versuche es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file picker could not be opened. Try again."
+          }
+        }
+      }
+    },
+    "file_not_copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ konnte nicht kopiert werden. Prüfe den freien Speicher."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” could not be copied. Check the free storage."
+          }
+        }
+      }
+    },
     "format_airway": {
       "extractionState": "manual",
       "localizations": {
@@ -4064,6 +4115,40 @@
         }
       }
     },
+    "import_bad_fpl": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die .fpl-Datei ist beschädigt oder kein Garmin-Flugplan."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The .fpl file is damaged or not a Garmin flight plan."
+          }
+        }
+      }
+    },
+    "import_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier steht nichts drin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is nothing in it."
+          }
+        }
+      }
+    },
     "import_failed": {
       "extractionState": "manual",
       "localizations": {
@@ -4081,19 +4166,36 @@
         }
       }
     },
-    "import_help": {
+    "import_files": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Korrigiere diese Stellen in der Datei und importiere sie noch einmal."
+            "value": "Dateien in flightfriend"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fix these places in the file, then import it again."
+            "value": "Files in flightfriend"
+          }
+        }
+      }
+    },
+    "import_files_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt alle .fpl- und .json-Dateien aus dem Ordner „flightfriend“. Du kannst sie in der App „Dateien“ unter „Auf meinem iPad“ oder am Computer dort ablegen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows all .fpl and .json files in the flightfriend folder. Add them in the Files app under On My iPad or from a computer."
           }
         }
       }
@@ -4115,6 +4217,40 @@
         }
       }
     },
+    "import_no_points": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Flugplan enthält keine Wegpunkte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The flight plan has no waypoints."
+          }
+        }
+      }
+    },
+    "import_no_text": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist weder ein Flugplan noch ein Flugzeug. Unterstützt werden .fpl, .json und Text mit Wegpunkten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is neither a flight plan nor an aircraft. Supported are .fpl, .json and text with waypoints."
+          }
+        }
+      }
+    },
     "import_options": {
       "extractionState": "manual",
       "localizations": {
@@ -4128,6 +4264,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@: allowed values are %2$@."
+          }
+        }
+      }
+    },
+    "import_paste": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text einfügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste text"
+          }
+        }
+      }
+    },
+    "import_pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datei auswählen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose file"
+          }
+        }
+      }
+    },
+    "import_prompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wegpunkte, Inhalt einer .fpl-Datei oder Flugzeug-JSON"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waypoints, contents of an .fpl file, or aircraft JSON"
           }
         }
       }
@@ -4149,6 +4336,23 @@
         }
       }
     },
+    "import_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
+          }
+        }
+      }
+    },
     "import_too_few": {
       "extractionState": "manual",
       "localizations": {
@@ -4162,6 +4366,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@: at least %@ entries needed"
+          }
+        }
+      }
+    },
+    "import_too_large": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei ist zu groß für einen Flugplan oder ein Flugzeug."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is too large for a flight plan or an aircraft."
           }
         }
       }
@@ -4183,6 +4404,23 @@
         }
       }
     },
+    "import_unknown_points": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Punkt erkannt. Unbekannt: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No point recognized. Unknown: %@"
+          }
+        }
+      }
+    },
     "import_unreadable": {
       "extractionState": "manual",
       "localizations": {
@@ -4196,6 +4434,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "The file does not contain valid JSON."
+          }
+        }
+      }
+    },
+    "import_use": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übernehmen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use"
           }
         }
       }

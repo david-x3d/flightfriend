@@ -82,6 +82,7 @@ final class AppModel {
     @ObservationIgnored private var variationSample: (coordinate: Coordinate, value: Double)?
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var flightSaved = Date.distantPast
+    @ObservationIgnored private var remembered = Storage.load([Waypoint].self, "points.json") ?? []
     @ObservationIgnored private var alertAirports: [Coordinate] = []
     @ObservationIgnored private var alertCenter: Coordinate?
 
@@ -152,13 +153,30 @@ final class AppModel {
     /// Replaces the route with typed text. Unknown points are returned as notes and left out.
     func applyRoute(_ text: String) -> ParsedRoute {
         let parsed = RouteParser.parse(text, lookup: index, date: plan.departureTime)
+        apply(parsed)
+        return parsed
+    }
+
+    /// Keeps the present route when nothing was recognized.
+    func apply(_ parsed: ParsedRoute) {
+        guard !parsed.waypoints.isEmpty else { return }
+        remember(parsed.waypoints)
         var p = plan
-        if parsed.waypoints.isEmpty { return parsed }
         p.waypoints = parsed.waypoints
         if let v = parsed.cruiseTas { p.cruiseTas = v.rounded() }
         if let v = parsed.altitudeFt { p.cruiseAltitudeFt = v.rounded() }
         plan = p
-        return parsed
+    }
+
+    /// Points from files and saved plans can be typed later on, also without a connection.
+    func remember(_ waypoints: [Waypoint]) {
+        let new = waypoints.filter { w in
+            (w.kind == .fix || w.kind == .navaid) && !index.waypoints(ident: w.ident).contains { Geo.distance($0.coordinate, w.coordinate) < 3 }
+        }
+        guard !new.isEmpty else { return }
+        remembered += new
+        index.remember(new)
+        Storage.save(remembered, "points.json")
     }
 
     func append(_ w: Waypoint) {
@@ -496,8 +514,9 @@ final class AppModel {
     func rebuildIndex() { Task { await buildIndex() } }
 
     private func buildIndex() async {
-        let waypoints = world.waypoints, countries = downloads.countries
-        index = await Task.detached { NavIndex(world: waypoints, countries: countries) }.value
+        let waypoints = world.waypoints, countries = downloads.countries, points = remembered
+        index = await Task.detached { NavIndex(world: waypoints, countries: countries, remembered: points) }.value
+        for p in savedPlans { remember(p.waypoints) }
         alertCenter = nil
         mapDataVersion += 1
     }

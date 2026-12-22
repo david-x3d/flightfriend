@@ -6,6 +6,8 @@ struct PlanScreen: View {
     @Environment(AppModel.self) private var model
     @State private var page = Page.route
     @State private var isShowingSaved = false
+    @State private var isImporting = false
+    @State private var toast: Toast?
     enum Page: String, CaseIterable, Identifiable { case route, legs, fuel, balance; var id: String { rawValue } }
 
     var body: some View {
@@ -27,6 +29,7 @@ struct PlanScreen: View {
             .navigationTitle(model.plan.title.isEmpty ? L("tab_plan") : model.plan.title).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { Button("plan_saved", systemImage: "folder") { isShowingSaved = true } }
+                ToolbarItem(placement: .topBarLeading) { Button("import_title", systemImage: "square.and.arrow.down") { isImporting = true } }
                 ToolbarItem(placement: .primaryAction) {
                     if model.simulator == nil {
                         Button("sim_start", systemImage: "play.fill") { model.startSimulation(); model.tab = .map }.disabled(model.result == nil)
@@ -34,6 +37,8 @@ struct PlanScreen: View {
                 }
             }
             .sheet(isPresented: $isShowingSaved) { SavedPlans().glassSheet() }
+            .sheet(isPresented: $isImporting) { ImportSheet { toast = $0 }.glassSheet() }
+            .toast($toast)
             .onAppear { if let p = UserDefaults.standard.string(forKey: "page").flatMap(Page.init(rawValue:)), Demo.isOn { page = p } }
         }
     }
@@ -87,12 +92,10 @@ private struct RoutePage: View {
                     .font(.body.monospaced()).lineLimit(2...6).autocorrectionDisabled().textInputAutocapitalization(.characters)
                     .focused($isTyping).accessibilityIdentifier("route-text")
                 Button("plan_apply", systemImage: "arrow.down.doc") {
-                    let route = model.applyRoute(text), missing = route.notes.filter { $0.kind == .unknown || $0.kind == .invalidRadial }
+                    let route = model.applyRoute(text)
                     notes = route.notes
                     isTyping = false
-                    if route.waypoints.isEmpty { toast = Toast(text: L("plan_not_applied"), symbol: "xmark.circle.fill", color: Ink.warning) }
-                    else if missing.isEmpty { toast = Toast(text: L("plan_applied")) }
-                    else { toast = Toast(text: L("plan_partly_applied", missing.map(\.token).joined(separator: ", ")), symbol: "exclamationmark.triangle.fill", color: Ink.caution) }
+                    toast = Toast(route: route)
                 }
                 .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty).accessibilityIdentifier("route-apply")
                 ForEach(notes, id: \.self) { note in

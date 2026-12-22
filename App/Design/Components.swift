@@ -120,7 +120,7 @@ struct WaypointRow: View {
         switch waypoint.kind {
         case .airport: "airplane.circle"
         case .navaid, .radial: "hexagon"
-        case .reportingPoint: "triangle"
+        case .fix, .reportingPoint: "triangle"
         case .coordinate, .map: "mappin"
         }
     }
