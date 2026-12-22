@@ -9,7 +9,7 @@ prefixes = "|".join(sorted({key.split("_")[0] for key in catalog}))
 used, families, errors = set(), set(), []
 core = pathlib.Path("Packages/FlightCore/Sources/FlightCore")
 for file in [*pathlib.Path("App").rglob("*.swift"), core / "AircraftFormat.swift"]:
-    source = file.read_text().split('static let example')[0]
+    source = file.read_text().split('static let german')[0]
     source = re.sub(r'\bField\("[^"]*", ', 'Field(', source)  # JSON keys look like string keys
     families |= set(re.findall(r'"([a-z]+_(?:[a-z]+_)?)\\\(', source))  # "field_\(kind)"
     used |= set(re.findall(rf'"((?:{prefixes})_[A-Za-z0-9_]+)"', source))
