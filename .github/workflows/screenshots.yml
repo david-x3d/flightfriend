@@ -12,77 +12,76 @@ concurrency:
 
 jobs:
   render:
-    strategy:
-      matrix:
-        device: ["iPad (Air|Pro).* 11", "iPhone 17 Pro$"]
-      max-parallel: 2
-      fail-fast: false
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.example.flightfriend' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Check translations
         run: python3 scripts/check_strings.py
       - name: Generate project
         run: |
           brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
           xcodegen generate
-      - name: Boot simulator
-        run: |
-          xcrun simctl list devices available
-          udid=$(xcrun simctl list devices available -j | python3 -c '
-          import json, re, sys
-          pads = [d for _, group in sorted(json.load(sys.stdin)["devices"].items()) for d in group
-                  if re.match(sys.argv[1], d["name"])]
-          print(pads[-1]["udid"])' "${{ matrix.device }}")
-          echo "UDID=$udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid"
-          # German system language for the status bar, applied by a restart.
-          xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array de
-          xcrun simctl spawn "$udid" defaults write -g AppleLocale de_DE
-          xcrun simctl shutdown "$udid"
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid"
       - name: Render
         run: |
           mkdir -p shots
           set -o pipefail
           export TEST_RUNNER_SHOT_DIR="$PWD/shots"
-          build() {
+          find_device() {
+            xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          found = [d for _, group in sorted(json.load(sys.stdin)["devices"].items()) for d in group
+                   if re.match(sys.argv[1], d["name"])]
+          print(found[-1]["udid"])' "$1"
+          }
+          run() {
+            device=$1; shift
             xcodebuild "$@" -project Flightfriend.xcodeproj -scheme Flightfriend \
-              -destination "id=$UDID" -derivedDataPath build BUNDLE_ID="$BUNDLE_ID" \
+              -destination "id=$device" -derivedDataPath build BUNDLE_ID="$BUNDLE_ID" \
               2>&1 | tee -a build.log | grep -E "error:|warning: .*App/|Test Case|\*\*|failed"
           }
-          build build-for-testing
-          xcrun simctl status_bar "$UDID" override --batteryState charged --batteryLevel 100 --wifiBars 3
-          build test-without-building
+          ipad=$(find_device "iPad (Air|Pro).* 11")
+          iphone=$(find_device "iPhone 17 Pro$")
+          run "$ipad" build-for-testing
+          status=0
+          for device in "$ipad" "$iphone"; do
+            xcrun simctl boot "$device"
+            xcrun simctl bootstatus "$device"
+            # German system language for the status bar, applied by a restart.
+            xcrun simctl spawn "$device" defaults write -g AppleLanguages -array de
+            xcrun simctl spawn "$device" defaults write -g AppleLocale de_DE
+            xcrun simctl shutdown "$device"
+            xcrun simctl boot "$device"
+            xcrun simctl bootstatus "$device"
+            xcrun simctl status_bar "$device" override --batteryState charged --batteryLevel 100 --wifiBars 3
+            run "$device" test-without-building || status=1
+            xcrun simctl shutdown "$device"
+          done
           # Simulator captures keep the portrait framebuffer; turn them upright.
           for f in shots/ipad-*.png; do
-            [ -e "$f" ] || continue
             if [ "$(sips -g pixelHeight "$f" | awk '/pixelHeight/{print $2}')" -gt "$(sips -g pixelWidth "$f" | awk '/pixelWidth/{print $2}')" ]; then
               sips -r 270 "$f" > /dev/null
             fi
           done
+          exit $status
       - name: Upload screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
-          name: screenshots-${{ strategy.job-index }}
+          name: screenshots
           path: shots
           if-no-files-found: error
   publish:
     needs: render
-    if: github.ref == 'refs/heads/main'
+    if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
-          pattern: screenshots-*
+          name: screenshots
           path: shots
-          merge-multiple: true
       # A single-commit branch keeps binaries out of the main history.
       - name: Publish to the screenshots branch
         env:

@@ -21,7 +21,7 @@ jobs:
     container: swift:6.1
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: swift test --package-path Packages/FlightCore
   ipa:
     name: Unsigned IPA
@@ -30,7 +30,7 @@ jobs:
     env:
       BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.example.flightfriend' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Check translations
         run: python3 scripts/check_strings.py
       - name: Generate project
@@ -50,7 +50,7 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/Flightfriend.app Payload/
           zip -qry flightfriend-unsigned.ipa Payload
           ls -lh flightfriend-unsigned.ipa
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: flightfriend-unsigned-ipa
           path: flightfriend-unsigned.ipa
