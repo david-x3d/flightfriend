@@ -41,14 +41,14 @@ extension View {
     }
 }
 
-/// Clear glass, darkened so that text stays readable over a bright map.
+/// Frosted glass, dark enough that map labels behind a sheet never mix with its text.
 private struct SheetGlass: View {
     var body: some View {
         Group {
             if #available(iOS 26.0, *) {
-                Color.clear.glassEffect(.clear.tint(Ink.bg.opacity(0.45)), in: .rect(cornerRadius: 32))
+                Color.clear.glassEffect(.regular.tint(Ink.bg.opacity(0.72)), in: .rect(cornerRadius: 32))
             } else {
-                Rectangle().fill(.ultraThinMaterial)
+                Rectangle().fill(.regularMaterial)
             }
         }
         .ignoresSafeArea()

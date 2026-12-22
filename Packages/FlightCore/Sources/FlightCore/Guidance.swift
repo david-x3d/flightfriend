@@ -99,7 +99,8 @@ public struct FuelEstimator: Codable, Hashable, Sendable {
         defer { last = fix }
         guard let last, (fix.groundSpeed ?? 0) > 30 else { return }
         let dt = fix.time.timeIntervalSince(last.time)
-        guard dt > 0, dt < 600 else { return }
+        // Also counts the time during which the app was closed in flight.
+        guard dt > 0, dt < 4 * 3600 else { return }
         let fpm = (fix.altitudeFt - last.altitudeFt) / dt * 60
         let flow = fpm > 200 ? performance.climb.flow : fpm < -200 ? performance.descent.flow : performance.cruise.flow
         remaining = max(0, remaining - flow * dt / 3600)

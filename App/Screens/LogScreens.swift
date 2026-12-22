@@ -37,6 +37,7 @@ private struct LogCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: log.title.isEmpty ? log.aircraft : log.title).font(.title3.weight(.bold)).lineLimit(1).padding(.trailing, 40)
                 Text(verbatim: [log.start.map(Fmt.day), log.aircraft].compactMap { $0 }.joined(separator: " · ")).font(.subheadline).foregroundStyle(Ink.muted)
+                if let n = log.routeChanges?.count, n > 0 { Label { Text(verbatim: L("route_changes_count", "\(n)")) } icon: { Image(systemName: "arrow.triangle.swap") }.font(.subheadline).foregroundStyle(Ink.muted) }
             }
             TrackShape(points: log.points).stroke(Ink.route, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)).frame(height: 90).padding(.vertical, 6).accessibilityHidden(true)
             HStack {
@@ -76,6 +77,7 @@ struct LogDetail: View {
     @State private var seconds = 0.0
     @State private var isPlaying = false
     @State private var samples: [Fix] = []
+    @State private var isShowingChanges = false
     private let clock = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
     private var time: Date { (log.start ?? Date()).addingTimeInterval(seconds) }
@@ -105,7 +107,11 @@ struct LogDetail: View {
         }
         .background { Backdrop() }
         .navigationTitle(Text(verbatim: log.title)).navigationBarTitleDisplayMode(.inline)
-        .toolbar { ShareLink(item: GPXFile(log: log), preview: SharePreview(log.title)) }
+        .toolbar {
+            if log.routeChanges?.isEmpty == false { Button("route_changes", systemImage: "arrow.triangle.swap") { isShowingChanges = true } }
+            ShareLink(item: GPXFile(log: log), preview: SharePreview(log.title))
+        }
+        .sheet(isPresented: $isShowingChanges) { RouteChangeList(changes: log.routeChanges ?? []).glassSheet() }
         .onAppear {
             let step = max(1, log.points.count / 400)
             samples = stride(from: 0, to: log.points.count, by: step).map { log.points[$0] }

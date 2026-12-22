@@ -5,9 +5,20 @@ public struct TrackLog: Codable, Hashable, Identifiable, Sendable {
     public var title: String
     public var aircraft: String
     public var points: [Fix]
+    /// Missing in logs written before routes could be changed in flight.
+    public var routeChanges: [RouteChange]?
+    /// Where the flight began, for the title after a change of destination.
+    public var departure: String?
 
-    public init(title: String, aircraft: String, points: [Fix] = []) {
-        self.title = title; self.aircraft = aircraft; self.points = points
+    public init(title: String, aircraft: String, points: [Fix] = [], departure: String? = nil) {
+        self.title = title; self.aircraft = aircraft; self.points = points; self.departure = departure
+    }
+
+    /// Drops points on the ground after a long gap: the app was opened again some time after the landing.
+    public mutating func trimAfterGap() {
+        guard let gap = points.indices.dropFirst().last(where: { points[$0].time.timeIntervalSince(points[$0 - 1].time) > 20 * 60 }),
+              !points[gap...].contains(where: { ($0.groundSpeed ?? 0) > 40 }) else { return }
+        points.removeSubrange(gap...)
     }
 
     public var start: Date? { points.first?.time }

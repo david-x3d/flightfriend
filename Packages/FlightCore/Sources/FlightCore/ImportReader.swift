@@ -21,7 +21,7 @@ public enum ImportFailure: Error, Equatable {
 }
 
 public enum ImportReader {
-    public static func read(_ data: Data, lookup: WaypointLookup, date: Date = Date()) throws -> ImportedContent {
+    public static func read(_ data: Data, lookup: WaypointLookup, date: Date = Date(), near: Coordinate? = nil) throws -> ImportedContent {
         guard let text = text(data) else { throw ImportFailure.unreadable }
         let content = text.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\u{FEFF}")))
         guard let first = content.first else { throw ImportFailure.empty }
@@ -29,9 +29,9 @@ public enum ImportReader {
         case "{", "[":
             do { return .aircraft(try AircraftFile.parse(Data(content.utf8))) } catch let e as AircraftImportError { throw ImportFailure.aircraft(e.issues) }
         case "<":
-            return .route(try GarminFlightPlan.parse(content, lookup: lookup))
+            return .route(try GarminFlightPlan.parse(content, lookup: lookup, near: near))
         default:
-            let route = RouteParser.parse(content, lookup: lookup, date: date)
+            let route = RouteParser.parse(content, lookup: lookup, date: date, near: near)
             guard !route.waypoints.isEmpty else { throw ImportFailure.noWaypoints(route.notes.map(\.token)) }
             return .route(route)
         }
@@ -46,7 +46,7 @@ public enum ImportReader {
 
 /// Garmin FlightPlan v1 (.fpl), as written by Garmin Pilot, ForeFlight, SkyDemon and others.
 enum GarminFlightPlan {
-    static func parse(_ text: String, lookup: WaypointLookup) throws -> ParsedRoute {
+    static func parse(_ text: String, lookup: WaypointLookup, near: Coordinate? = nil) throws -> ParsedRoute {
         // The text is already decoded, so an encoding named in the XML header no longer applies.
         var body = text
         if let end = body.range(of: "?>"), body.hasPrefix("<?xml") { body.removeSubrange(..<end.upperBound) }
@@ -65,7 +65,7 @@ enum GarminFlightPlan {
                 route.notes.append(RouteNote(token: point.ident, kind: .unknown))
             }
         }
-        route.waypoints = RouteParser.shortest(candidates)
+        route.waypoints = RouteParser.shortest(candidates, near: near)
         guard !route.waypoints.isEmpty else { throw ImportFailure.noWaypoints(route.notes.map(\.token)) }
         return route
     }

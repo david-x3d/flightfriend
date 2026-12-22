@@ -86,7 +86,7 @@ style = {
         symbol("airports", "airports", ["get", "icon"], zoom(6, 0.7, 10, 1), CYAN, 6, 12),
         line("track", "track", "#F3F6F8", 2.5, paint={"line-opacity": 0.75}),
         line("route-case", "route", "#0B0E11", 8, paint={"line-opacity": 0.7}),
-        line("route", "route", ["match", ["get", "state"], "active", MAGENTA, "#F3F6F8"], 4.5),
+        line("route", "route", ["match", ["get", "state"], "active", MAGENTA, "old", "#8A949C", "#F3F6F8"], 4.5),
         symbol("stops", "stops", "stop", 1, "#FFFFFF", 0, 14, {"text-allow-overlap": True}),
         {"id": "ownship", "type": "symbol", "source": "ownship",
          "layout": {"icon-image": "ownship", "icon-rotate": ["get", "track"], "icon-rotation-alignment": "map",

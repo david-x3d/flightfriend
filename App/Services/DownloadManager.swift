@@ -76,13 +76,15 @@ final class DownloadManager {
 
             record.terrainTiles = try await terrain(country)
             jobs[id] = Job(step: .map, fraction: 0)
-            record.hasMap = try await map(country)
-            if !record.hasMap { problems.append(L("dl_step_map") + ": " + ServiceError.offline.message) }
+            let isMapNew = try await map(country)
+            record.hasMap = record.hasMap || isMapNew
+            if !isMapNew { problems.append(L("dl_step_map") + ": " + ServiceError.offline.message) }
         } catch let error as ServiceError { problems.append(error.message)
         } catch { // Cancelled: keep what is complete.
             if records[id] != nil || record.hasNavData { save(id, record) }
             return
         }
+        if problems.isEmpty { record.updated = Date() }
         save(id, record)
         errors[id] = problems.isEmpty ? nil : problems.joined(separator: "\n")
         jobs[id] = nil
@@ -91,10 +93,9 @@ final class DownloadManager {
 
     private func save(_ id: String, _ record: Record) {
         var record = record
-        record.updated = Date()
         let nav = Storage.root.appendingPathComponent(Self.navFile(id))
         record.bytes = Int64((try? nav.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) + Int64(record.terrainTiles) * 95_000
-        if let pack = Self.pack(id) { record.bytes += Int64(pack.progress.countOfBytesCompleted) }
+        if let pack = Self.packs(id).last { record.bytes += Int64(pack.progress.countOfBytesCompleted) }
         records[id] = record
         Storage.save(records, "downloads.json")
         onChange?()
@@ -158,17 +159,15 @@ final class DownloadManager {
         }
     }
 
-    private static func pack(_ id: String) -> MLNOfflinePack? {
-        MLNOfflineStorage.shared.packs?.first { String(decoding: $0.context, as: UTF8.self) == id }
+    private static func packs(_ id: String) -> [MLNOfflinePack] {
+        (MLNOfflineStorage.shared.packs ?? []).filter { String(decoding: $0.context, as: UTF8.self) == id }
     }
 
+    /// The map that is already there stays in use until the new one is complete.
     private func map(_ country: WorldData.Country) async throws -> Bool {
-        let id = country.id
-        if let old = Self.pack(id) { try? await MLNOfflineStorage.shared.removePack(old) }
-        if let template = await MapStyle.fetchTemplate() {
-            pinnedTiles = template
-            Storage.defaults.set(template, forKey: "pinnedTiles")
-        }
+        let id = country.id, old = Self.packs(id)
+        guard let template = await MapStyle.fetchTemplate() else { return false }
+        var isComplete = false
         let polygons = country.rings.map { ring in
             var c = ring.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
             return MLNPolygon(coordinates: &c, count: UInt(c.count))
@@ -179,6 +178,10 @@ final class DownloadManager {
             MLNOfflineStorage.shared.addPack(for: region, withContext: Data(id.utf8)) { pack, _ in done.resume(returning: pack) }
         }
         guard let pack else { return false }
+        defer {
+            // A first download that stops halfway keeps its tiles, so the next try goes faster.
+            for unused in isComplete ? old : old.isEmpty ? [] : [pack] { MLNOfflineStorage.shared.removePack(unused) { _ in } }
+        }
         pack.resume()
         // Give up when nothing has arrived for a minute.
         var last: UInt64 = 0, idle = 0
@@ -194,6 +197,13 @@ final class DownloadManager {
             last = p.countOfResourcesCompleted
             if idle > 120 { return false }
         }
+        isComplete = true
+        if let before = pinnedTiles, before != template {
+            // The map shows one edition at a time. Countries from an older edition are offered for download again.
+            for other in records.keys where other != id { records[other]?.hasMap = false }
+        }
+        pinnedTiles = template
+        Storage.defaults.set(template, forKey: "pinnedTiles")
         return true
     }
 
@@ -205,7 +215,7 @@ final class DownloadManager {
         errors[id] = nil
         countries.removeAll { $0.country == id }
         Storage.save(records, "downloads.json")
-        if let pack = Self.pack(id) { MLNOfflineStorage.shared.removePack(pack) { _ in } }
+        Self.packs(id).forEach { MLNOfflineStorage.shared.removePack($0) { _ in } }
         let others = all.filter { records[$0.id] != nil }
         Task.detached {
             // Border tiles may belong to a neighbor that is still installed.

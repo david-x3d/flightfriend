@@ -95,7 +95,7 @@ private struct RoutePage: View {
                     let route = model.applyRoute(text)
                     notes = route.notes
                     isTyping = false
-                    toast = Toast(route: route)
+                    if !model.isRecording || route.waypoints.isEmpty { toast = Toast(route: route) }
                 }
                 .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty).accessibilityIdentifier("route-apply")
                 ForEach(notes, id: \.self) { note in
@@ -354,6 +354,7 @@ private struct SavedPlans: View {
                 Section("plan_saved") {
                     ForEach(model.savedPlans) { p in
                         Button {
+                            if model.isRecording { model.preview(p.waypoints, name: p.name); return dismiss() }
                             var copy = p
                             copy.departureTime = AppModel.nextQuarterHour
                             model.plan = copy

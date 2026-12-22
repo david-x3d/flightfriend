@@ -8,6 +8,7 @@ struct MapScreen: View {
     @State private var selection: MapSelection?
     @State private var isShowingLayers = false
     @State private var isSearching = false
+    @State private var isChangingRoute = false
     @AppStorage("splitView", store: Storage.defaults) private var isSplitOn = false
     @State private var isWide = true
 
@@ -34,10 +35,28 @@ struct MapScreen: View {
                 }
                 .padding(.horizontal, 12).padding(.top, 6)
             }
-            .overlay(alignment: .bottomTrailing) { controls.padding(12).padding(.bottom, 8) }
+            .overlay(alignment: .bottomTrailing) { if model.newRoute == nil { controls.padding(12).padding(.bottom, 8) } }
             .overlay(alignment: .bottom) {
-                if model.simulator != nil { SimulationBar().padding(.bottom, 14).padding(.horizontal, 76) }
+                if let route = model.newRoute { NewRouteCard(route: route).padding(12).transition(.move(edge: .bottom).combined(with: .opacity)) }
+                else {
+                    VStack(spacing: 10) {
+                        if model.beforeChange != nil { UndoRouteBar().transition(.move(edge: .bottom).combined(with: .opacity)) }
+                        if model.simulator != nil { SimulationBar() }
+                    }.padding(.bottom, 14).padding(.horizontal, 76)
+                }
             }
+            .overlay(alignment: .bottomLeading) {
+                if model.isRecording, model.newRoute == nil {
+                    Button { isChangingRoute = true } label: {
+                        Label("route_change", systemImage: "arrow.triangle.swap").font(.headline).padding(.horizontal, 18).frame(minHeight: 56).contentShape(.capsule)
+                            .glass(.capsule, tint: Ink.bg.opacity(0.4), interactive: true)
+                    }
+                    .buttonStyle(.plain).foregroundStyle(Ink.touch).padding(.leading, 12).padding(.bottom, model.simulator == nil ? 40 : 76).accessibilityIdentifier("route-change")
+                }
+            }
+            .animation(.snappy, value: model.newRoute == nil).animation(.snappy, value: model.beforeChange == nil)
+            .onChange(of: model.newRoute == nil) { isFollowing = model.newRoute == nil }
+            .sheet(isPresented: $isChangingRoute) { ImportSheet(isRouteChange: true) { _ in }.glassSheet() }
             .sheet(item: $selection) { MapSelectionSheet(selection: $0).glassSheet() }
             .sheet(isPresented: $isShowingLayers) { LayerSheet().glassSheet() }
             .sheet(isPresented: $isSearching) {
@@ -59,6 +78,10 @@ struct MapScreen: View {
                 case "airport": selection = MapSelection(coordinate: point, waypoints: model.plan.waypoints.suffix(1).map { $0 }, airspaces: [])
                 case "layers": isShowingLayers = true
                 case "search": isSearching = true
+                case "change": isChangingRoute = true
+                case "preview", "changed":
+                    _ = model.applyRoute(UserDefaults.standard.string(forKey: "new") ?? "")
+                    if name == "changed" { model.useNewRoute() }
                 default: break
                 }
             }

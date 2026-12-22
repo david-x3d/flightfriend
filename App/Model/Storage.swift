@@ -18,8 +18,13 @@ enum Storage {
     static func folder(_ name: String) -> URL { directory(root.appendingPathComponent(name)) }
 
     static func load<T: Decodable>(_ type: T.Type, _ name: String) -> T? {
-        guard let data = try? Data(contentsOf: root.appendingPathComponent(name)) else { return nil }
-        return try? JSONDecoder().decode(type, from: data)
+        let file = root.appendingPathComponent(name)
+        guard let data = try? Data(contentsOf: file) else { return nil }
+        do { return try JSONDecoder().decode(type, from: data) } catch {
+            // The next save would replace what this version cannot read, so a copy stays.
+            try? FileManager.default.copyItem(at: file, to: file.appendingPathExtension("unreadable"))
+            return nil
+        }
     }
 
     static func save<T: Encodable>(_ value: T, _ name: String) {

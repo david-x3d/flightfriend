@@ -23,10 +23,12 @@ extension Toast {
 }
 
 /// Takes a flight plan or an aircraft from pasted text, from the app's folder or from the file picker.
+/// For a change of route in flight it also offers the saved plans and leaves out aircraft.
 struct ImportSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    var isRouteChange = false
     let onDone: (Toast) -> Void
     @State private var text = ""
     @State private var files: [AppFiles.Item] = []
@@ -46,7 +48,7 @@ struct ImportSheet: View {
                     TextEditor(text: $text).font(.body.monospaced()).scrollContentBackground(.hidden).frame(minHeight: 130, maxHeight: 220)
                         .autocorrectionDisabled().textInputAutocapitalization(.never).accessibilityLabel(Text("import_paste")).accessibilityIdentifier("import-text")
                         .overlay(alignment: .topLeading) {
-                            if text.isEmpty { Text("import_prompt").foregroundStyle(Ink.muted).padding(.top, 8).padding(.leading, 5).allowsHitTesting(false) }
+                            if text.isEmpty { Text(isRouteChange ? "route_change_prompt" : "import_prompt").foregroundStyle(Ink.muted).padding(.top, 8).padding(.leading, 5).allowsHitTesting(false) }
                         }
                     HStack(spacing: 12) {
                         PasteButton(payloadType: String.self) { pasted in
@@ -54,13 +56,26 @@ struct ImportSheet: View {
                             Task { @MainActor in text = all }
                         }.tint(Ink.route)
                         Spacer()
-                        Button("import_use", systemImage: "arrow.down.doc") { read(Data(text.utf8), title: L("import_paste")) }
+                        Button(model.isRecording ? "route_change_preview" : "import_use", systemImage: model.isRecording ? "map" : "arrow.down.doc") { read(Data(text.utf8), title: L("import_paste")) }
                             .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty).glassButton()
                     }
                 } header: { Text("import_paste") }
+                if isRouteChange {
+                    Section("plan_saved") {
+                        ForEach(model.savedPlans) { p in
+                            Button { use(p) } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: p.title).font(.headline).foregroundStyle(Ink.text)
+                                    Text(verbatim: p.waypoints.map(\.ident).joined(separator: " ")).font(.subheadline).foregroundStyle(Ink.muted).lineLimit(2)
+                                }.frame(minHeight: 48)
+                            }
+                        }
+                        if model.savedPlans.isEmpty { Text("plan_none_saved").foregroundStyle(.secondary) }
+                    }
+                }
                 Section {
                     Button("import_pick", systemImage: "folder") { pick() }.frame(minHeight: 44)
-                    ForEach(files) { file in
+                    ForEach(files.filter { !isRouteChange || $0.isFlightPlan }) { file in
                         Button { read(file.url) } label: {
                             HStack(spacing: 14) {
                                 Image(systemName: file.isFlightPlan ? "point.topleft.down.to.point.bottomright.curvepath" : "airplane").foregroundStyle(Ink.muted).frame(width: 26)
@@ -75,7 +90,7 @@ struct ImportSheet: View {
                 } header: { Text("import_files") } footer: { Text("import_files_help") }
             }.glassRows() }
             .glassPage()
-            .navigationTitle("import_title").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(isRouteChange ? "route_change" : "import_title").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("common_cancel") { dismiss() } }
             .onAppear { files = AppFiles.importable() }
             // Files may have been added from the Files app or a computer in the meantime.
@@ -83,6 +98,16 @@ struct ImportSheet: View {
             .sheet(item: $editing, onDismiss: { dismiss() }) { AircraftEditor(aircraft: $0).glassSheet() }
             .sensoryFeedback(.warning, trigger: problems) { _, new in !new.isEmpty }
         }
+    }
+
+    private func use(_ p: FlightPlan) {
+        model.preview(p.waypoints, name: p.name)
+        finish()
+    }
+
+    /// In flight the map shows the preview. Without a position a single point is not a route.
+    private func finish() {
+        if model.newRoute == nil { show([L("route_change_too_short")], title: L("route_change")) } else { dismiss() }
     }
 
     private func pick() {
@@ -106,10 +131,12 @@ struct ImportSheet: View {
 
     private func read(_ data: Data, title: String) {
         do {
-            switch try ImportReader.read(data, lookup: model.index, date: model.plan.departureTime) {
+            switch try ImportReader.read(data, lookup: model.index, date: model.plan.departureTime, near: model.isRecording ? model.lastFix?.coordinate : nil) {
+            case .aircraft where isRouteChange: show([L("route_change_aircraft")], title: title)
             case .aircraft(let a): problems = []; editing = a
             case .route(let route):
                 model.apply(route)
+                if model.isRecording { return finish() }
                 onDone(Toast(route: route))
                 dismiss()
             }

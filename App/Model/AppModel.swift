@@ -44,6 +44,12 @@ final class AppModel {
     private(set) var verticalSpeed: Double?
     private(set) var takeoff: Date?
     private(set) var recording: TrackLog?
+    /// A route chosen in flight that waits for the pilot's yes. The present route stays active until then.
+    var newRoute: NewRoute?
+    /// Points of the new route that no data set knows.
+    private(set) var unknownPoints: [String] = []
+    /// The flight as it was before the last change of route, for a short time.
+    private(set) var beforeChange: RunningFlight?
     private(set) var terrainAlert = TerrainAlert.none
     /// No elevation below or ahead: terrain warnings cannot work.
     private(set) var isTerrainMissing = false
@@ -140,7 +146,11 @@ final class AppModel {
     private func planChanged(from old: FlightPlan) {
         guard plan != old else { return }
         Storage.save(plan, "plan.json")
-        if plan.waypoints.map(\.id) != old.waypoints.map(\.id) { navigator.reset() }
+        if plan.waypoints.map(\.id) != old.waypoints.map(\.id) {
+            navigator.reset()
+            beforeChange = nil
+            storeFlight()
+        }
         recompute()
     }
 
@@ -152,15 +162,16 @@ final class AppModel {
 
     /// Replaces the route with typed text. Unknown points are returned as notes and left out.
     func applyRoute(_ text: String) -> ParsedRoute {
-        let parsed = RouteParser.parse(text, lookup: index, date: plan.departureTime)
+        let parsed = RouteParser.parse(text, lookup: index, date: plan.departureTime, near: isRecording ? lastFix?.coordinate : nil)
         apply(parsed)
         return parsed
     }
 
-    /// Keeps the present route when nothing was recognized.
+    /// Keeps the present route when nothing was recognized. In flight the pilot sees a preview first.
     func apply(_ parsed: ParsedRoute) {
         guard !parsed.waypoints.isEmpty else { return }
         remember(parsed.waypoints)
+        if isRecording { return preview(parsed.waypoints, unknown: parsed.notes.filter { $0.kind == .unknown || $0.kind == .invalidRadial }.map(\.token)) }
         var p = plan
         p.waypoints = parsed.waypoints
         if let v = parsed.cruiseTas { p.cruiseTas = v.rounded() }
@@ -203,10 +214,73 @@ final class AppModel {
                 navigator.direct(to: i, from: fix?.coordinate)
             }
         }
+        storeFlight()
         tab = .map
     }
 
     var progress: RouteProgress? { fix.flatMap { RouteProgress(fix: $0, plan: plan, navigator: navigator) } }
+
+    // MARK: Change of route in flight
+
+    var isRecording: Bool { recording != nil }
+
+    /// The present position, or the last one known when GPS is lost.
+    var lastFix: Fix? { fix ?? recording?.points.last }
+
+    func preview(_ waypoints: [Waypoint], name: String = "", unknown: [String] = []) {
+        guard let route = NewRoute(name: name, waypoints: waypoints, fix: lastFix) else { return }
+        unknownPoints = unknown
+        newRoute = route
+        tab = .map
+    }
+
+    /// Values to the destination, for the new route while one is shown, else for the present one.
+    func values(for route: NewRoute?) -> FlightSnapshot {
+        var s = snapshot
+        guard let f = lastFix else { return s }
+        s.fix = f
+        s.progress = route.map { $0.progress(fix: f, plan: plan) } ?? RouteProgress(fix: f, plan: plan, navigator: navigator)
+        return s
+    }
+
+    private var flight: RunningFlight? {
+        guard let recording, let takeoff else { return nil }
+        return RunningFlight(log: recording, takeoff: takeoff, fuel: fuel, navigator: navigator, detector: detector, plan: plan)
+    }
+
+    func useNewRoute() {
+        guard let route = newRoute, var changed = flight else { return newRoute = nil }
+        let before = changed
+        changed.change(to: route, position: lastFix?.coordinate, at: simulator == nil ? Date() : lastFix?.time ?? Date())
+        newRoute = nil
+        use(changed)
+        beforeChange = before
+        Task {
+            try? await Task.sleep(for: .seconds(15))
+            if beforeChange?.log.routeChanges == before.log.routeChanges { beforeChange = nil }
+        }
+    }
+
+    func undoRouteChange() {
+        guard let before = beforeChange, var changed = flight else { return beforeChange = nil }
+        changed.undo(to: before)
+        use(changed)
+        beforeChange = nil
+    }
+
+    private func use(_ changed: RunningFlight) {
+        if let p = changed.plan { plan = p }
+        navigator = changed.navigator
+        recording = changed.log
+        storeFlight()
+        guard simulator != nil, let f = fix else { return }
+        let rest = plan.remaining(from: f, target: navigator.target)
+        guard let r = try? PlanCalculator.compute(rest, aircraft: currentAircraft ?? Aircraft()) else { return }
+        simulator = FlightSimulator(plan: rest, result: r)
+        simulationStart = f.time
+        simulatedMinute = 0
+        simulationTick = Date()
+    }
 
     // MARK: Position
 
@@ -357,32 +431,31 @@ final class AppModel {
     private func beginFlight(_ f: Fix) {
         takeoff = f.time
         fuel = plan.blockFuel > 0 ? FuelEstimator(block: plan.blockFuel, taxi: currentAircraft?.fuel.taxi ?? 0) : nil
-        recording = TrackLog(title: plan.title, aircraft: currentAircraft?.identity.registration ?? "", points: [f])
+        recording = TrackLog(title: plan.title, aircraft: currentAircraft?.identity.registration ?? "", points: [f], departure: plan.waypoints.first?.ident)
         if simulator == nil { location.setBackground(true) }
     }
 
-    /// Everything needed to go on after the app was closed in flight.
-    private struct RunningFlight: Codable {
-        var log: TrackLog
-        var takeoff: Date
-        var fuel: FuelEstimator?
-        var navigator: Navigator
-        var detector: FlightDetector
-    }
     private nonisolated static let runningFile = "flight.json"
+    /// Writes one after the other, so an older state never replaces a newer one.
+    private nonisolated static let writer = DispatchQueue(label: "flight", qos: .utility)
 
     /// An empty battery or a crash must not cost more than half a minute of the record.
     private func saveFlight(_ f: Fix) {
-        guard simulator == nil, !Demo.isOn, let recording, let takeoff, f.time.timeIntervalSince(flightSaved) > 30 else { return }
+        guard f.time.timeIntervalSince(flightSaved) > 30 else { return }
         flightSaved = f.time
-        let flight = RunningFlight(log: recording, takeoff: takeoff, fuel: fuel, navigator: navigator, detector: detector)
-        Task.detached(priority: .utility) { Storage.save(flight, Self.runningFile) }
+        storeFlight()
+    }
+
+    private func storeFlight() {
+        guard simulator == nil, !Demo.isOn, let flight else { return }
+        Self.writer.async { Storage.save(flight, Self.runningFile) }
     }
 
     /// Goes on with a flight that was interrupted a short time ago. An older one moves to the log.
     private func resumeFlight() {
         guard recording == nil, let flight = Storage.load(RunningFlight.self, Self.runningFile) else { return }
-        if let end = flight.log.end, Date().timeIntervalSince(end) < 20 * 60 {
+        if flight.canResume(at: Date()) {
+            if let p = flight.plan, p.waypoints != plan.waypoints { plan = p }
             recording = flight.log
             takeoff = flight.takeoff
             fuel = flight.fuel
@@ -390,16 +463,20 @@ final class AppModel {
             detector = flight.detector
             location.setBackground(true)
         } else {
+            if flight.log.duration > 60 {
+                logs.insert(flight.log, at: 0)
+                Storage.save(flight.log, "logs/\(flight.log.id.uuidString).json")
+            }
             Storage.delete(Self.runningFile)
-            guard flight.log.duration > 60 else { return }
-            logs.insert(flight.log, at: 0)
-            Storage.save(flight.log, "logs/\(flight.log.id.uuidString).json")
         }
     }
 
     /// Simulated flights are never saved to the log.
     private func endFlight() {
-        if simulator == nil, !Demo.isOn { Storage.delete(Self.runningFile) }
+        newRoute = nil
+        beforeChange = nil
+        if simulator == nil, !Demo.isOn { Self.writer.async { Storage.delete(Self.runningFile) } }
+        recording?.trimAfterGap()
         if simulator == nil, let log = recording, log.duration > 60 {
             logs.insert(log, at: 0)
             Task.detached { Storage.save(log, "logs/\(log.id.uuidString).json") }
@@ -466,6 +543,8 @@ final class AppModel {
     }
 
     func stopSimulation() {
+        newRoute = nil
+        beforeChange = nil
         simulator = nil
         recording = nil
         takeoff = nil

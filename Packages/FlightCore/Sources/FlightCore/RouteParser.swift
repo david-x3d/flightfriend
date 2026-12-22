@@ -29,7 +29,8 @@ public struct ParsedRoute: Hashable, Sendable {
 /// Reads routes as pilots type them: idents, DCT, airways, coordinates,
 /// radial/distance, speed/level groups and runways, in any case and with any separators.
 public enum RouteParser {
-    public static func parse(_ text: String, lookup: WaypointLookup, date: Date = Date()) -> ParsedRoute {
+    /// `near` helps to choose between points with the same name when a route is entered in flight.
+    public static func parse(_ text: String, lookup: WaypointLookup, date: Date = Date(), near: Coordinate? = nil) -> ParsedRoute {
         var route = ParsedRoute()
         var candidates: [[Waypoint]] = []
         let separators = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ",;>→–"))
@@ -86,13 +87,13 @@ public enum RouteParser {
                 route.notes.append(RouteNote(token: token, kind: .unknown))
             }
         }
-        route.waypoints = shortest(candidates)
+        route.waypoints = shortest(candidates, near: near)
         return route
     }
 
     /// Idents repeat worldwide. Pick the combination with the shortest total route.
-    static func shortest(_ candidates: [[Waypoint]]) -> [Waypoint] {
-        guard var costs = candidates.first?.map(penalty) else { return [] }
+    static func shortest(_ candidates: [[Waypoint]], near: Coordinate? = nil) -> [Waypoint] {
+        guard var costs = candidates.first?.map({ w in penalty(w) + (near.map { Geo.distance($0, w.coordinate) } ?? 0) }) else { return [] }
         var back: [[Int]] = []
         for (previous, current) in zip(candidates, candidates.dropFirst()) {
             var next: [Double] = [], from: [Int] = []

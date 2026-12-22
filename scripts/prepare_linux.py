@@ -4,6 +4,7 @@ import pathlib
 import plistlib
 import re
 import shutil
+import sys
 
 OUT = pathlib.Path("build/linux")
 RESOURCES = pathlib.Path("App/Resources")
@@ -38,5 +39,7 @@ for table in ("Localizable", "InfoPlist"):
         folder.mkdir(parents=True, exist_ok=True)
         lines = [f"{quoted(k)} = {quoted(v['localizations'][language]['stringUnit']['value'])};" for k, v in sorted(strings.items())]
         (folder / f"{table}.strings").write_text("\n".join(lines) + "\n", encoding="utf8")
+sdk = sys.argv[1]
+info |= {"DTPlatformName": "iphoneos", "DTPlatformVersion": sdk, "DTSDKName": f"iphoneos{sdk}"}
 (OUT / "Info.plist").write_bytes(plistlib.dumps(info))
 shutil.copy(RESOURCES / "Assets.xcassets/AppIcon.appiconset/icon.png", OUT / "AppIcon.png")

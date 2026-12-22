@@ -63,6 +63,8 @@ struct MapView: UIViewRepresentable {
         private var drawnAltitude: UnitSettings.Altitude?
         private var drawnRoute: [AnyHashable] = []
         private var drawnOptions: MapOptions?
+        /// The preview that the camera already shows. The pilot may move the map afterwards.
+        private var shown: UUID?
         private var drawnTrack = -1
         private var drawnTraffic: [Traffic]?
         private var drawnOverlays: [OverlayStore.Overlay] = []
@@ -204,9 +206,10 @@ struct MapView: UIViewRepresentable {
 
         private func drawRoute() {
             let points = model.plan.waypoints, n = model.navigator
-            let key: [AnyHashable] = [points, n]
+            let new = model.newRoute, key: [AnyHashable] = [points, n, new]
             guard key != drawnRoute else { return }
             drawnRoute = key
+            if let new { return draw(new, over: points) }
             var lines: [[String: Any]] = []
             for i in points.indices.dropFirst() where i != n.target {
                 lines.append(GeoJSON.line(Geo.path(points[i - 1].coordinate, points[i].coordinate), ["state": "planned"]))
@@ -216,6 +219,20 @@ struct MapView: UIViewRepresentable {
             }
             set("route", GeoJSON.collection(lines))
             set("stops", GeoJSON.collection(points.map { GeoJSON.point($0.coordinate, ["label": $0.ident]) }))
+        }
+
+        /// Preview in flight: the present route in grey, the new one in color from the aircraft on.
+        private func draw(_ new: NewRoute, over old: [Waypoint]) {
+            func line(_ c: [Coordinate], _ state: String) -> [[String: Any]] { zip(c, c.dropFirst()).map { GeoJSON.line(Geo.path($0, $1), ["state": state]) } }
+            let rest = Array(new.waypoints[new.target...]), start = model.lastFix.map { [$0.coordinate] } ?? []
+            let coordinates = start + rest.map(\.coordinate)
+            set("route", GeoJSON.collection(line(old.map(\.coordinate), "old") + line(coordinates, "active")))
+            set("stops", GeoJSON.collection(rest.map { GeoJSON.point($0.coordinate, ["label": $0.ident]) }))
+            guard shown != new.waypoints.first?.id, let map, let box = BoundingBox(coordinates) else { return }
+            shown = new.waypoints.first?.id
+            map.setContentInset(.zero, animated: false, completionHandler: nil)
+            map.setDirection(0, animated: false)
+            show(box, padding: UIEdgeInsets(top: parent.insets.top + 40, left: 60, bottom: min(400, map.bounds.height * 0.45), right: 60))
         }
 
         private func drawRecording() {
@@ -243,7 +260,7 @@ struct MapView: UIViewRepresentable {
 
         private func follow(_ map: MLNMapView) {
             guard parent.recordedTrack == nil else { return }
-            guard parent.isFollowing, let fix = model.fix else {
+            guard parent.isFollowing, model.newRoute == nil, let fix = model.fix else {
                 wasFollowing = false
                 if !model.options.trackUp, map.direction != 0 { map.setDirection(0, animated: true) }
                 return
@@ -265,10 +282,10 @@ struct MapView: UIViewRepresentable {
             wasFollowing = true
         }
 
-        func show(_ box: BoundingBox) {
+        func show(_ box: BoundingBox, padding: UIEdgeInsets = UIEdgeInsets(top: 50, left: 50, bottom: 50, right: 50)) {
             let bounds = MLNCoordinateBounds(sw: CLLocationCoordinate2D(latitude: box.south, longitude: box.west),
                                              ne: CLLocationCoordinate2D(latitude: box.north, longitude: box.east))
-            map?.setVisibleCoordinateBounds(bounds, edgePadding: UIEdgeInsets(top: 50, left: 50, bottom: 50, right: 50), animated: false, completionHandler: nil)
+            map?.setVisibleCoordinateBounds(bounds, edgePadding: padding, animated: false, completionHandler: nil)
         }
 
         @objc func held(_ gesture: UILongPressGestureRecognizer) {
