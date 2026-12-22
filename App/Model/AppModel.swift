@@ -163,7 +163,7 @@ final class AppModel {
         tab = .map
     }
 
-    var progress: Progress? { fix.flatMap { Progress(fix: $0, plan: plan, navigator: navigator) } }
+    var progress: RouteProgress? { fix.flatMap { RouteProgress(fix: $0, plan: plan, navigator: navigator) } }
 
     // MARK: Position
 

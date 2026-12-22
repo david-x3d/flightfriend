@@ -35,7 +35,7 @@ final class DownloadManager {
         pinnedTiles = UserDefaults.standard.string(forKey: "pinnedTiles")
     }
 
-    static func navFile(_ country: String) -> String { "nav-\(country).json" }
+    nonisolated static func navFile(_ country: String) -> String { "nav-\(country).json" }
 
     func loadCountries() async {
         let names = records.filter(\.value.hasNavData).keys.map { $0 }

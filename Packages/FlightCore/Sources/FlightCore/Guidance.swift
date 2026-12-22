@@ -19,7 +19,7 @@ public struct Fix: Codable, Hashable, Sendable {
     }
 }
 
-/// Progress through the plan. Value type so it can be stored and tested without UI.
+/// RouteProgress through the plan. Value type so it can be stored and tested without UI.
 public struct Navigator: Codable, Hashable, Sendable {
     /// Index of the waypoint being flown to.
     public private(set) var target = 1
@@ -52,7 +52,7 @@ public struct Navigator: Codable, Hashable, Sendable {
     }
 }
 
-public struct Progress: Hashable, Sendable {
+public struct RouteProgress: Hashable, Sendable {
     public struct Target: Hashable, Sendable {
         public let ident: String
         public let distance: Double

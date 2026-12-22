@@ -101,16 +101,16 @@ final class PlanTests: XCTestCase {
             Fix(time: p.departureTime, coordinate: Coordinate(lat, lon), altitudeFt: 5000, groundSpeed: 120, track: 90, horizontalAccuracyM: 5, verticalAccuracyM: 8)
         }
         n.update(position: Coordinate(0.05, 0.5), waypoints: p.waypoints)
-        let a = try XCTUnwrap(Progress(fix: fix(0.05, 0.5), plan: p, navigator: n))
+        let a = try XCTUnwrap(RouteProgress(fix: fix(0.05, 0.5), plan: p, navigator: n))
         XCTAssertEqual(a.next.ident, "P1.0"); XCTAssertEqual(a.crossTrack, -3.0, accuracy: 0.01)
         XCTAssertEqual(a.next.minutes!, 15.08, accuracy: 0.05)
         XCTAssertEqual(a.destination.distance, a.next.distance + 60.04, accuracy: 0.01)
         n.update(position: Coordinate(0.05, 1.01), waypoints: p.waypoints)
         XCTAssertEqual(n.target, 2)
         n.direct(to: 1, from: Coordinate(1, 1))
-        XCTAssertEqual(Progress(fix: fix(1, 1), plan: p, navigator: n)!.desiredTrack, 180, accuracy: 0.01)
+        XCTAssertEqual(RouteProgress(fix: fix(1, 1), plan: p, navigator: n)!.desiredTrack, 180, accuracy: 0.01)
         var slow = fix(0, 0.5); slow.groundSpeed = 3
-        XCTAssertNil(Progress(fix: slow, plan: p, navigator: n)!.next.eta)
+        XCTAssertNil(RouteProgress(fix: slow, plan: p, navigator: n)!.next.eta)
     }
 
     func testDataFieldsShowNothingWithoutData() {

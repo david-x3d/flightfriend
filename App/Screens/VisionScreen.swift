@@ -103,7 +103,7 @@ private struct FlightDisplay: View {
     let fix: Fix
     let attitude: Attitude
     let verticalSpeed, variation: Double
-    let progress: Progress?
+    let progress: RouteProgress?
 
     var body: some View {
         Canvas { c, size in

@@ -33,7 +33,7 @@ public enum DataFieldValue: Hashable, Sendable {
 
 public struct FlightSnapshot: Sendable {
     public var fix: Fix?
-    public var progress: Progress?
+    public var progress: RouteProgress?
     public var magneticHeading: Double?
     public var verticalSpeed: Double?
     public var terrainFt: Double?
