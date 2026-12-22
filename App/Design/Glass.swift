@@ -41,48 +41,18 @@ extension View {
     }
 }
 
-/// Trial: one of several looks, picked by a launch argument.
+/// Clear glass, darkened so that text stays readable over a bright map.
 private struct SheetGlass: View {
     var body: some View {
         Group {
             if #available(iOS 26.0, *) {
-                switch UserDefaults.standard.integer(forKey: "glass") {
-                case 1: Color.clear.glassEffect(.clear, in: .rect(cornerRadius: 32))
-                case 2: Color.clear.glassEffect(.clear.tint(Ink.bg.opacity(0.45)), in: .rect(cornerRadius: 32))
-                case 3: Ink.bg.opacity(0.6).overlay { edge }
-                default: SoftBlur().overlay(Ink.bg.opacity(0.4)).overlay { edge }
-                }
+                Color.clear.glassEffect(.clear.tint(Ink.bg.opacity(0.45)), in: .rect(cornerRadius: 32))
             } else {
                 Rectangle().fill(.ultraThinMaterial)
             }
         }
         .ignoresSafeArea()
     }
-    private var edge: some View {
-        RoundedRectangle(cornerRadius: 32, style: .continuous)
-            .strokeBorder(.white.opacity(0.2), lineWidth: 1)
-    }
-}
-
-/// A system blur stopped part way, which keeps shapes and colours behind it recognisable.
-private struct SoftBlur: UIViewRepresentable {
-    final class BlurView: UIVisualEffectView {
-        private var animator: UIViewPropertyAnimator?
-        override func didMoveToWindow() {
-            super.didMoveToWindow()
-            animator?.stopAnimation(true)
-            animator = nil
-            guard window != nil else { return }
-            effect = nil
-            let a = UIViewPropertyAnimator(duration: 1, curve: .linear) { [weak self] in self?.effect = UIBlurEffect(style: .dark) }
-            a.pausesOnCompletion = true
-            a.fractionComplete = 0.25
-            animator = a
-        }
-        deinit { animator?.stopAnimation(true) }
-    }
-    func makeUIView(context: Context) -> BlurView { BlurView(effect: nil) }
-    func updateUIView(_ view: BlurView, context: Context) {}
 }
 
 private struct GlassPage: ViewModifier {
