@@ -21,8 +21,9 @@ struct DataFieldBar: View {
                 }
             }
         }
-        .glass(.rect(cornerRadius: 22), tint: Ink.bg.opacity(0.55), interactive: true)
+        .glass(.rect(cornerRadius: 22), tint: Ink.bg.opacity(0.25), interactive: true)
         .sheet(item: $editing) { slot in FieldPicker(slot: slot.id).glassSheet() }
+        .task { if Demo.sheet == "field" { try? await Task.sleep(for: .seconds(4)); editing = Slot(id: 0) } }
     }
 
     private func cell(_ kind: DataFieldKind, _ s: FlightSnapshot) -> some View {

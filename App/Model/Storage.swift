@@ -4,8 +4,11 @@ import Foundation
 enum Storage {
     static let root: URL = {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return directory(base.appendingPathComponent("flightfriend"))
+        return directory(base.appendingPathComponent(isDemo ? "flightfriend-demo" : "flightfriend"))
     }()
+    /// Demo runs keep everything in their own place, so they never touch the user's aircraft and plans.
+    static let isDemo = ProcessInfo.processInfo.arguments.contains("-demo")
+    static let defaults = isDemo ? UserDefaults(suiteName: "demo") ?? .standard : .standard
 
     static func directory(_ url: URL) -> URL {
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)

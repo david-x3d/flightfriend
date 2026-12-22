@@ -32,7 +32,7 @@ final class DownloadManager {
 
     init() {
         records = Storage.load([String: Record].self, "downloads.json") ?? [:]
-        pinnedTiles = UserDefaults.standard.string(forKey: "pinnedTiles")
+        pinnedTiles = Storage.defaults.string(forKey: "pinnedTiles")
     }
 
     nonisolated static func navFile(_ country: String) -> String { "nav-\(country).json" }
@@ -162,7 +162,7 @@ final class DownloadManager {
         if let old = Self.pack(id) { try? await MLNOfflineStorage.shared.removePack(old) }
         if let template = await MapStyle.fetchTemplate() {
             pinnedTiles = template
-            UserDefaults.standard.set(template, forKey: "pinnedTiles")
+            Storage.defaults.set(template, forKey: "pinnedTiles")
         }
         let polygons = country.rings.map { ring in
             var c = ring.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }

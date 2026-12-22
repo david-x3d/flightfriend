@@ -44,6 +44,7 @@ struct AircraftList: View {
             }
         }
         .navigationTitle("more_aircraft").navigationBarTitleDisplayMode(.inline)
+        .task { if Demo.sheet == "editor" { try? await Task.sleep(for: .seconds(2)); editing = model.currentAircraft } }
         .toolbar {
             Button("ac_import", systemImage: "square.and.arrow.down") { isImporting = true }
             Button("ac_add", systemImage: "plus") { editing = Aircraft() }

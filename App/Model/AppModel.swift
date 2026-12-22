@@ -74,7 +74,7 @@ final class AppModel {
     /// The present position comes from the receiver, not from the device.
     private(set) var isReceiverPosition = false
 
-    @ObservationIgnored private let defaults = UserDefaults.standard
+    @ObservationIgnored private let defaults = Storage.defaults
     @ObservationIgnored private var detector = FlightDetector()
     @ObservationIgnored private var monitor = AttitudeMonitor()
     @ObservationIgnored private var timer: Timer?
@@ -189,6 +189,9 @@ final class AppModel {
         if now.timeIntervalSince(fix.time) > 5 { return .stale }
         return fix.horizontalAccuracyM > 50 || fix.verticalAccuracyM < 0 || fix.verticalAccuracyM > 50 ? .poor : .good
     }
+
+    /// The last position came from Wi-Fi, as on an iPad without GPS. That is a gap in equipment, not a lost signal.
+    var hasOnlyRoughPosition: Bool { fix.map { $0.horizontalAccuracyM > 50 || $0.verticalAccuracyM < 0 } ?? false }
 
     var isPositionUsable: Bool { positionState == .good || positionState == .simulated }
 
@@ -464,7 +467,9 @@ final class AppModel {
 /// Launch arguments used by the UI tests. They fly a simulated route over real terrain.
 @MainActor
 enum Demo {
-    static let isOn = ProcessInfo.processInfo.arguments.contains("-demo")
+    static let isOn = Storage.isDemo
+    /// Sheet to open right away, because a screenshot taken over USB cannot tap.
+    static var sheet: String? { isOn ? UserDefaults.standard.string(forKey: "sheet") : nil }
 
     static func apply(to model: AppModel) {
         var a = Aircraft()

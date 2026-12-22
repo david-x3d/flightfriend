@@ -1446,6 +1446,23 @@
         }
       }
     },
+    "alert_no_gps": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein GPS, nur ungefähre Position"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No GPS, rough position only"
+          }
+        }
+      }
+    },
     "alert_receiver_lost": {
       "extractionState": "manual",
       "localizations": {

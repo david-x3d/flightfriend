@@ -14,7 +14,7 @@ final class WeatherStore {
     init() {
         reports = Storage.load([String: WeatherReport].self, "weather.json") ?? [:]
         nearest = Storage.load([String: String].self, "weather-nearest.json") ?? [:]
-        updated = UserDefaults.standard.object(forKey: "weatherUpdated") as? Date
+        updated = Storage.defaults.object(forKey: "weatherUpdated") as? Date
     }
 
     func report(for ident: String) -> WeatherReport? { reports[ident] ?? nearest[ident].flatMap { reports[$0] } }
@@ -35,7 +35,7 @@ final class WeatherStore {
             }
             updated = Date()
             error = nil
-            UserDefaults.standard.set(updated, forKey: "weatherUpdated")
+            Storage.defaults.set(updated, forKey: "weatherUpdated")
             Storage.save(reports, "weather.json")
             Storage.save(nearest, "weather-nearest.json")
         } catch is CancellationError {

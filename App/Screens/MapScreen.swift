@@ -34,6 +34,18 @@ struct MapScreen: View {
                     }
                 }.glassSheet(full: true)
             }
+            .task {
+                guard let name = Demo.sheet else { return }
+                try? await Task.sleep(for: .seconds(4))
+                let point = Coordinate(47.95, 10.05)
+                switch name {
+                case "point": selection = MapSelection(coordinate: point, waypoints: model.index.search("EDMM", near: point).prefix(1).map { $0 }, airspaces: [])
+                case "airport": selection = MapSelection(coordinate: point, waypoints: model.plan.waypoints.suffix(1).map { $0 }, airspaces: [])
+                case "layers": isShowingLayers = true
+                case "search": isSearching = true
+                default: break
+                }
+            }
     }
 
     private var controls: some View {
@@ -52,7 +64,7 @@ struct MapScreen: View {
     private func button(_ symbol: String, _ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.title3.weight(.semibold)).contentTransition(.symbolEffect(.replace)).frame(width: 56, height: 56).contentShape(.circle)
-                .glass(.circle, tint: Ink.bg.opacity(0.4), interactive: true)
+                .glass(.circle, tint: Ink.bg.opacity(0.15), interactive: true)
         }
         .buttonStyle(.plain).foregroundStyle(Ink.touch)
         .accessibilityLabel(Text(label))
@@ -84,6 +96,7 @@ struct MapAlerts: View {
                 Button { openURL(URL(string: UIApplication.openSettingsURLString)!) } label: {
                     AlertBanner(text: "alert_gps_denied", symbol: "location.slash.fill", color: Ink.caution)
                 }
+            case .stale where model.hasOnlyRoughPosition: AlertBanner(text: "alert_no_gps", symbol: "location.slash", color: Ink.caution)
             case .stale: AlertBanner(text: "alert_gps_lost", symbol: "location.slash.fill", color: Ink.warning)
             case .poor: AlertBanner(text: "alert_gps_poor", symbol: "location.fill.viewfinder", color: Ink.caution)
             case .searching: AlertBanner(text: "alert_gps_searching", symbol: "location.magnifyingglass", color: Ink.muted)
@@ -121,7 +134,7 @@ struct SimulationBar: View {
             } label: { Text(verbatim: "\(Int(model.simulationSpeed))×").font(.headline).monospacedDigit().frame(minWidth: 44, minHeight: 44) }
             Button("sim_stop", systemImage: "stop.fill") { model.stopSimulation() }.labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
         }
-        .padding(.horizontal, 14).glass(.capsule, tint: Ink.bg.opacity(0.5))
+        .padding(.horizontal, 14).glass(.capsule, tint: Ink.bg.opacity(0.2))
     }
 }
 
