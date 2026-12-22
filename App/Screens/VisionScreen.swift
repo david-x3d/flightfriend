@@ -22,7 +22,7 @@ struct VisionScreen: View {
                     HStack(alignment: .bottom) {
                         Legend()
                         Spacer()
-                        if model.simulator == nil { Button("svt_level") { model.location.setLevel() }.buttonStyle(.borderedProminent).foregroundStyle(Ink.bg) }
+                        if model.simulator == nil { Button("svt_level") { model.location.setLevel() }.glassButton(prominent: true).controlSize(.large) }
                         else { Chip(text: "SIM", color: Ink.caution) }
                     }.padding(14)
                 }
@@ -52,7 +52,7 @@ private struct Legend: View {
             row(Ink.warning, "svt_legend_red")
             row(Ink.caution, "svt_legend_amber")
         }
-        .font(.caption.weight(.semibold)).padding(8).background(.black.opacity(0.55), in: .rect(cornerRadius: 8))
+        .font(.caption.weight(.semibold)).padding(10).glass(.rect(cornerRadius: 14), tint: .black.opacity(0.4))
     }
     private func row(_ color: Color, _ text: LocalizedStringKey) -> some View {
         HStack(spacing: 6) {
@@ -79,10 +79,10 @@ private struct InvalidView: View {
                 Text(message).font(.title3).multilineTextAlignment(.center)
                 if reason == .notLevel || reason == .unreliableAttitude {
                     Text("svt_level_help").font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    Button("svt_level") { model.location.setLevel() }.buttonStyle(.borderedProminent).controlSize(.large).foregroundStyle(Ink.bg)
+                    Button("svt_level") { model.location.setLevel() }.glassButton(prominent: true).controlSize(.large)
                 }
                 if model.result != nil {
-                    Button("sim_start", systemImage: "play.fill") { model.startSimulation() }.buttonStyle(.bordered).controlSize(.large)
+                    Button("sim_start", systemImage: "play.fill") { model.startSimulation() }.glassButton().controlSize(.large)
                 }
             }
             .padding(28).frame(maxWidth: 460).background(.black, in: .rect(cornerRadius: 20)).padding()

@@ -36,6 +36,8 @@ struct MapView: UIViewRepresentable {
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped))
         for case let other as UITapGestureRecognizer in map.gestureRecognizers ?? [] where other.numberOfTapsRequired == 2 { tap.require(toFail: other) }
         map.addGestureRecognizer(tap)
+        // Holding a finger on the map opens the same panel for that point.
+        map.addGestureRecognizer(UILongPressGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.held)))
         context.coordinator.map = map
         context.coordinator.startCamera()
         context.coordinator.loadTiles()
@@ -213,10 +215,19 @@ struct MapView: UIViewRepresentable {
             map?.setVisibleCoordinateBounds(bounds, edgePadding: UIEdgeInsets(top: 50, left: 50, bottom: 50, right: 50), animated: false, completionHandler: nil)
         }
 
-        /// Searches the data itself, not the drawn symbols, so hidden labels are found too.
+        @objc func held(_ gesture: UILongPressGestureRecognizer) {
+            guard gesture.state == .began, let map else { return }
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            select(at: gesture.location(in: map))
+        }
+
         @objc func tapped(_ gesture: UITapGestureRecognizer) {
+            if let map { select(at: gesture.location(in: map)) }
+        }
+
+        /// Searches the data itself, not the drawn symbols, so hidden labels are found too.
+        private func select(at p: CGPoint) {
             guard let map, parent.recordedTrack == nil else { return }
-            let p = gesture.location(in: map)
             let c = Coordinate(map.convert(p, toCoordinateFrom: map)), edge = Coordinate(map.convert(CGPoint(x: p.x + 28, y: p.y), toCoordinateFrom: map))
             let radius = Geo.distance(c, edge), box = BoundingBox(around: c, radiusNM: radius)
             var found: [Waypoint] = model.plan.waypoints.filter { box.contains($0.coordinate) }

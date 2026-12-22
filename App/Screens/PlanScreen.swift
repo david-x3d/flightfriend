@@ -17,14 +17,12 @@ struct PlanScreen: View {
                 case .fuel: FuelPage()
                 }
             }
-            .readableWidth()
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 10) {
                     Picker("tab_plan", selection: $page) { ForEach(Page.allCases) { Text(verbatim: L("planpage_\($0.rawValue)")).tag($0) } }
-                        .pickerStyle(.segmented).frame(maxWidth: 520)
-                    if model.result != nil { PlanSummary() }
+                        .pickerStyle(.segmented).controlSize(.large).frame(maxWidth: 520).glass(.capsule)
                 }
-                .padding(.horizontal, 16).padding(.vertical, 8).frame(maxWidth: .infinity).background(.bar)
+                .padding(.horizontal, 16).padding(.vertical, 8).frame(maxWidth: .infinity)
             }
             .navigationTitle(model.plan.title.isEmpty ? L("tab_plan") : model.plan.title).navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -35,33 +33,30 @@ struct PlanScreen: View {
                     } else { Button("sim_stop", systemImage: "stop.fill") { model.stopSimulation() } }
                 }
             }
-            .sheet(isPresented: $isShowingSaved) { SavedPlans() }
+            .sheet(isPresented: $isShowingSaved) { SavedPlans().glassSheet(full: true) }
             .onAppear { if let p = UserDefaults.standard.string(forKey: "page").flatMap(Page.init(rawValue:)), Demo.isOn { page = p } }
         }
     }
 }
 
-/// Distance, ETE, ETA and fuel, always visible above the pages.
-private struct PlanSummary: View {
+/// Route at a glance with distance, ETE, ETA and fuel.
+private struct RouteHero: View {
     @Environment(AppModel.self) private var model
+    let result: PlanResult
     var body: some View {
-        if let r = model.result {
-            let eta = model.plan.departureTime.addingTimeInterval(r.minutes * 60), unit = model.currentAircraft?.fuel.unit ?? .liters
-            HStack(alignment: .top) {
-                item("DIST", Fmt.distance(r.distance) + " NM")
-                item("ETE", Fmt.duration(minutes: r.minutes) + " h")
-                item("ETA", Fmt.utc(eta), Fmt.local(eta) + " LT")
-                item("FUEL", Fmt.fuel(r.used, unit), color: model.plan.blockFuel > 0 ? r.isFuelSufficient ? Ink.ok : Ink.warning : Ink.text)
-            }.frame(maxWidth: 640)
+        let eta = model.plan.departureTime.addingTimeInterval(result.minutes * 60), unit = model.currentAircraft?.fuel.unit ?? .liters
+        Card {
+            RouteStrip(result: result)
+            HStack(alignment: .top, spacing: 10) {
+                Stat(label: "DIST", value: Fmt.distance(result.distance) + " NM")
+                Stat(label: "ETE", value: Fmt.duration(minutes: result.minutes) + " h")
+                VStack(alignment: .leading, spacing: 1) {
+                    Stat(label: "ETA", value: Fmt.utc(eta))
+                    Text(verbatim: Fmt.local(eta) + " LT").font(.caption).monospacedDigit().foregroundStyle(Ink.muted)
+                }
+                Stat(label: "FUEL", value: Fmt.fuel(result.used, unit), tint: model.plan.blockFuel > 0 ? result.isFuelSufficient ? Ink.ok : Ink.warning : Ink.text)
+            }
         }
-    }
-    private func item(_ label: String, _ value: String, _ second: String? = nil, color: Color = Ink.text) -> some View {
-        VStack(spacing: 1) {
-            Text(verbatim: label).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            Text(verbatim: value).font(.headline).monospacedDigit().foregroundStyle(color)
-            if let second { Text(verbatim: second).font(.caption).monospacedDigit().foregroundStyle(.secondary) }
-        }
-        .lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity).accessibilityElement(children: .combine)
     }
 }
 
@@ -76,6 +71,16 @@ private struct RoutePage: View {
     var body: some View {
         @Bindable var model = model
         Form {
+            if let r = model.result {
+                Section {
+                    VStack(spacing: 16) {
+                        RouteHero(result: r)
+                        if ProfileCard.isUseful(r) { ProfileCard(result: r) }
+                    }
+                }
+                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+            }
+            Group {
             Section {
                 TextField("plan_route_prompt", text: $text, axis: .vertical)
                     .font(.body.monospaced()).lineLimit(2...6).autocorrectionDisabled().textInputAutocapitalization(.characters)
@@ -131,17 +136,21 @@ private struct RoutePage: View {
                 NumberField(title: "plan_wind_from", unit: "°T", value: $model.plan.windFrom)
                 NumberField(title: "plan_wind_speed", unit: "kt", value: $model.plan.windSpeed)
             }
+            }.glassRows()
         }
+        .readableWidth()
         .scrollDismissesKeyboard(.interactively)
         .onAppear { text = RouteParser.text(for: model.plan) }
         .onChange(of: model.plan.waypoints) { if !isTyping && !notes.contains(where: { $0.kind == .unknown }) { text = RouteParser.text(for: model.plan) } }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { EditButton() } }
-        .sheet(isPresented: $isSearching) { WaypointSearch(title: "plan_add_waypoint") { model.append($0); isSearching = false } }
-        .sheet(isPresented: $isShowingFormats) { RouteFormats { text = $0; isShowingFormats = false } }
+        .sheet(isPresented: $isSearching) { WaypointSearch(title: "plan_add_waypoint") { model.append($0); isSearching = false }.glassSheet(full: true) }
+        .sheet(isPresented: $isShowingFormats) { RouteFormats { text = $0; isShowingFormats = false }.glassSheet() }
     }
 
     private func role(_ i: Int) -> String? {
-        i == 0 ? L("plan_from") : i == model.plan.waypoints.count - 1 ? L("plan_to") : nil
+        if i == 0 { return L("plan_from") }
+        guard let legs = model.result?.legs, legs.indices.contains(i - 1) else { return nil }
+        return Fmt.course(legs[i - 1].magneticCourse) + " · " + Fmt.distance(legs[i - 1].distance) + " NM"
     }
 }
 
@@ -154,7 +163,7 @@ struct ProblemRow: View {
         case .tooFewWaypoints: Notice(text: L("problem_waypoints"), symbol: "point.topleft.down.to.point.bottomright.curvepath", color: Ink.muted)
         case .noSpeed:
             Button { isAdding = true } label: { Notice(text: L("problem_aircraft"), symbol: "airplane", color: Ink.touch) }
-                .sheet(isPresented: $isAdding) { AircraftEditor(aircraft: model.currentAircraft ?? Aircraft()) }
+                .sheet(isPresented: $isAdding) { AircraftEditor(aircraft: model.currentAircraft ?? Aircraft()).glassSheet(full: true) }
         case .windTooStrong(let ident): Notice(text: L("problem_wind", ident), symbol: "wind", color: Ink.warning)
         case .aboveCeiling: Notice(text: L("problem_ceiling"), symbol: "arrow.up.to.line", color: Ink.warning)
         }
@@ -183,8 +192,9 @@ private struct RouteFormats: View {
                         Text(title).font(.subheadline).foregroundStyle(Ink.muted)
                         Text(verbatim: example).font(.body.monospaced()).foregroundStyle(Ink.text)
                     }.frame(minHeight: 48)
-                }
+                }.glassRows()
             }
+            .glassPage()
             .navigationTitle("plan_formats").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("common_done") { dismiss() } }
         }.presentationDetents([.medium, .large])
@@ -195,30 +205,45 @@ private struct LegsPage: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         if let r = model.result {
-            List {
-                ForEach(Array(r.legs.enumerated()), id: \.offset) { i, leg in
-                    Section {
-                        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
-                            GridRow { cell("DIST", Fmt.distance(leg.distance) + " NM"); cell("TC", Fmt.course(leg.trueCourse)); cell("MC", Fmt.course(leg.magneticCourse)) }
-                            GridRow { cell("WCA", (leg.windCorrection > 0 ? "+" : "") + Fmt.number(leg.windCorrection) + "°"); cell("MH", Fmt.course(leg.magneticHeading)); cell("GS", Fmt.number(leg.groundSpeed) + " kt") }
-                            GridRow {
-                                cell("ETE", Fmt.duration(minutes: leg.minutes) + " h")
-                                cell("ETA", Fmt.utc(model.plan.departureTime.addingTimeInterval(leg.endMinute * 60)))
-                                cell("FUEL", Fmt.fuel(leg.fuel, model.currentAircraft?.fuel.unit ?? .liters))
-                            }
-                        }.padding(.vertical, 4)
-                    } header: {
-                        Text(verbatim: leg.from.ident + " → " + leg.to.ident).font(.headline).foregroundStyle(model.navigator.target == i + 1 ? Ink.route : Ink.text)
+            CardPage {
+                RouteHero(result: r)
+                CardGrid(minimum: 400) {
+                    ForEach(Array(r.legs.enumerated()), id: \.offset) { i, leg in card(leg, isActive: model.navigator.target == i + 1) }
+                }
+            }
+        } else {
+            ContentUnavailableView { Label("plan_empty", systemImage: "point.topleft.down.to.point.bottomright.curvepath") } description: { Text("plan_empty_detail") }.glassPage()
+        }
+    }
+
+    private func card(_ leg: PlannedLeg, isActive: Bool) -> some View {
+        Card(highlight: isActive ? Ink.route : nil) {
+            HStack {
+                Text(verbatim: leg.from.ident + " → " + leg.to.ident).font(.title3.weight(.bold)).foregroundStyle(isActive ? Ink.route : Ink.text)
+                Spacer()
+                Text(verbatim: Fmt.distance(leg.distance) + " NM").font(.headline).monospacedDigit().foregroundStyle(Ink.muted)
+            }
+            HStack(spacing: 18) {
+                HeadingDial(heading: leg.magneticHeading, color: isActive ? Ink.route : Ink.touch)
+                Grid(horizontalSpacing: 10, verticalSpacing: 12) {
+                    GridRow {
+                        Stat(label: "MC", value: Fmt.course(leg.magneticCourse))
+                        Stat(label: "TC", value: Fmt.course(leg.trueCourse))
+                        Stat(label: "WCA", value: (leg.windCorrection >= 0.5 ? "+" : "") + Fmt.number(leg.windCorrection) + "°")
+                    }
+                    GridRow {
+                        Stat(label: "GS", value: Fmt.number(leg.groundSpeed) + " kt")
+                        Stat(label: "ETE", value: Fmt.duration(minutes: leg.minutes) + " h")
+                        Stat(label: "FUEL", value: Fmt.fuel(leg.fuel, model.currentAircraft?.fuel.unit ?? .liters))
                     }
                 }
             }
-        } else { ContentUnavailableView { Label("plan_empty", systemImage: "point.topleft.down.to.point.bottomright.curvepath") } description: { Text("plan_empty_detail") } }
-    }
-    private func cell(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(verbatim: label).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            Text(verbatim: value).font(.body.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-        }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
+            HStack {
+                Label { Text(verbatim: "ETA " + Fmt.utc(model.plan.departureTime.addingTimeInterval(leg.endMinute * 60))) } icon: { Image(systemName: "clock") }
+                Spacer()
+                Text(verbatim: leg.to.name).lineLimit(1)
+            }.font(.subheadline).monospacedDigit().foregroundStyle(Ink.muted)
+        }
     }
 }
 
@@ -228,35 +253,66 @@ private struct FuelPage: View {
         @Bindable var model = model
         if let r = model.result, let a = model.currentAircraft {
             let unit = a.fuel.unit
-            Form {
-                Section {
-                    NumberField(title: "fuel_block", unit: unit.rawValue, value: $model.plan.blockFuel, digits: 1)
-                    Button("fuel_fill", systemImage: "fuelpump") { model.plan.blockFuel = a.fuel.usable }
-                    if model.plan.blockFuel > a.fuel.usable {
-                        Notice(text: L("fuel_over_capacity", Fmt.fuel(a.fuel.usable, unit)), symbol: "exclamationmark.triangle.fill", color: Ink.warning)
+            CardPage {
+                Card(highlight: model.plan.blockFuel > 0 && !r.isFuelSufficient ? Ink.warning : nil) {
+                    NumberField(title: "fuel_block", unit: unit.rawValue, value: $model.plan.blockFuel, digits: 1).font(.title3.weight(.semibold)).frame(minHeight: 44)
+                    if model.plan.blockFuel > 0 {
+                        TankBar(result: r, block: model.plan.blockFuel, capacity: a.fuel.usable)
+                        HStack(alignment: .top) {
+                            ColorKey(title: "fuel_used", value: Fmt.fuel(r.used, unit), color: Ink.touch)
+                            ColorKey(title: "fuel_reserve", value: Fmt.fuel(r.reserve, unit), color: r.isFuelSufficient ? Ink.caution : Ink.warning)
+                            ColorKey(title: "fuel_spare", value: Fmt.fuel(max(0, r.margin), unit), color: Ink.ok)
+                        }
                     }
-                    if model.plan.blockFuel == 0 { Notice(text: L("fuel_enter_block"), symbol: "info.circle", color: Ink.muted) }
-                    else if r.isFuelSufficient { Notice(text: L("fuel_ok", Fmt.fuel(r.margin, unit)), symbol: "checkmark.circle.fill", color: Ink.ok) }
-                    else { Notice(text: L("fuel_short", Fmt.fuel(-r.margin, unit)), symbol: "exclamationmark.triangle.fill", color: Ink.warning) }
-                }
-                if model.plan.blockFuel > 0 { Section("fuel_profile") { chart(r, unit).frame(height: 190).padding(.vertical, 6) } }
-                Section("fuel_breakdown") {
-                    ForEach(r.phases, id: \.kind) { p in
-                        ValueRow(name: L("phase_\(p.kind.rawValue)"),
-                                 value: (p.kind == .taxi ? "" : Fmt.duration(minutes: p.minutes) + " h   ") + Fmt.fuel(p.fuel, unit))
-                    }
-                    ValueRow(title: "fuel_used", value: Fmt.fuel(r.used, unit))
-                    ValueRow(title: "fuel_reserve", value: Fmt.duration(minutes: a.fuel.reserveMinutes) + " h   " + Fmt.fuel(r.reserve, unit))
-                    ValueRow(title: "fuel_required", value: Fmt.fuel(r.required, unit))
+                    status(r, a)
+                    HStack(spacing: 12) {
+                        step(-5, "minus"); step(5, "plus")
+                        Button { model.plan.blockFuel = a.fuel.usable } label: { Label("fuel_fill", systemImage: "fuelpump.fill").lineLimit(1).frame(maxWidth: .infinity, minHeight: 32) }.glassButton()
+                    }.controlSize(.large)
                 }
                 if model.plan.blockFuel > 0 {
-                    Section {
-                        ValueRow(title: "fuel_landing", value: Fmt.fuel(r.landing, unit), tint: r.isFuelSufficient ? Ink.ok : Ink.warning)
-                        ValueRow(title: "fuel_endurance", value: Fmt.duration(minutes: r.enduranceMinutes) + " h")
+                    Card {
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("fuel_landing").font(.subheadline).foregroundStyle(Ink.muted)
+                                Text(verbatim: Fmt.fuel(r.landing, unit)).font(.title.weight(.bold)).monospacedDigit().foregroundStyle(r.isFuelSufficient ? Ink.ok : Ink.warning)
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("fuel_endurance").font(.subheadline).foregroundStyle(Ink.muted)
+                                Text(verbatim: Fmt.duration(minutes: r.enduranceMinutes) + " h").font(.title.weight(.bold)).monospacedDigit()
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                }
+                CardGrid {
+                    if model.plan.blockFuel > 0 { Card(title: "fuel_profile", symbol: "chart.line.downtrend.xyaxis") { chart(r, unit).frame(height: 230) } }
+                    Card(title: "fuel_breakdown", symbol: "list.bullet") {
+                        ForEach(r.phases, id: \.kind) { p in
+                            ValueRow(name: L("phase_\(p.kind.rawValue)"),
+                                     value: (p.kind == .taxi ? "" : Fmt.duration(minutes: p.minutes) + " h   ") + Fmt.fuel(p.fuel, unit))
+                        }
+                        ValueRow(title: "fuel_reserve", value: Fmt.duration(minutes: a.fuel.reserveMinutes) + " h   " + Fmt.fuel(r.reserve, unit))
+                        Divider()
+                        ValueRow(title: "fuel_required", value: Fmt.fuel(r.required, unit))
                     }
                 }
             }
-        } else if let problem = model.problem { List { ProblemRow(problem: problem) } }
+        } else { List { Group { if let problem = model.problem { ProblemRow(problem: problem) } }.glassRows() }.readableWidth() }
+    }
+
+    private func step(_ amount: Double, _ symbol: String) -> some View {
+        Button { model.plan.blockFuel = max(0, model.plan.blockFuel + amount) } label: { Image(systemName: symbol).font(.title3.weight(.semibold)).frame(width: 34, height: 32) }
+            .glassButton().buttonRepeatBehavior(.enabled).accessibilityLabel(Text(verbatim: (amount > 0 ? "+" : "") + Fmt.number(amount) + " " + (model.currentAircraft?.fuel.unit.rawValue ?? "")))
+    }
+
+    @ViewBuilder private func status(_ r: PlanResult, _ a: Aircraft) -> some View {
+        let unit = a.fuel.unit
+        if model.plan.blockFuel > a.fuel.usable {
+            Notice(text: L("fuel_over_capacity", Fmt.fuel(a.fuel.usable, unit)), symbol: "exclamationmark.triangle.fill", color: Ink.warning)
+        }
+        if model.plan.blockFuel == 0 { Notice(text: L("fuel_enter_block"), symbol: "info.circle", color: Ink.muted) }
+        else if r.isFuelSufficient { Notice(text: L("fuel_ok", Fmt.fuel(r.margin, unit)), symbol: "checkmark.circle.fill", color: Ink.ok) }
+        else { Notice(text: L("fuel_short", Fmt.fuel(-r.margin, unit)), symbol: "exclamationmark.triangle.fill", color: Ink.warning) }
     }
 
     private func chart(_ r: PlanResult, _ unit: FuelUnit) -> some View {
@@ -281,7 +337,7 @@ private struct SavedPlans: View {
     @State private var isNaming = false
     var body: some View {
         NavigationStack {
-            List {
+            List { Group {
                 Button("plan_save_current", systemImage: "square.and.arrow.down") { name = model.plan.title; isNaming = true }.disabled(model.plan.waypoints.isEmpty)
                 Section("plan_saved") {
                     ForEach(model.savedPlans) { p in
@@ -300,7 +356,8 @@ private struct SavedPlans: View {
                     .onDelete { model.savedPlans.remove(atOffsets: $0) }
                     if model.savedPlans.isEmpty { Text("plan_none_saved").foregroundStyle(.secondary) }
                 }
-            }
+            }.glassRows() }
+            .glassPage()
             .navigationTitle("plan_saved").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("common_done") { dismiss() } }
             .alert("plan_save_current", isPresented: $isNaming) {

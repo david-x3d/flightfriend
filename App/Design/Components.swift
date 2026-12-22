@@ -89,7 +89,7 @@ struct WaypointRow: View {
                     .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 8)
-            if let detail { Text(verbatim: detail).font(.subheadline).monospacedDigit().foregroundStyle(.secondary) }
+            if let detail { Text(verbatim: detail).font(.subheadline).monospacedDigit().foregroundStyle(.secondary).lineLimit(1).fixedSize() }
         }
         .contentShape(.rect)
     }
@@ -107,8 +107,10 @@ struct WaypointRow: View {
 private struct ReadableWidth: ViewModifier {
     @State private var width: CGFloat = 0
     func body(content: Content) -> some View {
-        content.contentMargins(.horizontal, width > 840 ? (width - 800) / 2 : nil, for: .scrollContent)
+        // Not contentMargins: sheets inherit those and shrink their lists to a sliver.
+        content.safeAreaPadding(.horizontal, width > 840 ? (width - 800) / 2 : 0)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .glassPage()
     }
 }
 

@@ -1,0 +1,72 @@
+import SwiftUI
+
+extension EnvironmentValues {
+    /// Sheets bring their own glass, so pages inside them draw no backdrop.
+    @Entry var isInSheet = false
+}
+
+extension View {
+    /// Liquid Glass on iOS 26, blurred material before.
+    @ViewBuilder func glass<S: InsettableShape>(_ shape: S, tint: Color? = nil, interactive: Bool = false) -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular.tint(tint).interactive(interactive), in: shape)
+        } else {
+            background((tint ?? .clear), in: shape).background(.ultraThinMaterial, in: shape)
+                .overlay { shape.strokeBorder(.white.opacity(0.14)) }
+        }
+    }
+
+    @ViewBuilder func glassButton(prominent: Bool = false) -> some View {
+        if #available(iOS 26.0, *) {
+            if prominent { buttonStyle(.glassProminent).foregroundStyle(Ink.bg) } else { buttonStyle(.glass) }
+        } else {
+            if prominent { buttonStyle(.borderedProminent).foregroundStyle(Ink.bg) } else { buttonStyle(.bordered) }
+        }
+    }
+
+    /// Shows the backdrop, or the glass of the sheet, behind a list, form or scroll view.
+    func glassPage() -> some View { modifier(GlassPage()) }
+
+    /// Row fill for lists on glass.
+    func glassRows() -> some View { listRowBackground(Rectangle().fill(.white.opacity(0.075))) }
+
+    /// Every sheet uses this, so all of them look the same. `full` marks sheets that open at full height,
+    /// where the system would otherwise use an opaque background.
+    @ViewBuilder func glassSheet(full: Bool = false) -> some View {
+        if full {
+            environment(\.isInSheet, true).presentationBackground(.ultraThinMaterial).presentationCornerRadius(32)
+        } else if #available(iOS 26.0, *) {
+            environment(\.isInSheet, true)
+        } else {
+            environment(\.isInSheet, true).presentationBackground(.ultraThinMaterial)
+        }
+    }
+}
+
+private struct GlassPage: ViewModifier {
+    @Environment(\.isInSheet) private var isInSheet
+    func body(content: Content) -> some View {
+        content.scrollContentBackground(.hidden).background { if !isInSheet { Backdrop() } }
+    }
+}
+
+/// Lets neighbouring glass shapes blend and share one rendering pass.
+struct GlassGroup<Content: View>: View {
+    var spacing: CGFloat = 12
+    @ViewBuilder let content: Content
+    var body: some View {
+        if #available(iOS 26.0, *) { GlassEffectContainer(spacing: spacing) { content } } else { content }
+    }
+}
+
+/// Dark night-sky colors. Glass needs something behind it to show depth.
+struct Backdrop: View {
+    var body: some View {
+        MeshGradient(width: 3, height: 3,
+                     points: [[0, 0], [0.5, 0], [1, 0], [0, 0.45], [0.6, 0.5], [1, 0.4], [0, 1], [0.5, 1], [1, 1]],
+                     colors: [Color(hex: 0x0D2A3D), Color(hex: 0x0E1D33), Color(hex: 0x1B1A3A),
+                              Color(hex: 0x0A1722), Color(hex: 0x10303F), Color(hex: 0x141830),
+                              Color(hex: 0x080C11), Color(hex: 0x0B1620), Color(hex: 0x0D2433)])
+            .ignoresSafeArea().accessibilityHidden(true)
+    }
+}

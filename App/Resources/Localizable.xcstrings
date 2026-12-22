@@ -307,6 +307,23 @@
         }
       }
     },
+    "ac_edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bearbeiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
     "ac_elt": {
       "extractionState": "manual",
       "localizations": {
@@ -715,6 +732,23 @@
         }
       }
     },
+    "ac_more": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Aktionen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More actions"
+          }
+        }
+      }
+    },
     "ac_new": {
       "extractionState": "manual",
       "localizations": {
@@ -868,6 +902,23 @@
         }
       }
     },
+    "ac_range_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reichweite ohne Wind, nach Taxi und Reserve"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still-air range after taxi and reserve"
+          }
+        }
+      }
+    },
     "ac_registration": {
       "extractionState": "manual",
       "localizations": {
@@ -949,6 +1000,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Use for flight"
+          }
+        }
+      }
+    },
+    "ac_selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected"
           }
         }
       }
@@ -3401,6 +3469,23 @@
         }
       }
     },
+    "fuel_spare": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra"
+          }
+        }
+      }
+    },
     "fuel_used": {
       "extractionState": "manual",
       "localizations": {
@@ -4030,6 +4115,40 @@
         }
       }
     },
+    "more_count_countries": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Länder geladen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ countries loaded"
+          }
+        }
+      }
+    },
+    "more_count_logs": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Aufzeichnungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ recordings"
+          }
+        }
+      }
+    },
     "more_downloads": {
       "extractionState": "manual",
       "localizations": {
@@ -4043,6 +4162,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Downloads"
+          }
+        }
+      }
+    },
+    "more_key_missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "openAIP-Schlüssel fehlt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "openAIP key missing"
+          }
+        }
+      }
+    },
+    "more_key_set": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel eingetragen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key entered"
+          }
+        }
+      }
+    },
+    "more_licenses": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lizenzen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licenses"
           }
         }
       }
@@ -4846,6 +5016,57 @@
         }
       }
     },
+    "plan_profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höhenprofil"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertical profile"
+          }
+        }
+      }
+    },
+    "plan_profile_gap": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geländedaten fehlen teilweise"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some terrain data is missing"
+          }
+        }
+      }
+    },
+    "plan_profile_low": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weniger als 1000 ft über dem Gelände ab %@ NM"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Less than 1000 ft above the terrain from %@ NM"
+          }
+        }
+      }
+    },
     "plan_reverse": {
       "extractionState": "manual",
       "localizations": {
@@ -4944,23 +5165,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "TAS"
-          }
-        }
-      }
-    },
-    "plan_to": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ankunft"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrival"
           }
         }
       }
@@ -5866,23 +6070,6 @@
         }
       }
     },
-    "wx_clouds": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wolken"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clouds"
-          }
-        }
-      }
-    },
     "wx_failed": {
       "extractionState": "manual",
       "localizations": {
@@ -5947,74 +6134,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No METAR available"
-          }
-        }
-      }
-    },
-    "wx_qnh": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "QNH"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "QNH"
-          }
-        }
-      }
-    },
-    "wx_temperature": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temperatur / Taupunkt"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temperature / dew point"
-          }
-        }
-      }
-    },
-    "wx_visibility": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sicht"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Visibility"
-          }
-        }
-      }
-    },
-    "wx_wind": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wind"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wind"
           }
         }
       }

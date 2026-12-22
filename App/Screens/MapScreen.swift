@@ -23,8 +23,8 @@ struct MapScreen: View {
             .overlay(alignment: .bottom) {
                 if model.simulator != nil { SimulationBar().padding(.bottom, 14).padding(.horizontal, 76) }
             }
-            .sheet(item: $selection) { MapSelectionSheet(selection: $0) }
-            .sheet(isPresented: $isShowingLayers) { LayerSheet() }
+            .sheet(item: $selection) { MapSelectionSheet(selection: $0).glassSheet() }
+            .sheet(isPresented: $isShowingLayers) { LayerSheet().glassSheet() }
             .sheet(isPresented: $isSearching) {
                 WaypointSearch(title: "map_search") { w in
                     isSearching = false
@@ -32,12 +32,12 @@ struct MapScreen: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
                         selection = MapSelection(coordinate: w.coordinate, waypoints: [w], airspaces: [])
                     }
-                }
+                }.glassSheet(full: true)
             }
     }
 
     private var controls: some View {
-        VStack(spacing: 10) {
+        GlassGroup(spacing: 4) { VStack(spacing: 10) {
             button("magnifyingglass", "map_search") { isSearching = true }
             button("square.3.layers.3d", "map_layers") { isShowingLayers = true }
             button(model.options.trackUp ? "location.north.line.fill" : "n.circle", model.options.trackUp ? "map_track_up" : "map_north_up") {
@@ -45,16 +45,16 @@ struct MapScreen: View {
                 isFollowing = true
             }
             button(isFollowing ? "location.fill" : "location", "map_center") { isFollowing = true }
-        }
+        } }
         .sensoryFeedback(.selection, trigger: model.options.trackUp)
     }
 
     private func button(_ symbol: String, _ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.title3.weight(.semibold)).frame(width: 52, height: 52)
-                .background(Ink.panel.opacity(0.94), in: .circle)
-                .shadow(color: .black.opacity(0.4), radius: 6, y: 2)
+            Image(systemName: symbol).font(.title3.weight(.semibold)).contentTransition(.symbolEffect(.replace)).frame(width: 56, height: 56).contentShape(.circle)
+                .glass(.circle, tint: Ink.bg.opacity(0.4), interactive: true)
         }
+        .buttonStyle(.plain).foregroundStyle(Ink.touch)
         .accessibilityLabel(Text(label))
     }
 }
@@ -105,8 +105,7 @@ struct SimulationBar: View {
             } label: { Text(verbatim: "\(Int(model.simulationSpeed))×").font(.headline).monospacedDigit().frame(minWidth: 44, minHeight: 44) }
             Button("sim_stop", systemImage: "stop.fill") { model.stopSimulation() }.labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
         }
-        .padding(.horizontal, 14).background(Ink.panel.opacity(0.94), in: .capsule)
-        .shadow(color: .black.opacity(0.4), radius: 6, y: 2)
+        .padding(.horizontal, 14).glass(.capsule, tint: Ink.bg.opacity(0.5))
     }
 }
 
@@ -116,7 +115,7 @@ struct LayerSheet: View {
     var body: some View {
         @Bindable var model = model
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     Picker("map_orientation", selection: $model.options.trackUp) {
                         Text("map_north_up").tag(false)
@@ -130,7 +129,8 @@ struct LayerSheet: View {
                     Toggle("layer_obstacles", isOn: $model.options.obstacles)
                     Toggle("layer_relief", isOn: $model.options.relief)
                 } footer: { if model.downloads.countries.isEmpty { Text("layer_needs_download") } }
-            }
+            }.glassRows() }
+            .glassPage()
             .navigationTitle("map_layers").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("common_done") { dismiss() } }
         }
@@ -157,21 +157,30 @@ struct MapSelectionSheet: View {
     }
 
     private var list: some View {
-        List {
+        CardPage {
+            Card(title: "map_this_point", symbol: "mappin.and.ellipse") {
+                Text(verbatim: Fmt.coordinate(selection.coordinate)).font(.headline).monospacedDigit().textSelection(.enabled)
+                if let ft = model.terrain.elevationFt(selection.coordinate) { ValueRow(title: "map_ground", value: Fmt.number(ft) + " ft") }
+                WaypointActions(waypoint: point) { dismiss() }
+            }
             if !selection.waypoints.isEmpty {
-                Section("map_nearby") {
+                Card(title: "map_nearby", symbol: "airplane.circle") {
                     ForEach(selection.waypoints) { w in
-                        NavigationLink { detail(w) } label: { WaypointRow(waypoint: w) }
+                        if w.id != selection.waypoints.first?.id { Divider() }
+                        NavigationLink { detail(w) } label: {
+                            HStack { WaypointRow(waypoint: w); Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Ink.muted) }
+                                .frame(minHeight: 44).contentShape(.rect)
+                        }.buttonStyle(PressableStyle())
                     }
                 }
             }
             if !selection.airspaces.isEmpty {
-                Section("layer_airspaces") { ForEach(selection.airspaces) { AirspaceRow(airspace: $0) } }
-            }
-            Section("map_this_point") {
-                Text(verbatim: Fmt.coordinate(selection.coordinate)).monospacedDigit()
-                if let ft = model.terrain.elevationFt(selection.coordinate) { ValueRow(title: "map_ground", value: Fmt.number(ft) + " ft") }
-                WaypointActions(waypoint: point) { dismiss() }
+                Card(title: "layer_airspaces", symbol: "square.dashed") {
+                    ForEach(selection.airspaces) { a in
+                        if a.id != selection.airspaces.first?.id { Divider() }
+                        AirspaceRow(airspace: a)
+                    }
+                }
             }
         }
         .navigationTitle("map_selection").navigationBarTitleDisplayMode(.inline)
@@ -212,15 +221,26 @@ struct AirspaceRow: View {
     }
 }
 
+/// Direct-To and add to route, as large buttons side by side.
 struct WaypointActions: View {
     @Environment(AppModel.self) private var model
     let waypoint: Waypoint
     var onAction: () -> Void
     @State private var added = false
     var body: some View {
-        Button("action_direct", systemImage: "arrow.turn.up.right") { model.directTo(waypoint); onAction() }
-        Button("action_add", systemImage: added ? "checkmark" : "plus") { model.append(waypoint); added = true; onAction() }
-            .sensoryFeedback(.success, trigger: added)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { buttons }
+            VStack(spacing: 10) { buttons }
+        }
+        .controlSize(.large).font(.headline).sensoryFeedback(.success, trigger: added)
+    }
+    @ViewBuilder private var buttons: some View {
+        Button { model.directTo(waypoint); onAction() } label: {
+            Label("action_direct", systemImage: "arrow.turn.up.right").lineLimit(1).frame(maxWidth: .infinity, minHeight: 32)
+        }.glassButton(prominent: true)
+        Button { model.append(waypoint); added = true; onAction() } label: {
+            Label("action_add", systemImage: added ? "checkmark" : "plus").lineLimit(1).frame(maxWidth: .infinity, minHeight: 32)
+        }.glassButton()
     }
 }
 
@@ -229,9 +249,9 @@ struct NavaidScreen: View {
     let waypoint: Waypoint
     var onAction: () -> Void = {}
     var body: some View {
-        List {
-            Section { WaypointActions(waypoint: waypoint, onAction: onAction) }
-            Section {
+        CardPage {
+            Card { WaypointActions(waypoint: waypoint, onAction: onAction) }
+            Card {
                 if !waypoint.name.isEmpty { ValueRow(title: "common_name", value: waypoint.name) }
                 if let n = model.downloads.countries.lazy.flatMap(\.navaids).first(where: { $0.ident == waypoint.ident && Geo.distance($0.coordinate, waypoint.coordinate) < 3 }) {
                     ValueRow(title: "airport_type", value: n.typeName)
@@ -257,8 +277,9 @@ struct WaypointSearch: View {
     var body: some View {
         NavigationStack {
             List(results) { w in
-                Button { onPick(w) } label: { WaypointRow(waypoint: w, detail: distance(w)).frame(minHeight: 44) }.buttonStyle(.plain)
+                Button { onPick(w) } label: { WaypointRow(waypoint: w, detail: distance(w)).frame(minHeight: 44) }.buttonStyle(.plain).glassRows()
             }
+            .glassPage()
             .overlay {
                 if text.isEmpty { ContentUnavailableView("search_hint", systemImage: "magnifyingglass", description: Text("search_hint_detail")) }
                 else if results.isEmpty { ContentUnavailableView.search(text: text) }

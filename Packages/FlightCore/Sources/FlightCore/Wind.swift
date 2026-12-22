@@ -18,4 +18,10 @@ public enum Wind {
         guard gs > 1 else { return nil }
         return WindSolution(correction: wca * 180 / .pi, groundSpeed: gs)
     }
+
+    /// Headwind (+) or tailwind (-), and crosswind from the right (+) or left (-). Both directions true.
+    public static func components(heading: Double, windFrom: Double, windSpeed: Double) -> (head: Double, cross: Double) {
+        let a = (windFrom - heading) * .pi / 180
+        return (windSpeed * cos(a), windSpeed * sin(a))
+    }
 }

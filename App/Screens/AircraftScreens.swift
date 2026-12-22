@@ -31,50 +31,70 @@ struct AircraftList: View {
     @State private var issues: [ImportIssue] = []
 
     var body: some View {
-        List {
-            ForEach(model.aircraft) { a in
-                HStack(spacing: 14) {
-                    Button { model.selectedAircraftID = a.id } label: {
-                        Image(systemName: model.currentAircraft?.id == a.id ? "checkmark.circle.fill" : "circle").font(.title2).frame(width: 44, height: 44)
-                    }.buttonStyle(.borderless).accessibilityLabel(Text("ac_select")).accessibilityAddTraits(model.currentAircraft?.id == a.id ? .isSelected : [])
-                    Button { editing = a } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: a.identity.registration).font(.headline).foregroundStyle(Ink.text)
-                                Text(verbatim: [a.identity.icaoType, a.identity.model].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(Ink.muted)
-                            }
-                            Spacer()
-                            Text(verbatim: Fmt.number(a.performance.cruiseTas) + " kt").foregroundStyle(Ink.muted).monospacedDigit()
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Ink.muted)
-                        }.contentShape(.rect)
-                    }.buttonStyle(.borderless)
-                }
-                .swipeActions {
-                    Button("common_delete", systemImage: "trash", role: .destructive) { model.aircraft.removeAll { $0.id == a.id } }
-                    Button("ac_export", systemImage: "square.and.arrow.up") { exporting = a }.tint(Ink.touch)
-                }
-                .contextMenu { Button("ac_export", systemImage: "square.and.arrow.up") { exporting = a } }
-            }
+        CardPage {
+            CardGrid(minimum: 380) { ForEach(model.aircraft) { card($0) } }
         }
         .overlay {
             if model.aircraft.isEmpty {
                 ContentUnavailableView { Label("ac_empty", systemImage: "airplane") } description: { Text("ac_empty_detail") } actions: {
-                    Button("ac_add") { editing = Aircraft() }.buttonStyle(.borderedProminent).foregroundStyle(Ink.bg)
-                    Button("ac_import") { isImporting = true }
+                    Button("ac_add") { editing = Aircraft() }.glassButton(prominent: true)
+                    Button("ac_import") { isImporting = true }.glassButton()
                 }
             }
         }
-        .readableWidth()
         .navigationTitle("more_aircraft").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button("ac_import", systemImage: "square.and.arrow.down") { isImporting = true }
             Button("ac_add", systemImage: "plus") { editing = Aircraft() }
         }
-        .sheet(item: $editing) { AircraftEditor(aircraft: $0) }
-        .sheet(isPresented: Binding(get: { !issues.isEmpty }, set: { if !$0 { issues = [] } })) { ImportIssues(issues: issues) }
+        .sheet(item: $editing) { AircraftEditor(aircraft: $0).glassSheet(full: true) }
+        .sheet(isPresented: Binding(get: { !issues.isEmpty }, set: { if !$0 { issues = [] } })) { ImportIssues(issues: issues).glassSheet() }
         .fileImporter(isPresented: $isImporting, allowedContentTypes: [.json]) { load($0) }
         .fileExporter(isPresented: Binding(get: { exporting != nil }, set: { if !$0 { exporting = nil } }), document: exporting.map(AircraftDocument.init), contentType: .json,
                       defaultFilename: exporting?.identity.registration) { _ in exporting = nil }
+    }
+
+    private func card(_ a: Aircraft) -> some View {
+        let isCurrent = model.currentAircraft?.id == a.id, flow = a.performance.cruise.flow
+        let hours = flow > 0 ? max(0, a.fuel.usable - a.fuel.taxi - flow * a.fuel.reserveMinutes / 60) / flow : 0
+        return Card(highlight: isCurrent ? Ink.touch : nil) {
+            Button { editing = a } label: {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(verbatim: a.identity.registration).font(.largeTitle.weight(.heavy)).lineLimit(1).minimumScaleFactor(0.6)
+                            Text(verbatim: [a.identity.icaoType, a.identity.model].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(Ink.muted).lineLimit(1)
+                        }
+                        Spacer()
+                        Image(systemName: "airplane").font(.system(size: 52)).foregroundStyle(LinearGradient(colors: [Ink.touch, Ink.touch.opacity(0.25)], startPoint: .topTrailing, endPoint: .bottomLeading)).accessibilityHidden(true)
+                    }
+                    Grid(horizontalSpacing: 10, verticalSpacing: 12) {
+                        GridRow {
+                            Stat(label: "TAS", value: Fmt.number(a.performance.cruiseTas) + " kt")
+                            Stat(label: "RANGE", value: Fmt.number(hours * a.performance.cruiseTas) + " NM")
+                            Stat(label: "ENDUR", value: Fmt.duration(minutes: hours * 60) + " h")
+                        }
+                        GridRow {
+                            Stat(label: "FUEL", value: Fmt.fuel(a.fuel.usable, a.fuel.unit))
+                            Stat(label: "FLOW", value: Fmt.number(flow, 1) + " " + a.fuel.unit.rawValue + "/h")
+                            Stat(label: "CEIL", value: a.performance.ceilingFt > 0 ? Fmt.number(a.performance.ceilingFt) + " ft" : "–")
+                        }
+                    }
+                    Text("ac_range_note").font(.footnote).foregroundStyle(Ink.muted)
+                }.contentShape(.rect)
+            }.buttonStyle(PressableStyle()).accessibilityIdentifier("aircraft-edit")
+            HStack(spacing: 12) {
+                Button { model.selectedAircraftID = a.id } label: {
+                    Label(isCurrent ? "ac_selected" : "ac_select", systemImage: isCurrent ? "checkmark.circle.fill" : "circle").lineLimit(1).frame(maxWidth: .infinity, minHeight: 32)
+                }.glassButton(prominent: !isCurrent).disabled(isCurrent)
+                Menu {
+                    Button("ac_edit", systemImage: "pencil") { editing = a }
+                    Button("ac_export", systemImage: "square.and.arrow.up") { exporting = a }
+                    Button("common_delete", systemImage: "trash", role: .destructive) { model.aircraft.removeAll { $0.id == a.id } }
+                } label: { Image(systemName: "ellipsis").font(.title3.weight(.semibold)).frame(width: 34, height: 32) }
+                    .glassButton().accessibilityLabel(Text("ac_more"))
+            }.controlSize(.large)
+        }
     }
 
     private func load(_ result: Result<URL, Error>) {
@@ -93,8 +113,9 @@ private struct ImportIssues: View {
     var body: some View {
         NavigationStack {
             List {
-                Section { ForEach(issues, id: \.self) { Notice(text: $0.message, symbol: "exclamationmark.triangle.fill", color: Ink.caution) } } header: { Text("import_failed") } footer: { Text("import_help") }
+                Section { ForEach(issues, id: \.self) { Notice(text: $0.message, symbol: "exclamationmark.triangle.fill", color: Ink.caution) } } header: { Text("import_failed") } footer: { Text("import_help") }.glassRows()
             }
+            .glassPage()
             .navigationTitle("ac_import").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("common_done") { dismiss() } }
         }.presentationDetents([.medium, .large])
@@ -117,7 +138,7 @@ struct AircraftEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section("ac_identity") {
                     TextRow(title: "ac_registration", text: $aircraft.identity.registration, capitals: true)
                     TextRow(title: "ac_icao_type", text: $aircraft.identity.icaoType, capitals: true)
@@ -185,7 +206,8 @@ struct AircraftEditor: View {
                     Toggle("ac_oxygen", isOn: $aircraft.safety.other.oxygen)
                     Toggle("ac_parachute", isOn: $aircraft.safety.other.parachute)
                 }
-            }
+            }.glassRows() }
+            .readableWidth()
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(aircraft.identity.registration.isEmpty ? L("ac_new") : aircraft.identity.registration).navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -7,24 +7,56 @@ import UniformTypeIdentifiers
 struct LogList: View {
     @Environment(AppModel.self) private var model
     var body: some View {
-        List {
+        CardPage {
             if model.recording != nil, model.simulator == nil {
-                Section { HStack { Notice(text: L("log_recording"), symbol: "record.circle", color: Ink.warning); Spacer(); Button("log_stop") { model.stopRecording() }.buttonStyle(.bordered) } }
+                Card(highlight: Ink.warning) { HStack { Notice(text: L("log_recording"), symbol: "record.circle", color: Ink.warning); Spacer(); Button("log_stop") { model.stopRecording() }.glassButton() } }
             }
-            ForEach(model.logs) { log in
-                NavigationLink { LogDetail(log: log) } label: {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: log.title.isEmpty ? log.aircraft : log.title).font(.headline)
-                        Text(verbatim: [log.start.map(Fmt.day), log.aircraft, Fmt.duration(minutes: log.duration / 60) + " h", Fmt.distance(log.distance) + " NM"].compactMap { $0 }.joined(separator: " · "))
-                            .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
-                    }.frame(minHeight: 44)
+            CardGrid {
+                ForEach(model.logs) { log in
+                    NavigationLink { LogDetail(log: log) } label: { LogCard(log: log) }
+                        .buttonStyle(PressableStyle()).accessibilityIdentifier("log-card")
+                        .overlay(alignment: .topTrailing) {
+                            Menu { Button("common_delete", systemImage: "trash", role: .destructive) { model.deleteLogs([log.id]) } }
+                                label: { Image(systemName: "ellipsis").frame(width: 48, height: 48).contentShape(.rect) }.padding(6).accessibilityLabel(Text("ac_more"))
+                        }
                 }
             }
-            .onDelete { set in model.deleteLogs(Set(set.map { model.logs[$0].id })) }
         }
         .overlay { if model.logs.isEmpty && model.recording == nil { ContentUnavailableView("log_empty", systemImage: "chart.xyaxis.line", description: Text("log_empty_detail")) } }
-        .readableWidth()
         .navigationTitle("more_logs").navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct LogCard: View {
+    let log: TrackLog
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: log.title.isEmpty ? log.aircraft : log.title).font(.title3.weight(.bold)).lineLimit(1).padding(.trailing, 40)
+                Text(verbatim: [log.start.map(Fmt.day), log.aircraft].compactMap { $0 }.joined(separator: " · ")).font(.subheadline).foregroundStyle(Ink.muted)
+            }
+            TrackShape(points: log.points).stroke(Ink.route, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)).frame(height: 90).padding(.vertical, 6).accessibilityHidden(true)
+            HStack {
+                Stat(label: "TIME", value: Fmt.duration(minutes: log.duration / 60) + " h")
+                Stat(label: "DIST", value: Fmt.distance(log.distance) + " NM")
+                Stat(label: "MAX ALT", value: log.maxAltitudeFt.map { Fmt.number($0) + " ft" } ?? "–")
+            }
+        }
+    }
+}
+
+/// Outline of the flown track, scaled to fit.
+private struct TrackShape: Shape {
+    let points: [Fix]
+    func path(in rect: CGRect) -> Path {
+        guard points.count > 1, let first = points.first?.coordinate else { return Path() }
+        let step = max(1, points.count / 200), scale = cos(first.latitude * .pi / 180)
+        let xy = stride(from: 0, to: points.count, by: step).map { CGPoint(x: Geo.difference(points[$0].coordinate.longitude, first.longitude) * scale, y: -points[$0].coordinate.latitude) }
+        let minX = xy.map(\.x).min()!, maxX = xy.map(\.x).max()!, minY = xy.map(\.y).min()!, maxY = xy.map(\.y).max()!
+        let k = min(rect.width / max(maxX - minX, 1e-4), rect.height / max(maxY - minY, 1e-4))
+        var p = Path()
+        p.addLines(xy.map { CGPoint(x: rect.midX + ($0.x - (minX + maxX) / 2) * k, y: rect.midY + ($0.y - (minY + maxY) / 2) * k) })
+        return p
     }
 }
 
@@ -66,8 +98,9 @@ struct LogDetail: View {
                     Slider(value: $seconds, in: 0...max(1, log.duration)).accessibilityLabel(Text("log_position"))
                 }
             }
-            .padding(16).background(Ink.panel)
+            .padding(16).glass(.rect(cornerRadius: 24)).padding(12)
         }
+        .background { Backdrop() }
         .navigationTitle(Text(verbatim: log.title)).navigationBarTitleDisplayMode(.inline)
         .toolbar { ShareLink(item: GPXFile(log: log), preview: SharePreview(log.title)) }
         .onAppear {

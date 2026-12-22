@@ -5,21 +5,20 @@ struct MoreScreen: View {
     @Environment(AppModel.self) private var model
     enum Destination: String, Hashable { case aircraft, logs, downloads, settings, sources }
     @State private var path: [Destination] = []
+    @State private var hasKey = false
 
     var body: some View {
         NavigationStack(path: $path) {
-            List {
-                Section {
-                    link(.aircraft, "more_aircraft", "airplane", model.currentAircraft?.identity.registration)
-                    link(.logs, "more_logs", "chart.xyaxis.line", model.logs.isEmpty ? nil : "\(model.logs.count)")
-                    link(.downloads, "more_downloads", "arrow.down.circle", model.downloads.records.isEmpty ? nil : "\(model.downloads.records.count)")
-                }
-                Section {
-                    link(.settings, "more_settings", "gearshape", nil)
-                    link(.sources, "more_sources", "doc.text", nil)
+            CardPage {
+                NavigationLink(value: Destination.aircraft) { aircraft }.buttonStyle(PressableStyle())
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: 16)], spacing: 16) {
+                    tile(.logs, "more_logs", "chart.xyaxis.line", L("more_count_logs", "\(model.logs.count)"))
+                    tile(.downloads, "more_downloads", "arrow.down.circle", L("more_count_countries", "\(model.downloads.records.count)"))
+                    tile(.settings, "more_settings", "gearshape", L(hasKey ? "more_key_set" : "more_key_missing"), tint: hasKey ? Ink.muted : Ink.caution)
+                    tile(.sources, "more_sources", "doc.text", L("more_licenses"))
                 }
             }
-            .readableWidth()
+            .onAppear { hasKey = !Keychain.read(.openAIP).isEmpty }
             .navigationTitle("tab_more").navigationBarTitleDisplayMode(UIDevice.current.userInterfaceIdiom == .pad ? .inline : .large)
             .navigationDestination(for: Destination.self) { d in
                 switch d {
@@ -34,10 +33,31 @@ struct MoreScreen: View {
         }
     }
 
-    private func link(_ d: Destination, _ title: LocalizedStringKey, _ symbol: String, _ badge: String?) -> some View {
-        NavigationLink(value: d) {
-            LabeledContent { if let badge { Text(verbatim: badge) } } label: { Label(title, systemImage: symbol) }.frame(minHeight: 44)
+    private var aircraft: some View {
+        Card(title: "more_aircraft", symbol: "airplane") {
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: model.currentAircraft?.identity.registration ?? L("ac_empty")).font(.largeTitle.weight(.heavy)).lineLimit(1).minimumScaleFactor(0.5)
+                    if let a = model.currentAircraft {
+                        Text(verbatim: [a.identity.icaoType, a.identity.model].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(Ink.muted).lineLimit(1)
+                    }
+                }
+                Spacer()
+                Image(systemName: "airplane").font(.system(size: 56)).foregroundStyle(LinearGradient(colors: [Ink.touch, Ink.touch.opacity(0.25)], startPoint: .topTrailing, endPoint: .bottomLeading)).accessibilityHidden(true)
+            }
         }
+    }
+
+    private func tile(_ d: Destination, _ title: LocalizedStringKey, _ symbol: String, _ detail: String, tint: Color = Ink.muted) -> some View {
+        NavigationLink(value: d) {
+            Card {
+                Image(systemName: symbol).font(.title2.weight(.semibold)).foregroundStyle(Ink.touch).frame(width: 50, height: 50).background(Ink.touch.opacity(0.15), in: .circle)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.headline).foregroundStyle(Ink.text)
+                    Text(verbatim: detail).font(.subheadline).foregroundStyle(tint)
+                }.lineLimit(1).minimumScaleFactor(0.7)
+            }
+        }.buttonStyle(PressableStyle())
     }
 }
 
@@ -49,7 +69,7 @@ struct SettingsScreen: View {
 
     var body: some View {
         @Bindable var model = model
-        Form {
+        Form { Group {
             Section {
                 SecureField("set_openaip_key", text: $key).textContentType(.password).autocorrectionDisabled().textInputAutocapitalization(.never)
                     .onChange(of: key) { Keychain.write(key, .openAIP) }
@@ -70,7 +90,7 @@ struct SettingsScreen: View {
                 Toggle("set_offline_only", isOn: $model.options.offlineOnly).disabled(model.downloads.pinnedTiles == nil)
             }
             Section { ValueRow(title: "set_version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") }
-        }
+        }.glassRows() }
         .readableWidth()
         .navigationTitle("more_settings").navigationBarTitleDisplayMode(.inline)
     }
@@ -89,7 +109,7 @@ struct SourcesScreen: View {
         List(sources, id: \.0) { name, license, url in
             Link(destination: URL(string: url)!) {
                 LabeledContent { Text(verbatim: license) } label: { Text(verbatim: name).foregroundStyle(Ink.text) }.frame(minHeight: 44)
-            }
+            }.glassRows()
         }
         .readableWidth()
         .navigationTitle("more_sources").navigationBarTitleDisplayMode(.inline)
@@ -106,7 +126,7 @@ struct DownloadsScreen: View {
         let all = model.world.countries.sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
         let active = all.filter { model.downloads.records[$0.id] != nil || model.downloads.jobs[$0.id] != nil || model.downloads.errors[$0.id] != nil }
         let route = model.missingCountries.filter { c in !active.contains { $0.id == c.id } }
-        List {
+        List { Group {
             if query.isEmpty {
                 Section {
                     Label { VStack(alignment: .leading) { Text("dl_world").font(.headline); Text("dl_world_detail").font(.subheadline).foregroundStyle(.secondary) } }
@@ -121,7 +141,7 @@ struct DownloadsScreen: View {
             Section("dl_all") {
                 ForEach(all.filter { c in !active.contains { $0.id == c.id } && (query.isEmpty || c.name.localizedStandardContains(query) || c.id == query.uppercased()) }) { row($0) }
             }
-        }
+        }.glassRows() }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("dl_search"))
         .readableWidth()
         .navigationTitle("more_downloads").navigationBarTitleDisplayMode(.inline)
@@ -151,9 +171,9 @@ struct DownloadsScreen: View {
                 Text(verbatim: c.name).font(.headline)
                 Spacer()
                 if model.downloads.jobs[c.id] != nil {
-                    Button("common_cancel") { model.downloads.cancel(c.id) }.buttonStyle(.bordered)
+                    Button("common_cancel") { model.downloads.cancel(c.id) }.glassButton()
                 } else {
-                    Button("dl_update", systemImage: "arrow.clockwise") { model.downloads.start(c) }.labelStyle(.iconOnly).buttonStyle(.bordered)
+                    Button("dl_update", systemImage: "arrow.clockwise") { model.downloads.start(c) }.labelStyle(.iconOnly).glassButton()
                 }
             }
             if let job = model.downloads.jobs[c.id] {

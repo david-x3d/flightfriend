@@ -63,9 +63,40 @@ final class ScreenshotTests: XCTestCase {
         shot("07-fuel")
         launch(["tab": "briefing"], wait: 14)
         shot("08-briefing")
-        app.staticTexts["LOWI"].firstMatch.tap()
+        app.descendants(matching: .any)["airport-LOWI"].firstMatch.tap()
         Thread.sleep(forTimeInterval: 3)
         shot("09-airport")
+    }
+
+    /// Sheets opened from wide pages must use their own full width.
+    func testSheets() {
+        launch(["tab": "plan", "page": "route"], wait: 8)
+        app.buttons["Wegpunkt hinzufügen"].firstMatch.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("EDDL")
+        let name = app.staticTexts["Düsseldorf Airport"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 20))
+        Thread.sleep(forTimeInterval: 2)
+        shot("14-search")
+        launch(["tab": "plan", "page": "route"], wait: 6)
+        app.buttons["Schreibweisen"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 2)
+        shot("15-formats")
+        launch(["tab": "more", "open": "aircraft"], wait: 6)
+        app.descendants(matching: .any)["aircraft-edit"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 2)
+        shot("16-aircraft-editor")
+    }
+
+    func testMapPanel() {
+        launch(["tab": "map", "minute": "24"], wait: 25)
+        app.descendants(matching: .any)["map"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)).press(forDuration: 1.2)
+        Thread.sleep(forTimeInterval: 3)
+        shot("18-map-point")
+        launch(["tab": "more"], wait: 6)
+        shot("19-more")
     }
 
     func testMore() {
@@ -74,7 +105,8 @@ final class ScreenshotTests: XCTestCase {
             shot("\(10 + i)-\(name)")
         }
         launch(["tab": "more", "open": "logs", "log": "YES"], wait: 6)
-        app.staticTexts["SIM EDDS – LOWI"].firstMatch.tap()
+        shot("17-logs")
+        app.descendants(matching: .any)["log-card"].firstMatch.tap()
         Thread.sleep(forTimeInterval: 12)
         shot("13-log")
     }
