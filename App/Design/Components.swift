@@ -29,7 +29,7 @@ struct Notice: View {
     let symbol: String
     let color: Color
     var body: some View {
-        Label { Text(verbatim: text).foregroundStyle(Ink.text) } icon: { Image(systemName: symbol).foregroundStyle(color) }
+        Label { Text(verbatim: text).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: symbol).foregroundStyle(color) }
     }
 }
 

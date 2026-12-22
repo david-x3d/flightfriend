@@ -150,7 +150,7 @@ extension Metar {
     }
     var cloudText: String? {
         if isCavok { return "CAVOK" }
-        let list = clouds.map { c in c.cover + (c.baseFt.map { " " + Fmt.number($0) + " ft" } ?? "") }
+        let list = clouds.map { c in c.cover + (c.baseFt.map { "\u{00A0}" + Fmt.number($0) + "\u{00A0}ft" } ?? "") }
         return list.isEmpty ? nil : list.joined(separator: ", ")
     }
 }

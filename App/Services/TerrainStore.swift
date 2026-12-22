@@ -39,7 +39,10 @@ final class TerrainStore: @unchecked Sendable {
     }
 
     func prefetch(around c: Coordinate, radiusNM: Double) {
-        for id in Terrain.tiles(in: BoundingBox(around: c, radiusNM: radiusNM)) { load(id) }
+        // Nearest first: only 60 tiles load at once and the ones below the aircraft matter most.
+        let p = Terrain.position(c)
+        func distance(_ t: TileID) -> Double { hypot(Double(t.x) + 0.5 - p.x, Double(t.y) + 0.5 - p.y) }
+        for id in Terrain.tiles(in: BoundingBox(around: c, radiusNM: radiusNM)).sorted(by: { distance($0) < distance($1) }) { load(id) }
     }
 
     private func load(_ id: TileID) {
@@ -48,7 +51,7 @@ final class TerrainStore: @unchecked Sendable {
         guard tiles[id] == nil, !pending.contains(id), pending.count < 60 else { return }
         if let f = failed[id], Date().timeIntervalSince(f) < 20 { return }
         pending.insert(id)
-        Task.detached(priority: .utility) { [self] in
+        Task.detached(priority: .userInitiated) { [self] in
             let data = await Self.data(id)
             finish(id, data.flatMap(Self.decode))
         }

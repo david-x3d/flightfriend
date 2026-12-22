@@ -11,20 +11,23 @@ A personal electronic flight bag for iPad and iPhone: moving map, 3D terrain vie
 | ![3D view](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-03-3d.png) | ![Fuel](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-07-fuel.png) |
 | **Airport briefing** | **Track log** |
 | ![Airport](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-09-airport.png) | ![Track log](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-13-log.png) |
+| **Route and terrain profile** | **Legs** |
+| ![Route](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-05-route.png) | ![Legs](https://raw.githubusercontent.com/david-x3d/flightfriend/screenshots/ipad-06-legs.png) |
 
 GitHub Actions renders these images from the real app on a simulated flight, marked SIM. Map, terrain and weather are live data. The aircraft is a made-up profile.
 
 ## Features
 
-- **Moving map:** position, track, route and recorded path, north up or track up. Airspaces with lower and upper limits, navaids, reporting points and obstacles. Tap anywhere to see what is there.
+- **Moving map:** position, track, route and recorded path, north up or track up. Airspaces with lower and upper limits, navaids, reporting points and obstacles. Tap or hold anywhere to see what is there, fly Direct-To or add the point to the route.
 - **Data fields:** tap any of the eight fields to choose from 26 values, such as GS, TRK, HDG, ALT, VS, height above ground, distance, bearing, ETE and ETA to the next waypoint or destination, and fuel at the destination.
 - **3D view:** terrain from real elevation data with runways and obstacles. Terrain at your altitude turns red, terrain less than 1000 ft below turns amber. The view shows INVALID when GPS is missing or inaccurate, or when attitude is unset or disagrees with GPS.
-- **Flight plan:** type or paste a route, search, or tap the map. Direct-To, save and load, true and magnetic course (World Magnetic Model 2025), wind correction and GS per leg.
+- **Flight plan:** type or paste a route, search, or tap the map. Direct-To, save and load, true and magnetic course (World Magnetic Model 2025), wind correction and GS per leg. A vertical profile shows the planned altitude over the real terrain and points out where less than 1000 ft remain.
 - **Time and fuel:** ETE, ETA in UTC and local time, taxi, climb, cruise, descent, reserve, fuel remaining and endurance, with a warning when fuel falls below the reserve. In flight, fuel is calculated from the profile, not measured.
-- **Briefing:** METAR and TAF with their age, NOTAMs sorted by importance, and airport notices such as closed runways, PPR, no fuel listed, or your fuel grade not listed.
+- **Briefing:** METAR and TAF with their age, NOTAMs sorted by importance, and airport notices such as closed runways, PPR, no fuel listed, or your fuel grade not listed. Headwind, tailwind and crosswind for every runway.
 - **Downloads:** a coarse world map with about 19,000 airports and 11,000 navaids is built in. Detailed data, terrain and maps are downloaded per country and work offline.
 - **Track logs:** recording starts at takeoff. Replay with altitude and speed charts, export as GPX.
 - **Aircraft profiles:** create, edit, and import or export as JSON through the Files app. Import errors name the exact field.
+- **Design:** Liquid Glass on iOS 26, a similar material look on iOS 18.
 - **Route simulation:** fly any plan on the ground at up to 60 times normal speed.
 
 ### Route formats

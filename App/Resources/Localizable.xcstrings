@@ -4121,13 +4121,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Länder geladen"
+            "value": "Geladene Länder: %@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ countries loaded"
+            "value": "Countries loaded: %@"
           }
         }
       }
@@ -4138,13 +4138,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Aufzeichnungen"
+            "value": "Aufzeichnungen: %@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ recordings"
+            "value": "Recordings: %@"
           }
         }
       }
@@ -4172,13 +4172,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "openAIP-Schlüssel fehlt"
+            "value": "Schlüssel fehlt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "openAIP key missing"
+            "value": "Key missing"
           }
         }
       }

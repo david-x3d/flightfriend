@@ -12,8 +12,17 @@ concurrency:
 
 jobs:
   render:
+    name: ${{ matrix.device }}
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: ipad
+            pattern: "iPad (Air|Pro).* 11"
+          - device: iphone
+            pattern: "iPhone 17 Pro$"
     env:
       BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.example.flightfriend' }}
     steps:
@@ -43,31 +52,30 @@ jobs:
               -destination "id=$device" -derivedDataPath build BUNDLE_ID="$BUNDLE_ID" \
               2>&1 | tee -a build.log | grep --line-buffered -E "error:|warning: .*App/|Test Case|\*\*|failed"
           }
-          ipad=$(find_device "iPad (Air|Pro).* 11")
-          iphone=$(find_device "iPhone 17 Pro$")
-          run "$ipad" build-for-testing
+          device=$(find_device "${{ matrix.pattern }}")
+          # Optimized code, because simulators draw everything on the CPU.
+          run "$device" build-for-testing SWIFT_OPTIMIZATION_LEVEL=-O
           status=0
-          for device in "$ipad" "$iphone"; do
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" > /dev/null
+          # German system language for the status bar, applied by a restart.
+          xcrun simctl spawn "$device" defaults write -g AppleLanguages -array de
+          xcrun simctl spawn "$device" defaults write -g AppleLocale de_DE
+          xcrun simctl shutdown "$device"
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device"
+          xcrun simctl status_bar "$device" override --batteryState charged --batteryLevel 100 --wifiBars 3
+          if ! run "$device" test-without-building; then
+            echo "Restarting the simulator for a second try"
+            xcrun simctl shutdown "$device" || true
             xcrun simctl boot "$device"
             xcrun simctl bootstatus "$device" > /dev/null
-            # German system language for the status bar, applied by a restart.
-            xcrun simctl spawn "$device" defaults write -g AppleLanguages -array de
-            xcrun simctl spawn "$device" defaults write -g AppleLocale de_DE
-            xcrun simctl shutdown "$device"
-            xcrun simctl boot "$device"
-            xcrun simctl bootstatus "$device"
-            xcrun simctl status_bar "$device" override --batteryState charged --batteryLevel 100 --wifiBars 3
-            if ! run "$device" test-without-building; then
-              echo "Restarting the simulator for a second try"
-              xcrun simctl shutdown "$device" || true
-              xcrun simctl boot "$device"
-              xcrun simctl bootstatus "$device" > /dev/null
-              run "$device" test-without-building || status=1
-            fi
-            xcrun simctl shutdown "$device"
-          done
+            run "$device" test-without-building || status=1
+          fi
+          xcrun simctl shutdown "$device"
           # Simulator captures keep the portrait framebuffer; turn them upright.
           for f in shots/ipad-*.png; do
+            [ -e "$f" ] || continue
             if [ "$(sips -g pixelHeight "$f" | awk '/pixelHeight/{print $2}')" -gt "$(sips -g pixelWidth "$f" | awk '/pixelWidth/{print $2}')" ]; then
               sips -r 270 "$f" > /dev/null
             fi
@@ -77,7 +85,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.device }}
           path: shots
           if-no-files-found: error
   publish:
@@ -87,7 +95,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v5
         with:
-          name: screenshots
+          pattern: screenshots-*
+          merge-multiple: true
           path: shots
       # A single-commit branch keeps binaries out of the main history.
       - name: Publish to the screenshots branch

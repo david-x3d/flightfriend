@@ -50,6 +50,7 @@ struct Stat: View {
             Text(verbatim: value).font(.title3.weight(.semibold)).monospacedDigit().foregroundStyle(tint).contentTransition(.numericText())
         }
         .lineLimit(1).minimumScaleFactor(0.65)
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
     }
 }

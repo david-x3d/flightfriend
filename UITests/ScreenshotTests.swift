@@ -10,9 +10,9 @@ final class ScreenshotTests: XCTestCase {
         XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .pad ? .landscapeLeft : .portrait
     }
 
-    private func launch(_ arguments: [String: String], wait: TimeInterval) {
+    private func launch(_ arguments: [String: String], wait: TimeInterval, language: String = "de", region: String = "de_DE") {
         app.terminate()
-        app.launchArguments = ["-demo", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + arguments.flatMap { ["-" + $0.key, $0.value] }
+        app.launchArguments = ["-demo", "-AppleLanguages", "(\(language))", "-AppleLocale", region] + arguments.flatMap { ["-" + $0.key, $0.value] }
         app.launch()
         Thread.sleep(forTimeInterval: wait)
     }
@@ -21,6 +21,20 @@ final class ScreenshotTests: XCTestCase {
     private func waitForTerrain() {
         _ = app.descendants(matching: .any)["Geländedaten fehlen, keine Warnung"].firstMatch.waitForNonExistence(timeout: 90)
         Thread.sleep(forTimeInterval: 6)
+    }
+
+    /// Slow simulators need far longer than a device to open a sheet.
+    private func waitFor(_ text: String) {
+        let found = app.descendants(matching: .any)[text].firstMatch.waitForExistence(timeout: 60)
+        XCTAssertTrue(found, "\(text) did not appear\n" + (found ? "" : app.debugDescription))
+        Thread.sleep(forTimeInterval: 3)
+    }
+
+    /// Lists create rows only when they come into view.
+    private func scrollTo(_ button: String) -> XCUIElement {
+        let e = app.buttons[button].firstMatch
+        for _ in 0..<6 where !(e.exists && e.isHittable) { app.swipeUp(velocity: .slow) }
+        return e
     }
 
     private func shot(_ name: String) {
@@ -35,12 +49,13 @@ final class ScreenshotTests: XCTestCase {
         waitForTerrain()
         shot("01-map")
         app.descendants(matching: .any)["field-groundSpeed"].firstMatch.tap()
-        Thread.sleep(forTimeInterval: 2)
+        waitFor("Datenfeld wählen")
         shot("02-field-picker")
         launch(["tab": "vision", "minute": "51"], wait: 25)
         waitForTerrain()
         // The tiles are cached now; start again at the intended position.
-        launch(["tab": "vision", "minute": "52"], wait: 20)
+        launch(["tab": "vision", "minute": "52"], wait: 15)
+        waitForTerrain()
         shot("03-3d")
         launch(["tab": "vision", "minute": "0"], wait: 5)
         shot("04-3d-invalid")
@@ -68,10 +83,18 @@ final class ScreenshotTests: XCTestCase {
         shot("09-airport")
     }
 
+    /// The second language of the app, on the pages with the most text.
+    func testEnglish() {
+        for (name, arguments) in [("en-route", ["tab": "plan", "page": "route"]), ("en-fuel", ["tab": "plan", "page": "fuel", "fuel": "60"]), ("en-more", ["tab": "more"])] {
+            launch(arguments, wait: 8, language: "en", region: "en_US")
+            shot(name)
+        }
+    }
+
     /// Sheets opened from wide pages must use their own full width.
     func testSheets() {
         launch(["tab": "plan", "page": "route"], wait: 8)
-        app.buttons["Wegpunkt hinzufügen"].firstMatch.tap()
+        scrollTo("Wegpunkt hinzufügen").tap()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
@@ -81,19 +104,19 @@ final class ScreenshotTests: XCTestCase {
         Thread.sleep(forTimeInterval: 2)
         shot("14-search")
         launch(["tab": "plan", "page": "route"], wait: 6)
-        app.buttons["Schreibweisen"].firstMatch.tap()
-        Thread.sleep(forTimeInterval: 2)
+        scrollTo("Schreibweisen").tap()
+        Thread.sleep(forTimeInterval: 5)
         shot("15-formats")
         launch(["tab": "more", "open": "aircraft"], wait: 6)
         app.descendants(matching: .any)["aircraft-edit"].firstMatch.tap()
-        Thread.sleep(forTimeInterval: 2)
+        Thread.sleep(forTimeInterval: 5)
         shot("16-aircraft-editor")
     }
 
     func testMapPanel() {
         launch(["tab": "map", "minute": "24"], wait: 25)
         app.descendants(matching: .any)["map"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)).press(forDuration: 1.2)
-        Thread.sleep(forTimeInterval: 3)
+        waitFor("Dieser Punkt")
         shot("18-map-point")
         launch(["tab": "more"], wait: 6)
         shot("19-more")

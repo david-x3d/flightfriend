@@ -4,6 +4,7 @@ import SwiftUI
 struct MoreScreen: View {
     @Environment(AppModel.self) private var model
     enum Destination: String, Hashable { case aircraft, logs, downloads, settings, sources }
+    @Environment(\.horizontalSizeClass) private var width
     @State private var path: [Destination] = []
     @State private var hasKey = false
 
@@ -11,7 +12,7 @@ struct MoreScreen: View {
         NavigationStack(path: $path) {
             CardPage {
                 NavigationLink(value: Destination.aircraft) { aircraft }.buttonStyle(PressableStyle())
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: 16)], spacing: 16) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: width == .compact ? 2 : 4), spacing: 16) {
                     tile(.logs, "more_logs", "chart.xyaxis.line", L("more_count_logs", "\(model.logs.count)"))
                     tile(.downloads, "more_downloads", "arrow.down.circle", L("more_count_countries", "\(model.downloads.records.count)"))
                     tile(.settings, "more_settings", "gearshape", L(hasKey ? "more_key_set" : "more_key_missing"), tint: hasKey ? Ink.muted : Ink.caution)
