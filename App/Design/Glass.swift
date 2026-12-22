@@ -31,14 +31,22 @@ extension View {
     func glassRows() -> some View { listRowBackground(Rectangle().fill(.white.opacity(0.075))) }
 
     /// Every sheet uses this, so all of them look the same. The system only gives glass to partly open
-    /// sheets on iPhone, so `full` sheets and all sheets on iPad set a material themselves.
+    /// sheets on iPhone, so `full` sheets and all sheets on iPad bring their own.
     @ViewBuilder func glassSheet(full: Bool = false) -> some View {
-        if full {
-            environment(\.isInSheet, true).presentationBackground(.ultraThinMaterial).presentationCornerRadius(32)
-        } else if #available(iOS 26.0, *), UIDevice.current.userInterfaceIdiom == .phone {
+        if #available(iOS 26.0, *), !full, UIDevice.current.userInterfaceIdiom == .phone {
             environment(\.isInSheet, true)
         } else {
-            environment(\.isInSheet, true).presentationBackground(.ultraThinMaterial)
+            environment(\.isInSheet, true).presentationCornerRadius(32).presentationBackground { SheetGlass() }
+        }
+    }
+}
+
+private struct SheetGlass: View {
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            Color.clear.glassEffect(.regular.tint(Ink.bg.opacity(0.45)), in: .rect(cornerRadius: 32)).ignoresSafeArea()
+        } else {
+            Rectangle().fill(.ultraThinMaterial).overlay(Ink.bg.opacity(0.35)).ignoresSafeArea()
         }
     }
 }

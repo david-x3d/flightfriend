@@ -37,6 +37,11 @@ final class ScreenshotTests: XCTestCase {
         return e
     }
 
+    private func note(_ name: String, _ text: String) {
+        guard let folder = ProcessInfo.processInfo.environment["SHOT_DIR"] else { return }
+        try? text.write(toFile: folder + "/note-\(UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone")-\(name).txt", atomically: true, encoding: .utf8)
+    }
+
     private func shot(_ name: String) {
         XCTAssertEqual(app.state, .runningForeground, name)
         guard let folder = ProcessInfo.processInfo.environment["SHOT_DIR"] else { return }
@@ -115,8 +120,19 @@ final class ScreenshotTests: XCTestCase {
 
     func testMapPanel() {
         launch(["tab": "map", "minute": "24"], wait: 25)
-        app.descendants(matching: .any)["map"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)).press(forDuration: 1.2)
-        waitFor("Dieser Punkt")
+        let map = app.descendants(matching: .any)["map"].firstMatch, panel = app.descendants(matching: .any)["Dieser Punkt"].firstMatch
+        let point = app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.45))
+        // A busy simulator can miss a short hold, because the touch ends before the timer runs.
+        point.press(forDuration: 4)
+        let opened = panel.waitForExistence(timeout: 30)
+        if !opened {
+            var report = "map \(map.frame) app \(app.frame) point \(point.screenPoint)\n"
+            point.tap()
+            report += "opened by tap: \(panel.waitForExistence(timeout: 30))\n" + app.debugDescription
+            note("map-point", report)
+        }
+        XCTAssertTrue(opened, "Holding the map opened nothing")
+        Thread.sleep(forTimeInterval: 3)
         shot("18-map-point")
         launch(["tab": "more"], wait: 6)
         shot("19-more")

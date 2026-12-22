@@ -2,6 +2,10 @@ name: Screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      tests:
+        description: "Only these tests, separated by spaces. Nothing is published then."
+        default: ""
 
 permissions:
   contents: write # publishes renders to the screenshots branch
@@ -34,6 +38,8 @@ jobs:
           brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
           xcodegen generate
       - name: Render
+        env:
+          TESTS: ${{ inputs.tests }}
         run: |
           mkdir -p shots
           set -o pipefail
@@ -55,6 +61,8 @@ jobs:
           device=$(find_device "${{ matrix.pattern }}")
           # Optimized code, because simulators draw everything on the CPU.
           run "$device" build-for-testing SWIFT_OPTIMIZATION_LEVEL=-O
+          only=()
+          for t in $TESTS; do only+=("-only-testing:FlightfriendUITests/ScreenshotTests/$t"); done
           status=0
           xcrun simctl boot "$device"
           xcrun simctl bootstatus "$device" > /dev/null
@@ -65,12 +73,12 @@ jobs:
           xcrun simctl boot "$device"
           xcrun simctl bootstatus "$device"
           xcrun simctl status_bar "$device" override --batteryState charged --batteryLevel 100 --wifiBars 3
-          if ! run "$device" test-without-building; then
+          if ! run "$device" test-without-building ${only[@]+"${only[@]}"}; then
             echo "Restarting the simulator for a second try"
             xcrun simctl shutdown "$device" || true
             xcrun simctl boot "$device"
             xcrun simctl bootstatus "$device" > /dev/null
-            run "$device" test-without-building || status=1
+            run "$device" test-without-building ${only[@]+"${only[@]}"} || status=1
           fi
           xcrun simctl shutdown "$device"
           # Simulator captures keep the portrait framebuffer; turn them upright.
@@ -90,7 +98,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: render
-    if: always() && github.ref == 'refs/heads/main'
+    if: always() && github.ref == 'refs/heads/main' && inputs.tests == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v5
