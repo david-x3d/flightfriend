@@ -32,6 +32,7 @@ GitHub Actions renders these images from the real app on a simulated flight, mar
 - **Airport charts:** approach, departure, arrival and airport charts from the AIP as PDF with an autorouter login, stored on the device. Your own PDF files can be added to any airport. Night colors for the cockpit.
 - **Your own map charts:** MBTiles files with chart images lie on the moving map and work offline.
 - **Briefing:** METAR and TAF with their age, NOTAMs sorted by importance, and airport notices such as closed runways, PPR, no fuel listed, or your fuel grade not listed. Headwind, tailwind and crosswind for every runway.
+- **Airports:** tap one on the map for its runways with length, width, surface, lights and wind components, plus weather, frequencies, charts and NOTAMs. Runways of most airports worldwide are built in, openAIP adds ILS, PAPI and declared distances.
 - **Offline preparation:** one button loads map data, weather, NOTAMs and airport charts for the planned flight and shows what is on the device.
 - **Downloads:** a coarse world map with about 19,000 airports and 11,000 navaids is built in. Detailed data, terrain and maps are downloaded per country and work offline.
 - **Track logs:** recording starts at takeoff. Replay with altitude and speed charts, export as GPX.
@@ -161,7 +162,7 @@ Fuel values use the unit in `einheit`, either `L` or `USG`. `flugzeug.kennung`, 
 | Data | Source | License |
 |---|---|---|
 | Airports, airspaces, navaids, obstacles | [openAIP](https://www.openaip.net) | CC BY-NC 4.0 |
-| Built-in airports and navaids | [OurAirports](https://ourairports.com/data/) | Public domain |
+| Built-in airports, runways and navaids | [OurAirports](https://ourairports.com/data/) | Public domain |
 | Built-in world map | [Natural Earth](https://www.naturalearthdata.com) | Public domain |
 | Detailed map | [OpenStreetMap](https://www.openstreetmap.org/copyright) through [OpenFreeMap](https://openfreemap.org) and OpenMapTiles | ODbL 1.0, CC BY 4.0 |
 | Elevation | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | [Per source](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |

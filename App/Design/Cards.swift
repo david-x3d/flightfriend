@@ -80,38 +80,6 @@ private struct CompassRing: View {
     }
 }
 
-/// Wind arrow over the runways of the airport, both in true directions.
-struct WindDial: View {
-    let direction: Double?
-    let speed: Double?
-    var gust: Double?
-    var runways: [Runway] = []
-    var body: some View {
-        GeometryReader { g in
-            let size = min(g.size.width, g.size.height)
-            ZStack {
-                CompassRing()
-                ForEach(runways.filter { $0.trueHeading != nil }, id: \.self) { r in
-                    Capsule().fill(r.isClosed ? Ink.warning.opacity(0.6) : .white.opacity(0.3)).frame(width: size * 0.07, height: size * 0.62)
-                        .rotationEffect(.degrees(r.trueHeading ?? 0))
-                }
-                if let direction, let speed, speed >= 0.5 {
-                    // Points where the wind blows to.
-                    Image(systemName: "arrowtriangle.down.fill").font(.system(size: size * 0.17)).foregroundStyle(Ink.touch)
-                        .offset(y: -size * 0.35).rotationEffect(.degrees(direction))
-                }
-                VStack(spacing: -2) {
-                    Text(verbatim: speed.map { Fmt.windNumber($0) } ?? "–").font(.system(size: size * 0.24, weight: .bold)).monospacedDigit()
-                    Text(verbatim: gust.map { "G" + Fmt.windNumber($0) } ?? Units.now.wind.rawValue).font(.system(size: size * 0.11, weight: .semibold)).foregroundStyle(gust == nil ? Ink.muted : Ink.caution)
-                }
-                .frame(width: size * 0.42, height: size * 0.42).background(.black.opacity(0.55), in: .circle)
-            }
-            .frame(width: g.size.width, height: g.size.height)
-        }
-        .aspectRatio(1, contentMode: .fit).accessibilityHidden(true)
-    }
-}
-
 /// Magnetic heading to steer on one leg.
 struct HeadingDial: View {
     let heading: Double

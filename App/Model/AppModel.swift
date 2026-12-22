@@ -406,6 +406,12 @@ final class AppModel {
         downloads.countries.lazy.flatMap(\.airports).first { $0.icao == w.ident || ($0.name == w.ident && Geo.distance($0.coordinate, w.coordinate) < 1) }
     }
 
+    /// Runways from openAIP, else from the bundled list.
+    func runways(_ w: Waypoint) -> (list: [Runway], source: String) {
+        if let list = airport(w)?.runways, !list.isEmpty { return (list, "openAIP") }
+        return ((world.runwayLines[Substring(w.ident)] ?? []).flatMap(RunwayStrip.bundled), "OurAirports")
+    }
+
     func country(at c: Coordinate) -> WorldData.Country? { world.countries.first { $0.contains(c) } }
 
     /// Countries along the route without detailed data.

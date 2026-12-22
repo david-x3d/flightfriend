@@ -1,14 +1,66 @@
 import Foundation
 
+/// One direction of a runway. Details that not every source has are optional.
 public struct Runway: Codable, Hashable, Sendable {
     public var designator: String
     public var trueHeading: Double?
     public var lengthM: Double?
     public var widthM: Double?
+    /// openAIP code.
     public var surface: Int?
     public var isClosed: Bool
     public var isMain: Bool
     public var threshold: Coordinate?
+    public var isLighted: Bool?
+    public var toraM: Double?
+    public var ldaM: Double?
+    public var displacedM: Double?
+    public var pcn: String?
+    public var hasPapi: Bool?
+    /// For example "ILS IABC 110.30".
+    public var approachAid: String?
+}
+
+/// Both directions of the same strip, as pilots name it: "07/25".
+public struct RunwayStrip: Hashable, Identifiable, Sendable {
+    public let ends: [Runway]
+    public var name: String { ends.map(\.designator).joined(separator: "/") }
+    public var id: String { name }
+
+    /// Longest first.
+    public static func strips(_ runways: [Runway]) -> [RunwayStrip] {
+        var rest = runways, out: [RunwayStrip] = []
+        while !rest.isEmpty {
+            let r = rest.removeFirst()
+            if let other = opposite(r.designator), let i = rest.firstIndex(where: { normal($0.designator) == other }) {
+                out.append(RunwayStrip(ends: [r, rest.remove(at: i)].sorted { $0.designator < $1.designator }))
+            } else { out.append(RunwayStrip(ends: [r])) }
+        }
+        func length(_ s: RunwayStrip) -> Double { s.ends.compactMap(\.lengthM).max() ?? 0 }
+        return out.sorted { (length($1), $0.name) < (length($0), $1.name) }
+    }
+
+    private static func parts(_ designator: String) -> (Int, String)? {
+        let digits = designator.prefix { $0.isNumber }
+        return Int(digits).map { ($0, String(designator.dropFirst(digits.count))) }
+    }
+    private static func normal(_ designator: String) -> String { parts(designator).map { "\($0.0)\($0.1)" } ?? designator }
+    private static func opposite(_ designator: String) -> String? {
+        guard let (number, side) = parts(designator), (1...36).contains(number) else { return nil }
+        let other = side.hasPrefix("L") ? "R" + side.dropFirst() : side.hasPrefix("R") ? "L" + side.dropFirst() : side
+        return "\(number > 18 ? number - 18 : number + 18)\(other)"
+    }
+
+    /// Reads one line of the bundled runway list, both directions at once.
+    public static func bundled(_ line: Substring) -> [Runway] {
+        let f = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+        guard f.count >= 12 else { return [] }
+        func meters(_ i: Int) -> Double? { Double(f[i]).map { ($0 * 0.3048).rounded() } }
+        return [(1, 8, 10), (2, 9, 11)].filter { !f[$0.0].isEmpty }.map { name, heading, displaced in
+            Runway(designator: f[name], trueHeading: Double(f[heading]), lengthM: meters(3), widthM: meters(4), surface: Int(f[5]),
+                   isClosed: f[7] == "1", isMain: false, isLighted: f[6] == "1" ? true : nil, displacedM: meters(displaced))
+        }
+    }
 }
 
 public struct RadioFrequency: Codable, Hashable, Sendable {
@@ -162,10 +214,14 @@ public enum OpenAIP {
         struct Services: Decodable { let fuelTypes: [Int]? }
         struct Strip: Decodable {
             struct Dimension: Decodable { let length: Value?; let width: Value? }
-            struct Surface: Decodable { let mainComposite: Int? }
+            struct Surface: Decodable { let mainComposite: Int?; let pcn: String? }
+            struct Declared: Decodable { let tora: Value?; let lda: Value? }
+            struct Aid: Decodable { let identifier: String?; let type: Int?; let frequency: Channel? }
+            struct Channel: Decodable { let value: String }
             struct Threshold: Decodable { let geometry: Point? }
             let designator: String?; let trueHeading: Double?; let operations: Int?; let mainRunway: Bool?
             let surface: Surface?; let dimension: Dimension?; let thresholdLocation: Threshold?
+            let declaredDistance: Declared?; let pilotCtrlLighting: Bool?; let lightingSystem: [Int]?; let visualApproachAids: [Int]?; let instrumentApproachAids: [Lossy<Aid>]?
         }
         let _id: String; let name: String?; let icaoCode: String?; let type: Int; let geometry: Point; let elevation: Value?
         let ppr: Bool?; let `private`: Bool?; let skydiveActivity: Bool?; let winchOnly: Bool?
@@ -203,9 +259,16 @@ public enum OpenAIP {
             }.sorted { $0.isPrimary && !$1.isPrimary }
             a.runways = (r.runways ?? []).compactMap(\.value).compactMap { s in
                 guard let d = s.designator else { return nil }
+                // ILS before a localizer alone. Other aids belong to these.
+                let aid = (s.instrumentApproachAids ?? []).compactMap(\.value).filter { ($0.type ?? 9) <= 2 }.min { ($0.type ?? 9) < ($1.type ?? 9) }
+                func positive(_ v: Value?) -> Double? { v.flatMap { $0.value > 0 ? $0.value : nil } }
                 return Runway(designator: d, trueHeading: s.trueHeading, lengthM: s.dimension?.length?.value, widthM: s.dimension?.width?.value,
                               surface: s.surface?.mainComposite, isClosed: (s.operations ?? 0) != 0, isMain: s.mainRunway ?? false,
-                              threshold: s.thresholdLocation?.geometry?.coordinate)
+                              threshold: s.thresholdLocation?.geometry?.coordinate,
+                              isLighted: s.pilotCtrlLighting == true || s.lightingSystem?.isEmpty == false ? true : nil,
+                              toraM: positive(s.declaredDistance?.tora), ldaM: positive(s.declaredDistance?.lda), pcn: s.surface?.pcn.flatMap { $0.isEmpty ? nil : $0 },
+                              hasPapi: s.visualApproachAids?.contains(1) == true ? true : nil,
+                              approachAid: aid.map { a in [["ILS", "LOC", "LDA"][a.type ?? 0], a.identifier, a.frequency?.value].compactMap { $0 }.joined(separator: " ") })
             }
             return a
         }

@@ -1,6 +1,39 @@
 import XCTest
 @testable import FlightCore
 
+final class RunwayTests: XCTestCase {
+    func testStripsPairDirections() {
+        func runway(_ d: String, _ l: Double) -> Runway { Runway(designator: d, lengthM: l, isClosed: false, isMain: false) }
+        let s = RunwayStrip.strips([runway("26", 2000), runway("08", 2000), runway("08G", 350), runway("26G", 350), runway("07L", 4000), runway("25R", 3990), runway("18", 1000), runway("NE", 500)])
+        XCTAssertEqual(s.map(\.name), ["07L/25R", "08/26", "18", "NE", "08G/26G"])
+        XCTAssertEqual(RunwayStrip.strips([runway("9", 1), runway("27", 1)]).map(\.name), ["27/9"])
+        XCTAssertEqual(RunwayStrip.strips([runway("36", 1), runway("18", 1)]).map(\.name), ["18/36"])
+    }
+
+    func testBundledLine() {
+        let r = RunwayStrip.bundled("XNOR\t07\t25\t10974\t148\t1\t1\t0\t72\t252\t984\t")
+        XCTAssertEqual(r.map(\.designator), ["07", "25"])
+        XCTAssertEqual(r[0].lengthM, 3345); XCTAssertEqual(r[0].widthM, 45); XCTAssertEqual(r[0].surface, 1); XCTAssertEqual(r[0].isLighted, true)
+        XCTAssertEqual(r[0].displacedM, 300); XCTAssertNil(r[1].displacedM); XCTAssertEqual(r[1].trueHeading, 252)
+        XCTAssertEqual(RunwayStrip.bundled("XNOR\t18\t\t\t\t\t0\t1\t\t\t\t").count, 1)
+    }
+
+    /// The list that ships with the app must be readable.
+    func testBundledFile() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../App/Resources/World/runways.tsv")
+        let lines = try String(contentsOf: file, encoding: .utf8).split(separator: "\n")
+        XCTAssertGreaterThan(lines.count, 10_000)
+        for l in lines { XCTAssertFalse(RunwayStrip.bundled(l).isEmpty, String(l)) }
+    }
+
+    func testOpenAIPDetails() throws {
+        let json = #"{"items":[{"_id":"1","name":"Demo","icaoCode":"XNOR","type":0,"geometry":{"type":"Point","coordinates":[9.5,48.5]},"runways":[{"designator":"08","trueHeading":80,"operations":0,"surface":{"mainComposite":0,"pcn":"54/F/A/W/T"},"declaredDistance":{"tora":{"value":1800,"unit":0},"lda":{"value":0,"unit":0}},"pilotCtrlLighting":false,"lightingSystem":[2],"visualApproachAids":[1],"instrumentApproachAids":[{"identifier":"XYZ","type":4},{"identifier":"IXN","frequency":{"value":"110.30","unit":2},"type":0}]}]}]}"#
+        let r = try XCTUnwrap(OpenAIP.airports(Data(json.utf8)).items.first?.runways.first)
+        XCTAssertEqual(r.approachAid, "ILS IXN 110.30"); XCTAssertEqual(r.toraM, 1800); XCTAssertNil(r.ldaM)
+        XCTAssertEqual(r.isLighted, true); XCTAssertEqual(r.hasPapi, true); XCTAssertEqual(r.pcn, "54/F/A/W/T")
+    }
+}
+
 final class UnitTests: XCTestCase {
     func testScales() {
         XCTAssertEqual(UnitSettings.Speed.kilometers.scale.show(100), 185.2, accuracy: 1e-9)

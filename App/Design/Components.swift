@@ -11,6 +11,26 @@ struct Chip: View {
     }
 }
 
+/// Looks like the tab bar at the top. The system's segmented control is a lighter gray.
+struct PageBar<Page: Hashable>: View {
+    let pages: [Page]
+    let title: (Page) -> String
+    @Binding var page: Page
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(pages, id: \.self) { p in
+                Button { withAnimation(.snappy) { page = p } } label: {
+                    Text(verbatim: title(p)).font(.body.weight(p == page ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.7)
+                        .foregroundStyle(Ink.text).frame(maxWidth: .infinity, minHeight: 44)
+                        .background(.white.opacity(p == page ? 0.16 : 0), in: .capsule).contentShape(.capsule)
+                }
+                .buttonStyle(.plain).accessibilityAddTraits(p == page ? .isSelected : [])
+            }
+        }
+        .padding(4).glass(.capsule)
+    }
+}
+
 /// Name on the left, tabular value on the right.
 struct ValueRow: View {
     let title: Text

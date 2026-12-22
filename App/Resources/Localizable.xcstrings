@@ -1282,13 +1282,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Land laden für Frequenzen, Pisten und Fuel"
+            "value": "Land laden für Frequenzen und Fuel"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Download the country for frequencies, runways and fuel"
+            "value": "Download the country for frequencies and fuel"
           }
         }
       }
@@ -1310,23 +1310,6 @@
         }
       }
     },
-    "airport_runways": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pisten"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Runways"
-          }
-        }
-      }
-    },
     "airport_type": {
       "extractionState": "manual",
       "localizations": {
@@ -1344,7 +1327,75 @@
         }
       }
     },
-    "airport_weather": {
+    "airportpage_charts": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charts"
+          }
+        }
+      }
+    },
+    "airportpage_info": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info"
+          }
+        }
+      }
+    },
+    "airportpage_notam": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOTAM"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOTAM"
+          }
+        }
+      }
+    },
+    "airportpage_runways": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pisten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runways"
+          }
+        }
+      }
+    },
+    "airportpage_weather": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -6563,6 +6614,91 @@
         }
       }
     },
+    "rwy_displaced": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwelle um %@ versetzt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Threshold displaced by %@"
+          }
+        }
+      }
+    },
+    "rwy_lighted": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befeuert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lighted"
+          }
+        }
+      }
+    },
+    "rwy_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für diesen Platz sind keine Pisten bekannt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No runways are known for this airport."
+          }
+        }
+      }
+    },
+    "rwy_source": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pistendaten: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runway data: %@"
+          }
+        }
+      }
+    },
+    "rwy_wind_source": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW Gegenwind, TW Rückenwind, XW Seitenwind. Wind aus dem METAR von %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW headwind, TW tailwind, XW crosswind. Wind from the METAR of %@."
+          }
+        }
+      }
+    },
     "search_hint": {
       "extractionState": "manual",
       "localizations": {
@@ -6886,6 +7022,23 @@
         }
       }
     },
+    "surface_clay": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lehm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clay"
+          }
+        }
+      }
+    },
     "surface_concrete": {
       "extractionState": "manual",
       "localizations": {
@@ -6899,6 +7052,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Concrete"
+          }
+        }
+      }
+    },
+    "surface_coral": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koralle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coral"
           }
         }
       }
@@ -6954,6 +7124,57 @@
         }
       }
     },
+    "surface_ice": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eis"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ice"
+          }
+        }
+      }
+    },
+    "surface_macadam": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schotterdecke"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macadam"
+          }
+        }
+      }
+    },
+    "surface_metal": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metall"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal"
+          }
+        }
+      }
+    },
     "surface_other": {
       "extractionState": "manual",
       "localizations": {
@@ -6988,6 +7209,57 @@
         }
       }
     },
+    "surface_snow": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnee"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snow"
+          }
+        }
+      }
+    },
+    "surface_stone": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stein"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stone"
+          }
+        }
+      }
+    },
+    "surface_unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belag unbekannt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surface unknown"
+          }
+        }
+      }
+    },
     "surface_water": {
       "extractionState": "manual",
       "localizations": {
@@ -7001,6 +7273,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Water"
+          }
+        }
+      }
+    },
+    "surface_wood": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Holz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wood"
           }
         }
       }
@@ -8110,6 +8399,40 @@
         }
       }
     },
+    "wx_clouds": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wolken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clouds"
+          }
+        }
+      }
+    },
+    "wx_dewpoint": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taupunkt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dew point"
+          }
+        }
+      }
+    },
     "wx_failed": {
       "extractionState": "manual",
       "localizations": {
@@ -8174,6 +8497,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "No METAR available"
+          }
+        }
+      }
+    },
+    "wx_phenomena": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wetter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather"
           }
         }
       }
