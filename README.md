@@ -89,6 +89,22 @@ swift test --package-path Packages/FlightCore
 
 The Screenshots workflow is started by hand and updates the images above.
 
+### Build on Linux
+
+[xtool](https://github.com/xtool-org/xtool) builds the same unsigned IPA on Linux in under a minute. You need podman, python3, zip and an Xcode 27 `.xip` from [Apple](https://developer.apple.com/download/all/?q=Xcode).
+
+1. Create a tools folder with the subfolders `xtool` and `home`. Put `xtool-x86_64.AppImage` into `xtool` and unpack it there with `--appimage-extract`.
+2. Install the iOS SDK into `home` once:
+
+   ```bash
+   podman run --rm --ulimit nofile=65536:65536 -v "$PWD/xtool:/xtool" -v "$PWD/home:/root" -v /path/to/Xcode.xip:/Xcode.xip:ro \
+     docker.io/library/swift:6.4.4-noble /xtool/squashfs-root/AppRun sdk install /Xcode.xip --slim
+   ```
+
+3. Run `scripts/build_linux.sh /path/to/tools`. The result is `build/flightfriend-unsigned.ipa`.
+
+The bundle ID for this build is set in `xtool.yml`. String catalogs, Info.plist and the icon are converted by `scripts/prepare_linux.py`, and the terrain shaders are compiled on the device.
+
 ## Aircraft JSON
 
 Fuel values use the unit in `einheit`, either `L` or `USG`. `flugzeug.kennung`, `leistung` and `fuel` are required. The other groups are optional. In `masse_schwerpunkt`, `einheit_masse` is `KG` or `LB`, `einheit_hebel` is `M`, `CM`, `MM` or `IN`, `max_landemasse` and the `max` of a station can be left out, and `grenzen` lists the corners of the permitted range in order.
