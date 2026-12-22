@@ -36,7 +36,8 @@ final class ChartStore {
     }
 
     func isComplete(_ airport: String) -> Bool {
-        guard let l = listings[airport] else { return false }
+        // Without a list from autorouter, the user's own PDF files count.
+        guard let l = listings[airport], !l.charts.isEmpty else { return stored.values.contains { $0.airport == airport } }
         return l.charts.allSatisfy { stored[$0.id] != nil }
     }
 

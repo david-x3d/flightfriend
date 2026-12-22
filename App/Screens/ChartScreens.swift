@@ -125,8 +125,8 @@ struct OfflineCard: View {
                 item("offline_nav", s.hasNavData ? L("offline_ready") : L(Keychain.read(.openAIP).isEmpty ? "offline_no_key" : "offline_missing"), isReady: s.hasNavData)
                 item("dl_step_terrain", model.missingTerrain.map { L($0.isEmpty ? "offline_ready" : "offline_missing") } ?? "–", isReady: model.missingTerrain?.isEmpty == true)
                 item("offline_weather", s.weather.map { Fmt.age($0, now: model.now) } ?? L("offline_missing"), isReady: s.weather != nil)
-                if model.notams.hasLogin || !model.notams.isSetupHidden { item("offline_notam", model.notams.hasLogin ? s.notams.map { Fmt.age($0, now: model.now) } ?? L("offline_missing") : L("offline_no_login"), isReady: s.notams != nil) }
-                item("charts_title", model.notams.hasLogin ? L(s.charts ? "offline_ready" : "offline_missing") : L("offline_no_login"), isReady: s.charts)
+                if model.notams.hasLogin { item("offline_notam", s.notams.map { Fmt.age($0, now: model.now) } ?? L("offline_missing"), isReady: s.notams != nil) }
+                item("charts_title", L(s.charts ? "offline_ready" : "offline_missing"), isReady: s.charts)
                 item("offline_gps", gps, isReady: model.positionState == .good)
                 item("offline_battery", battery, isReady: (model.power.level ?? 0) >= 0.5)
             }
