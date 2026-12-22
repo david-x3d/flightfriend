@@ -1,8 +1,13 @@
 import SwiftUI
 
+private struct IsInSheetKey: EnvironmentKey { static let defaultValue = false }
+
 extension EnvironmentValues {
     /// Sheets bring their own glass, so pages inside them draw no backdrop.
-    @Entry var isInSheet = false
+    var isInSheet: Bool {
+        get { self[IsInSheetKey.self] }
+        set { self[IsInSheetKey.self] = newValue }
+    }
 }
 
 extension View {

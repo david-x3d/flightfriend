@@ -68,9 +68,16 @@ final class VisionRenderer: NSObject, MTKViewDelegate {
     private var isBuilding = false
     private var lastBuild = Date.distantPast
 
+    /// Xcode compiles the shaders. Builds made on Linux carry the source instead.
+    private static func library(_ device: MTLDevice) -> MTLLibrary? {
+        if let compiled = device.makeDefaultLibrary() { return compiled }
+        guard let file = Bundle.main.url(forResource: "Terrain", withExtension: "metal"), let source = try? String(contentsOf: file, encoding: .utf8) else { return nil }
+        return try? device.makeLibrary(source: source, options: nil)
+    }
+
     @MainActor
     init?(model: AppModel, view: MTKView) {
-        guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary() else { return nil }
+        guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue(), let library = Self.library(device) else { return nil }
         self.device = device
         self.queue = queue
         self.model = model

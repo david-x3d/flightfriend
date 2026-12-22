@@ -1,0 +1,10 @@
+version: 1
+bundleID: com.example.flightfriend
+product: Flightfriend
+infoPath: build/linux/Info.plist
+iconPath: build/linux/AppIcon.png
+resources:
+  - App/Resources/World
+  - App/Vision/Terrain.metal
+  - build/linux/en.lproj
+  - build/linux/de.lproj
