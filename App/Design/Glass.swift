@@ -41,13 +41,15 @@ extension View {
     }
 }
 
+/// The system glass turns almost opaque on large areas, so sheets use the thinnest blur with a bright glass edge.
 private struct SheetGlass: View {
     var body: some View {
-        if #available(iOS 26.0, *) {
-            Color.clear.glassEffect(.regular.tint(Ink.bg.opacity(0.12)), in: .rect(cornerRadius: 32)).ignoresSafeArea()
-        } else {
-            Rectangle().fill(.ultraThinMaterial).overlay(Ink.bg.opacity(0.2)).ignoresSafeArea()
-        }
+        Rectangle().fill(.ultraThinMaterial)
+            .overlay {
+                RoundedRectangle(cornerRadius: 32, style: .continuous)
+                    .strokeBorder(LinearGradient(colors: [.white.opacity(0.35), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom), lineWidth: 1)
+            }
+            .ignoresSafeArea()
     }
 }
 
