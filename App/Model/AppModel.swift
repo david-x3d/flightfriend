@@ -93,8 +93,7 @@ final class AppModel {
         plan = Storage.load(FlightPlan.self, "plan.json") ?? FlightPlan(departureTime: Self.nextQuarterHour)
         savedPlans = Storage.load([FlightPlan].self, "plans.json") ?? []
         options = Storage.load(MapOptions.self, "options.json") ?? MapOptions()
-        let chosen = Demo.isOn ? UserDefaults.standard.string(forKey: "showFields")?.components(separatedBy: ",") : nil
-        let stored = (chosen ?? defaults.stringArray(forKey: "fields") ?? []).compactMap(DataFieldKind.init(rawValue:))
+        let stored = (defaults.stringArray(forKey: "fields") ?? []).compactMap(DataFieldKind.init(rawValue:))
         fields = stored.count == Self.defaultFields.count ? stored : Self.defaultFields
         recompute()
         location.onFix = { [weak self] in self?.receive($0) }
