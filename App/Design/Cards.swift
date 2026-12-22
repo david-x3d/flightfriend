@@ -131,20 +131,31 @@ struct HeadingDial: View {
 /// Departure, waypoints at their true spacing, destination.
 struct RouteStrip: View {
     let result: PlanResult
+
+    /// Position of every waypoint as a share of the total distance.
+    private var stops: [CGFloat] {
+        var flown = 0.0, list: [CGFloat] = [0]
+        for leg in result.legs {
+            flown += leg.distance
+            list.append(CGFloat(flown / max(result.distance, 0.1)))
+        }
+        return list
+    }
+
     var body: some View {
         let first = result.legs.first?.from.ident ?? "", last = result.legs.last?.to.ident ?? ""
         HStack(spacing: 14) {
             Text(verbatim: first).font(.title.weight(.bold)).lineLimit(1).minimumScaleFactor(0.6)
             Canvas { c, s in
-                let y = s.height / 2
+                let y: CGFloat = s.height / 2, width: CGFloat = s.width - 10
                 var line = Path()
-                line.move(to: CGPoint(x: 4, y: y)); line.addLine(to: CGPoint(x: s.width - 4, y: y))
+                line.move(to: CGPoint(x: 5, y: y))
+                line.addLine(to: CGPoint(x: 5 + width, y: y))
                 c.stroke(line, with: .color(Ink.route), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                var flown = 0.0
-                for x in [0] + result.legs.map({ flown += $0.distance; return flown / max(result.distance, 0.1) }) {
-                    let p = CGRect(x: 5 + x * (s.width - 10) - 5, y: y - 5, width: 10, height: 10)
-                    c.fill(Path(ellipseIn: p), with: .color(Ink.bg))
-                    c.stroke(Path(ellipseIn: p), with: .color(.white), lineWidth: 2.5)
+                for share in stops {
+                    let dot = Path(ellipseIn: CGRect(x: share * width, y: y - 5, width: 10, height: 10))
+                    c.fill(dot, with: .color(Ink.bg))
+                    c.stroke(dot, with: .color(.white), lineWidth: 2.5)
                 }
             }.frame(height: 24).accessibilityHidden(true)
             Text(verbatim: last).font(.title.weight(.bold)).lineLimit(1).minimumScaleFactor(0.6)
