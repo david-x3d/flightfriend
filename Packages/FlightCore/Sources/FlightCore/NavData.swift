@@ -323,10 +323,13 @@ public struct NavIndex: WaypointLookup, Sendable {
     private var byIdent: [String: [Waypoint]] = [:]
     private var searchable: [(key: String, waypoint: Waypoint, rank: Int)] = []
 
+    private static let own = Dictionary(uniqueKeysWithValues: RoutePoints.all.map { ($0.ident, $0) })
+
     public init() {}
 
     /// `remembered` holds points from imported files and saved plans, so they also work as typed text.
     public init(world: [Waypoint], countries: [CountryData], remembered: [Waypoint] = []) {
+        for w in RoutePoints.all { add(named(w, from: world), rank: 1) }
         for c in countries {
             for a in c.airports { add(a.waypoint, rank: a.icao == nil ? 2 : 0) }
             for n in c.navaids { add(n.waypoint, rank: 1) }
@@ -340,8 +343,17 @@ public struct NavIndex: WaypointLookup, Sendable {
         for w in waypoints where !w.ident.isEmpty && !w.ident.contains(" ") { add(w, rank: 6) }
     }
 
+    /// Uses the full name of the bundled radio beacon, such as "Limoges VOR-DME", at the given position.
+    private func named(_ w: Waypoint, from world: [Waypoint]) -> Waypoint {
+        guard w.kind == .navaid, let known = world.first(where: { $0.ident == w.ident && $0.kind == .navaid && Geo.distance($0.coordinate, w.coordinate) < 1 }) else { return w }
+        var w = w
+        w.name = known.name
+        return w
+    }
+
     private mutating func add(_ w: Waypoint, rank: Int) {
         let ident = w.ident.uppercased()
+        if w.kind != .airport, let own = Self.own[ident], own.id != w.id, Geo.distance(own.coordinate, w.coordinate) < RoutePoints.radiusNM { return }
         // The world directory repeats downloaded points; keep the detailed one.
         if rank >= 4, byIdent[ident]?.contains(where: { ($0.kind == w.kind || rank > 5) && Geo.distance($0.coordinate, w.coordinate) < 3 }) == true { return }
         byIdent[ident, default: []].append(w)
