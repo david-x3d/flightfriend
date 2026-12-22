@@ -5,6 +5,8 @@ struct VisionScreen: View {
     @Environment(AppModel.self) private var model
     /// Next to the map, which then shows the alerts for both.
     var isSplit = false
+    /// Space for the bars, when the view around it already covers the whole screen.
+    var insets = EdgeInsets()
     @State private var isVisible = false
 
     /// Turning needs 60 to look smooth. Straight ahead hardly anything moves, half is enough and saves power.
@@ -21,7 +23,7 @@ struct VisionScreen: View {
                         FlightDisplay(view: view, verticalSpeed: model.verticalSpeed ?? 0, progress: model.progress)
                     }
                 }
-                .allowsHitTesting(false).accessibilityElement().accessibilityLabel(Text("tab_vision"))
+                .padding(insets).allowsHitTesting(false).accessibilityElement().accessibilityLabel(Text("tab_vision"))
                 VStack {
                     if !isSplit { MapAlerts(isVision: true).padding(.top, 84) }
                     Spacer()
@@ -30,7 +32,7 @@ struct VisionScreen: View {
                         if model.simulator == nil, model.hasReceiverAttitude { Chip(text: "AHRS", color: Ink.ok) }
                         else if model.simulator != nil || Demo.isOn { Chip(text: "SIM", color: Ink.caution) }
                     }.padding(14)
-                }
+                }.padding(insets)
             }
         }
         .onAppear { isVisible = true; model.location.startMotion() }

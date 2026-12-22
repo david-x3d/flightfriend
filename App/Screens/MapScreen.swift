@@ -17,10 +17,10 @@ struct MapScreen: View {
 
     var body: some View {
         // Side by side in landscape, one above the other in portrait.
-        SplitStage(isSplit: isSplit, isWide: isWide) { _ in
+        SplitStage(isSplit: isSplit, isWide: isWide) {
             MapView(isFollowing: $isFollowing, onSelect: { selection = $0 }, insets: UIEdgeInsets(top: isSplit && isWide ? 190 : 130, left: 0, bottom: 60, right: 0))
                 .ignoresSafeArea()
-        } controls: { overlay } vision: { VisionScreen(isSplit: true) }
+        } controls: { overlay } vision: { VisionScreen(isSplit: true, insets: $0) }
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isWide = $0 }
     }
 
