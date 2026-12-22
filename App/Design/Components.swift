@@ -102,3 +102,16 @@ struct WaypointRow: View {
         }
     }
 }
+
+/// Keeps lists at a comfortable reading width on a landscape iPad.
+private struct ReadableWidth: ViewModifier {
+    @State private var width: CGFloat = 0
+    func body(content: Content) -> some View {
+        content.contentMargins(.horizontal, width > 840 ? (width - 800) / 2 : nil, for: .scrollContent)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+}
+
+extension View {
+    func readableWidth() -> some View { modifier(ReadableWidth()) }
+}

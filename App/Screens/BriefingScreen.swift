@@ -25,6 +25,7 @@ struct BriefingScreen: View {
                     }
                 }
             }
+            .readableWidth()
             .navigationTitle("tab_briefing")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) { Button("map_search", systemImage: "magnifyingglass") { isSearching = true } }
@@ -104,7 +105,7 @@ extension Metar {
         let list = clouds.map { c in c.cover + (c.baseFt.map { " " + Fmt.number($0) + " ft" } ?? "") }
         return list.isEmpty ? nil : list.joined(separator: ", ")
     }
-    var qnhText: String? { qnhHpa.map { "Q " + Fmt.number($0.rounded(.down)) } }
+    var qnhText: String? { qnhHpa.map { "Q " + String(Int($0)) } }
     var summary: String { [windText, isCavok ? nil : visibilityText, cloudText, weather.isEmpty ? nil : weather.joined(separator: " "), qnhText].compactMap { $0 }.joined(separator: " · ") }
 }
 
@@ -130,6 +131,7 @@ struct AirportScreen: View {
                 Section { NavigationLink { DownloadsScreen() } label: { Notice(text: L("airport_no_details"), symbol: "arrow.down.circle", color: Ink.touch) } }
             }
         }
+        .readableWidth()
         .navigationTitle(Text(verbatim: waypoint.ident)).navigationBarTitleDisplayMode(.inline)
         .refreshable { await model.refreshBriefing([waypoint]) }
         .task { if model.weather.report(for: waypoint.ident) == nil || (model.notams.hasLogin && model.notams.entries[waypoint.ident] == nil) { await model.refreshBriefing([waypoint]) } }
@@ -157,7 +159,7 @@ struct AirportScreen: View {
                     if let v = m.visibilityText { ValueRow(title: "wx_visibility", value: v) }
                     if let v = m.cloudText { ValueRow(title: "wx_clouds", value: v) }
                     if let t = m.temperature { ValueRow(title: "wx_temperature", value: Fmt.number(t) + " °C" + (m.dewPoint.map { " / " + Fmt.number($0) + " °C" } ?? "")) }
-                    if let v = m.qnhHpa { ValueRow(title: "wx_qnh", value: Fmt.number(v.rounded(.down)) + " hPa") }
+                    if let v = m.qnhHpa { ValueRow(title: "wx_qnh", value: String(Int(v)) + " hPa") }
                     Text(verbatim: raw).font(.callout.monospaced()).textSelection(.enabled)
                 }
                 if let taf = r.taf {

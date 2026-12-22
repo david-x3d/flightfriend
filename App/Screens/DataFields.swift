@@ -77,11 +77,11 @@ struct FieldPicker: View {
                                 HStack {
                                     VStack(alignment: .leading) {
                                         Text(verbatim: kind.label).font(.headline).foregroundStyle(Ink.text)
-                                        Text(verbatim: kind.explanation).font(.subheadline).foregroundStyle(.secondary)
+                                        Text(verbatim: kind.explanation).font(.subheadline).foregroundStyle(Ink.muted)
                                     }
                                     Spacer()
                                     if let p = snapshot.value(kind)?.parts {
-                                        Text(verbatim: p.value + " " + p.unit).monospacedDigit().foregroundStyle(.secondary)
+                                        Text(verbatim: p.value + " " + p.unit).monospacedDigit().foregroundStyle(Ink.muted)
                                     }
                                     if model.fields[slot] == kind { Image(systemName: "checkmark").fontWeight(.semibold) }
                                 }
@@ -95,7 +95,7 @@ struct FieldPicker: View {
             .navigationTitle("map_choose_field").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("common_cancel") { dismiss() } }
-                ToolbarItem(placement: .primaryAction) { Button("map_reset_fields") { model.fields = AppModel.defaultFields; dismiss() } }
+                ToolbarItem(placement: .primaryAction) { Button("map_reset_fields", systemImage: "arrow.counterclockwise") { model.fields = AppModel.defaultFields; dismiss() } }
             }
         }
         .presentationDetents([.medium, .large])

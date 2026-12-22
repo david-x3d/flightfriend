@@ -23,6 +23,7 @@ struct LogList: View {
             .onDelete { set in model.deleteLogs(Set(set.map { model.logs[$0].id })) }
         }
         .overlay { if model.logs.isEmpty && model.recording == nil { ContentUnavailableView("log_empty", systemImage: "chart.xyaxis.line", description: Text("log_empty_detail")) } }
+        .readableWidth()
         .navigationTitle("more_logs").navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -93,7 +94,9 @@ struct LogDetail: View {
             ForEach(samples, id: \.time) { LineMark(x: .value("UTC", $0.time), y: .value(label, get($0))).foregroundStyle(color) }
             RuleMark(x: .value("UTC", time)).foregroundStyle(Ink.text)
         }
-        .chartXAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let d = v.as(Date.self) { Text(verbatim: Fmt.utc(d)) } } } }
+        .chartXAxis { AxisMarks(preset: .aligned, values: .automatic(desiredCount: 4)) { v in AxisGridLine(); AxisValueLabel { if let d = v.as(Date.self) { Text(verbatim: Fmt.utc(d)) } } } }
+        // Equal label widths keep both charts aligned.
+        .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let n = v.as(Double.self) { Text(verbatim: Fmt.number(n)).frame(width: 48, alignment: .leading) } } } }
         .chartYAxisLabel { Text(verbatim: label) }
         .transaction { $0.animation = nil }
     }

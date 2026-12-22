@@ -17,6 +17,7 @@ struct PlanScreen: View {
                 case .fuel: FuelPage()
                 }
             }
+            .readableWidth()
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 10) {
                     Picker("tab_plan", selection: $page) { ForEach(Page.allCases) { Text(verbatim: L("planpage_\($0.rawValue)")).tag($0) } }
@@ -179,7 +180,7 @@ private struct RouteFormats: View {
             List(examples, id: \.1) { title, example in
                 Button { onPick(example) } label: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(title).font(.subheadline).foregroundStyle(.secondary)
+                        Text(title).font(.subheadline).foregroundStyle(Ink.muted)
                         Text(verbatim: example).font(.body.monospaced()).foregroundStyle(Ink.text)
                     }.frame(minHeight: 48)
                 }
@@ -267,7 +268,8 @@ private struct FuelPage: View {
             RuleMark(y: .value("Reserve", r.reserve)).foregroundStyle(Ink.caution).lineStyle(StrokeStyle(lineWidth: 2, dash: [6, 4]))
                 .annotation(position: .top, alignment: .leading) { Text("fuel_reserve").font(.caption.weight(.semibold)).foregroundStyle(Ink.caution) }
         }
-        .chartXAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let m = v.as(Double.self) { Text(verbatim: Fmt.duration(minutes: m)) } } } }
+        .chartXScale(domain: 0...max(1, r.minutes))
+        .chartXAxis { AxisMarks(preset: .aligned) { v in AxisGridLine(); AxisValueLabel { if let m = v.as(Double.self) { Text(verbatim: Fmt.duration(minutes: m)) } } } }
         .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let f = v.as(Double.self) { Text(verbatim: Fmt.number(f) + " " + unit.rawValue) } } } }
     }
 }
@@ -291,7 +293,7 @@ private struct SavedPlans: View {
                         } label: {
                             VStack(alignment: .leading) {
                                 Text(verbatim: p.title).font(.headline).foregroundStyle(Ink.text)
-                                Text(verbatim: p.waypoints.map(\.ident).joined(separator: " ")).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                                Text(verbatim: p.waypoints.map(\.ident).joined(separator: " ")).font(.subheadline).foregroundStyle(Ink.muted).lineLimit(2)
                             }
                         }
                     }

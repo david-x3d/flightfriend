@@ -59,7 +59,7 @@ struct MapView: UIViewRepresentable {
         private var drawnRoute: [AnyHashable] = []
         private var drawnOptions: MapOptions?
         private var drawnTrack = -1
-        private var wasFollowing = true
+        private var wasFollowing = false
         private var model: AppModel { parent.model }
 
         init(_ parent: MapView) { self.parent = parent }
@@ -107,7 +107,12 @@ struct MapView: UIViewRepresentable {
         func update() {
             guard style != nil, let map else { return }
             if parent.recordedTrack != nil {
-                if drawnTrack < 0 { drawnTrack = 0; hideForReplay() }
+                if drawnTrack < 0 {
+                    drawnTrack = 0
+                    hideForReplay()
+                    // The view has its final size only after the first layout pass.
+                    DispatchQueue.main.async { self.startCamera() }
+                }
             } else {
                 drawData()
                 drawRoute()
@@ -156,10 +161,10 @@ struct MapView: UIViewRepresentable {
             drawnRoute = key
             var lines: [[String: Any]] = []
             for i in points.indices.dropFirst() where i != n.target {
-                lines.append(GeoJSON.line(Geo.path(points[i - 1].coordinate, points[i].coordinate), ["active": false]))
+                lines.append(GeoJSON.line(Geo.path(points[i - 1].coordinate, points[i].coordinate), ["state": "planned"]))
             }
             if points.indices.contains(n.target), let start = n.legStart(points) {
-                lines.append(GeoJSON.line(Geo.path(start, points[n.target].coordinate), ["active": true]))
+                lines.append(GeoJSON.line(Geo.path(start, points[n.target].coordinate), ["state": "active"]))
             }
             set("route", GeoJSON.collection(lines))
             set("stops", GeoJSON.collection(points.map { GeoJSON.point($0.coordinate, ["label": $0.ident]) }))
@@ -189,6 +194,8 @@ struct MapView: UIViewRepresentable {
                 if !model.options.trackUp, map.direction != 0 { map.setDirection(0, animated: true) }
                 return
             }
+            // Moving the camera now would cancel a pinch that is in progress.
+            if map.gestureRecognizers?.contains(where: { $0.state == .began || $0.state == .changed }) == true { return }
             let direction = model.options.trackUp ? fix.track ?? map.direction : 0
             // Track-up shows more of what lies ahead.
             var insets = parent.insets

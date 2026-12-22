@@ -19,6 +19,7 @@ struct MoreScreen: View {
                     link(.sources, "more_sources", "doc.text", nil)
                 }
             }
+            .readableWidth()
             .navigationTitle("tab_more")
             .navigationDestination(for: Destination.self) { d in
                 switch d {
@@ -70,6 +71,7 @@ struct SettingsScreen: View {
             }
             Section { ValueRow(title: "set_version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") }
         }
+        .readableWidth()
         .navigationTitle("more_settings").navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -89,6 +91,7 @@ struct SourcesScreen: View {
                 LabeledContent { Text(verbatim: license) } label: { Text(verbatim: name).foregroundStyle(Ink.text) }.frame(minHeight: 44)
             }
         }
+        .readableWidth()
         .navigationTitle("more_sources").navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -120,6 +123,7 @@ struct DownloadsScreen: View {
             }
         }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("dl_search"))
+        .readableWidth()
         .navigationTitle("more_downloads").navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(pending?.name ?? "", isPresented: Binding(get: { pending != nil && estimate != nil }, set: { if !$0 { pending = nil; estimate = nil } }), titleVisibility: .visible, presenting: pending) { c in
             Button("dl_start") { model.downloads.start(c) }

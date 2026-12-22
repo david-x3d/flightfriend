@@ -41,11 +41,11 @@ struct AircraftList: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: a.identity.registration).font(.headline).foregroundStyle(Ink.text)
-                                Text(verbatim: [a.identity.icaoType, a.identity.model].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
+                                Text(verbatim: [a.identity.icaoType, a.identity.model].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(Ink.muted)
                             }
                             Spacer()
-                            Text(verbatim: Fmt.number(a.performance.cruiseTas) + " kt").foregroundStyle(.secondary).monospacedDigit()
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                            Text(verbatim: Fmt.number(a.performance.cruiseTas) + " kt").foregroundStyle(Ink.muted).monospacedDigit()
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Ink.muted)
                         }.contentShape(.rect)
                     }.buttonStyle(.borderless)
                 }
@@ -64,6 +64,7 @@ struct AircraftList: View {
                 }
             }
         }
+        .readableWidth()
         .navigationTitle("more_aircraft").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button("ac_import", systemImage: "square.and.arrow.down") { isImporting = true }

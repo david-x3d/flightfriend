@@ -17,7 +17,7 @@ struct VisionScreen: View {
                 }
                 .allowsHitTesting(false).accessibilityElement().accessibilityLabel(Text("tab_vision"))
                 VStack {
-                    MapAlerts().padding(.top, 70)
+                    MapAlerts().padding(.top, 84)
                     Spacer()
                     HStack(alignment: .bottom) {
                         Legend()
@@ -126,13 +126,15 @@ private struct FlightDisplay: View {
     }
 
     private func attitudeLayer(_ c: GraphicsContext, _ center: CGPoint, _ scale: Double) {
+        // Everything stays between the tapes, also on a narrow phone.
+        let radius = min(158, center.x - 104)
         var ladder = c
-        ladder.clip(to: Path(CGRect(x: center.x - 150, y: center.y - 170, width: 300, height: 340)))
+        ladder.clip(to: Path(CGRect(x: center.x - radius, y: center.y - radius + 18, width: radius * 2, height: radius * 2 - 36)))
         ladder.translateBy(x: center.x, y: center.y)
         ladder.rotate(by: .degrees(-attitude.bank))
         for degree in stride(from: -30, through: 30, by: 5) {
             let y = -tan((Double(degree) - attitude.pitch) * .pi / 180) * scale
-            let half: CGFloat = degree == 0 ? 150 : degree % 10 == 0 ? 46 : 22
+            let half: CGFloat = degree == 0 ? radius : degree % 10 == 0 ? 46 : 22
             var p = Path()
             p.move(to: CGPoint(x: -half, y: y)); p.addLine(to: CGPoint(x: half, y: y))
             stroke(ladder, p, .white, degree == 0 ? 2.5 : 2)
@@ -141,7 +143,6 @@ private struct FlightDisplay: View {
             }
         }
         // Bank scale.
-        let radius: CGFloat = 158
         var arc = Path()
         for a in [-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60] {
             let r = Double(a) * .pi / 180, long: CGFloat = a % 30 == 0 ? 15 : 9
@@ -170,9 +171,9 @@ private struct FlightDisplay: View {
         // Fixed aircraft symbol.
         var wings = Path()
         for s in [-1.0, 1] {
-            wings.move(to: CGPoint(x: center.x + s * 110, y: center.y))
-            wings.addLine(to: CGPoint(x: center.x + s * 50, y: center.y))
-            wings.addLine(to: CGPoint(x: center.x + s * 50, y: center.y + 12))
+            wings.move(to: CGPoint(x: center.x + s * radius * 0.7, y: center.y))
+            wings.addLine(to: CGPoint(x: center.x + s * radius * 0.32, y: center.y))
+            wings.addLine(to: CGPoint(x: center.x + s * radius * 0.32, y: center.y + 12))
         }
         stroke(c, wings, Ink.caution, 5)
         c.fill(Path(CGRect(x: center.x - 4, y: center.y - 4, width: 8, height: 8)), with: .color(Ink.caution))
